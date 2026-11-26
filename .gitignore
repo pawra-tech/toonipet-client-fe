@@ -47,3 +47,12 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 .hotswan/
+
+# Android release signing (android/.gitignore에도 있지만, 저장소 어디에 두더라도 커밋되지 않도록)
+key.properties
+*.keystore
+*.jks
+
+# Code generation (build_runner) — 커밋하지 않고 로컬/CI에서 생성
+*.g.dart
+*.freezed.dart
