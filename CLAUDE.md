@@ -29,7 +29,7 @@
 - **상태관리:** Riverpod을 사용하고 `riverpod_lint` 규칙을 준수합니다.
 - **비동기 및 예외:**
     - `Future`를 의도치 않게 방치하지 않도록 (`unawaited_futures`) 비동기 흐름을 명확히 처리합니다.
-    - 예외는 `only_throw_errors` 규칙에 맞춰 throw하고, 화면에서는 사용자 안내 메시지로 변환해 표시합니다.
+  - 예외는 `only_throw_errors` 규칙에 맞춰 throw하고, 화면에서는 사용자 안내 메시지로 변환해 표시합니다.
 
 ## 5. 코드 스타일 및 검증 루틴
 
@@ -65,6 +65,8 @@ flutter pub get                      # install dependencies
 flutter run                          # run on connected device/emulator (-d chrome for web)
 flutter analyze                      # lint (flutter_lints; platform dirs excluded in analysis_options.yaml)
 dart format .                        # format
+dart run build_runner build -d       # generate *.g.dart / *.freezed.dart (not committed; run after pull)
+dart run build_runner watch -d       # regenerate on save during development
 flutter test                         # run all tests
 flutter test test/foo_test.dart      # run a single test file
 flutter test --plain-name "name"     # run tests matching a name

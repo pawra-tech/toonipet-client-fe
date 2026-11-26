@@ -27,8 +27,18 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # 생성 파일(*.g.dart 등)은 커밋하지 않으므로 git이 추적하는 파일만 검사
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed .
+        run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
+
+      # 생성 파일을 CI에서 직접 만든다 (build_runner 도입 전에는 건너뜀)
+      - name: Generate code
+        run: |
+          if grep -qE '^\s+build_runner:' pubspec.yaml; then
+            dart run build_runner build --delete-conflicting-outputs
+          else
+            echo "build_runner not in pubspec.yaml, skipping"
+          fi
 
       - name: Analyze
         run: flutter analyze
