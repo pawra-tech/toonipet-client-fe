@@ -58,6 +58,15 @@
 - **표준 태그 사용:** 미완성·확인 필요 사항은 `// TODO(이슈/기능ID): 내용` 형식을 사용하며, 주석 처리된 미사용 코드는 커밋하지 않는다.
 - **동기화 원칙:** 로직 변경 시 관련 주석을 반드시 함께 수정하거나 삭제한다.
 
+## 8. 디자인 토큰 (`lib/core/theme/`)
+
+- **출처:** Figma `투투니펫` 파일 › `Foundations` 섹션 (fileKey `ozd4HaHXjRHOblRV8BjUnT`, node `823:3363`). 토큰 이름은 Figma 이름을 camelCase로 옮긴 것이다 (`spacing-s12` → `AppSpacing.s12`).
+- **하드코딩 금지:** 색상·폰트·간격·radius·애니메이션 시간은 `AppColors`, `AppTypography`, `AppSpacing`/`AppPadding`, `AppRadius`, `AppMotion` 상수만 사용한다. `AppPalette`(primitive)는 위젯에서 직접 쓰지 않는다.
+- **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
+- **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
+- **Layout Rules (Figma 기준):** 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
+- **Motion:** 모든 전환은 `AppMotion.curve`(easeOut) + 용도별 시간(push 300, contentSwitch 120, sheet/panel 350, modal·menu·buttonState 200ms). 모달 딤은 `overlayScrim`(40%), 메뉴 딤은 `overlayHover`(10%).
+
 ## Commands
 
 ```bash
