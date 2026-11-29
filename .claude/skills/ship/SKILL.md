@@ -51,7 +51,7 @@ git push -u origin <브랜치>
 gh pr create --base main --title "<PR 제목>" --body "<변경 요약 목록>"
 ```
 
-- **PR 제목 = squash 머지 후 main에 남는 커밋 메시지**다. 마지막 커밋이 아니라 브랜치 전체를 대표하도록 `<type>: <기능 요약>`으로 쓴다 (예: `feat: 카카오 소셜 로그인`). 연결된 이슈가 있으면 이슈 제목을 기준으로 하고, `$ARGUMENTS`가 있으면 그것을 쓴다.
+- **PR 제목 = squash 머지 후 main에 남는 커밋 메시지**다 (7단계에서 `--subject`로 지정). 마지막 커밋이 아니라 브랜치 전체를 대표하도록 `<type>: <기능 요약>`으로 쓴다 (예: `feat: 카카오 소셜 로그인`). 연결된 이슈가 있으면 이슈 제목을 기준으로 하고, `$ARGUMENTS`가 있으면 그것을 쓴다.
 - PR 본문의 변경 요약은 `git log --oneline main..HEAD`의 커밋들을 묶어 정리한다.
 - 해당 브랜치의 PR이 이미 열려 있으면(`gh pr view`) 새로 만들지 않고 push만 한다.
 - PR 본문에는 변경 요약과, 관련 이슈가 있으면 `Closes #번호`를 넣는다. 브랜치 이름이 `-<숫자>`로 끝나면(`/start`가 붙인 이슈 번호, 예: `fix/token-refresh-loop-12`) `gh issue view <숫자>`로 열린 이슈인지 확인한 뒤 `Closes #<숫자>`를 자동으로 넣는다.
@@ -68,8 +68,11 @@ gh pr checks --watch --fail-fast
 ## 7. 머지
 
 ```bash
-gh pr merge --squash --delete-branch
+gh pr merge <PR번호> --squash --delete-branch --subject "<PR 제목> (#<PR번호>)"
 ```
+
+- **`--subject`를 반드시 넘긴다.** GitHub는 PR 커밋이 1개면 squash 메시지로 PR 제목 대신 그 커밋 메시지를 쓰기 때문에, 지정하지 않으면 main에 PR 제목이 남지 않는다.
+- 머지 후 `git log -1 --oneline origin/main`으로 main에 남은 메시지가 `<PR 제목> (#<PR번호>)`인지 확인한다.
 
 ## 8. 로컬 main 최신화
 
