@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+import '../../theme/app_colors.dart';
+import '../../theme/app_motion.dart';
+import '../../theme/app_spacing.dart';
+import '../../theme/app_typography.dart';
+import '../app_icon.dart';
+import 'app_button_content.dart';
+import 'app_button_size.dart';
+
+class AppTextButton extends StatelessWidget {
+  const AppTextButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.variant = TextButtonVariant.primary,
+    this.size = AppButtonSize.l,
+    this.leadingIcon,
+    this.trailingIcon,
+    this.isExpanded = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed; // null이면 비활성
+  final TextButtonVariant variant;
+  final AppButtonSize size;
+  final AppIcons? leadingIcon;
+  final AppIcons? trailingIcon;
+  final bool isExpanded;
+
+  @override
+  Widget build(BuildContext context) {
+    final isEnabled = onPressed != null;
+
+    final button = TextButton(
+      onPressed: onPressed,
+      style: _buildStyle(),
+      child: AppButtonContent(
+        label: label,
+        size: size,
+        leadingIcon: leadingIcon,
+        trailingIcon: trailingIcon,
+      ),
+    );
+
+    // TODO(#6): Figma 텍스트 버튼의 비활성 표현 확인 (현재 Solid와 같은 60% 투명도로 가정)
+    return AnimatedOpacity(
+      opacity: isEnabled ? 1 : AppOpacity.muted,
+      duration: AppMotion.buttonState,
+      curve: AppMotion.curve,
+      child: !isExpanded
+          ? button
+          : SizedBox(
+              width: double.infinity,
+              child: button,
+            ),
+    );
+  }
+
+  TextStyle get _textStyle => switch (size) {
+    AppButtonSize.l => AppTypography.body1Medium,
+    AppButtonSize.m || AppButtonSize.s => AppTypography.body1Regular,
+  };
+
+  double get _horizontalPadding => switch (size) {
+    AppButtonSize.l => AppPadding.p6,
+    AppButtonSize.m => AppPadding.p4,
+    AppButtonSize.s => AppPadding.p2,
+  };
+
+  ButtonStyle _buildStyle() => ButtonStyle(
+    // null이면 테마 버튼 배경으로 폴백될 수 있어 투명을 명시한다.
+    backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
+    foregroundColor: WidgetStatePropertyAll(variant.foreground),
+    overlayColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.pressed)
+          ? TextButtonVariant.pressedOverlay
+          // null이면 Flutter 기본 hover·focus 틴트로 폴백되므로 투명을 명시한다.
+          : Colors.transparent,
+    ),
+    side: const WidgetStatePropertyAll(BorderSide.none),
+    minimumSize: WidgetStatePropertyAll(Size(0, size.height)),
+    maximumSize: WidgetStatePropertyAll(Size(double.infinity, size.height)),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(size.radius)),
+    ),
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: _horizontalPadding),
+    ),
+    textStyle: WidgetStatePropertyAll(_textStyle),
+    splashFactory: NoSplash.splashFactory,
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
+}
+
+// TODO(#6): Figma 한도로 텍스트 버튼 색을 실측하지 못함 — 기본·눌림·비활성 색 확인 후 수정
+enum TextButtonVariant {
+  primary(foreground: AppColors.textSecondary),
+  danger(foreground: AppColors.textRed);
+
+  const TextButtonVariant({required this.foreground});
+
+  final Color foreground;
+
+  /// 눌림 상태는 배경 없이 검정 10%를 덮는다 (Solid와 같은 규칙으로 가정).
+  static const pressedOverlay = AppColors.overlayHover;
+}
