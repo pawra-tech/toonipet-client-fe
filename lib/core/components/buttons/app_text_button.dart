@@ -93,7 +93,6 @@ class AppTextButton extends StatelessWidget {
   );
 }
 
-// TODO(#6): Figma 한도로 텍스트 버튼 색을 실측하지 못함 — 기본·눌림·비활성 색 확인 후 수정
 enum TextButtonVariant {
   primary(foreground: AppColors.textSecondary),
   danger(foreground: AppColors.textRed);
