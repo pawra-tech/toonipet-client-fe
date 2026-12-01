@@ -1,0 +1,280 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+import '../theme/app_colors.dart';
+import '../theme/app_layout.dart';
+import '../theme/app_spacing.dart';
+import '../theme/app_typography.dart';
+import 'app_icon.dart';
+
+/// Figma `공통 컴포넌트 › Header`. 화면마다 `Scaffold.appBar`에 넣어 쓴다.
+///
+/// AppBar는 상태바 여백·상태바 아이콘 색 처리용 껍데기로만 쓰고, 내용 배치는 직접 그린다.
+/// - 기본: 뒤로가기(선택) + 제목 + 오른쪽 액션 (Figma Type=Icon / Button)
+/// - [AppHeader.logo]: 로고 + 오른쪽 액션 (Figma Type=Logo)
+class AppHeader extends StatelessWidget implements PreferredSizeWidget {
+  const AppHeader({
+    super.key,
+    required String this.title,
+    this.onBack,
+    this.actions = const [],
+  }) : logo = null;
+
+  const AppHeader.logo({super.key, this.logo, this.actions = const []})
+    : title = null,
+      onBack = null;
+
+  /// Figma Header 컴포넌트 높이 (상태바 제외)
+  static const height = 48.0;
+
+  final VoidCallback? onBack;
+  final String? title;
+
+  /// 로고 asset 경로. null이면 Figma와 같은 자리 표시 박스를 그린다.
+  // TODO(#6): 로고 파일을 받으면 경로 확정
+  final String? logo;
+
+  /// 아이콘 액션은 최대 3개, 텍스트 액션은 1개만 쓴다 (Figma 기준).
+  final List<AppHeaderAction> actions;
+
+  // 아이콘(24)을 그대로 누르기엔 작아서 좌우로 터치 영역을 넓힌다.
+  // 넓힌 만큼 바깥 여백과 아이콘 간격에서 빼서, 보이는 위치는 Figma와 같게 유지한다.
+  static const _iconHitInset = 5.0;
+  static const _iconGap = AppSpacing.s8; // 아이콘 사이 16 (Figma Header 컴포넌트 실측)
+  static const _backToTitleGap = AppSpacing.s4; // 뒤로가기 → 제목 8
+
+  // 제목은 높이가 고정된 헤더 안에 있어 큰 글씨 설정에서도 잘리지 않게 배율 상한을 둔다.
+  static const _maxTitleTextScale = 1.3;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(height);
+
+  @override
+  Widget build(BuildContext context) {
+    assert(_isValidActions, '아이콘 액션은 최대 3개, 텍스트 액션은 1개만 단독으로 쓸 수 있습니다.');
+
+    return AppBar(
+      // 실제 배경색을 줘야 AppBar가 상태바 아이콘을 어두운색으로 맞춘다.
+      backgroundColor: AppColors.surfacePrimary,
+      surfaceTintColor: Colors.transparent,
+      scrolledUnderElevation: 0,
+      elevation: 0,
+      toolbarHeight: height,
+      automaticallyImplyLeading: false,
+      // AppBar는 title 자리 전체를 헤더 의미 노드 하나로 묶어 버튼 라벨까지 합쳐 버린다.
+      // 자동 처리는 끄고 제목 텍스트에만 헤더 의미를 직접 붙인다.
+      excludeHeaderSemantics: true,
+      centerTitle: false,
+      titleSpacing: 0,
+      title: SizedBox(
+        height: height,
+        child: Row(
+          children: [
+            ..._buildLeading(),
+            Expanded(child: title == null ? _buildLogo() : _buildTitle()),
+            ..._buildActions(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  bool get _isValidActions {
+    final iconCount = actions.whereType<AppHeaderIconAction>().length;
+    final textCount = actions.whereType<AppHeaderTextAction>().length;
+    return (textCount == 0 && iconCount <= 3) ||
+        (textCount == 1 && iconCount == 0);
+  }
+
+  List<Widget> _buildLeading() {
+    if (onBack == null) {
+      return const [SizedBox(width: AppLayout.screenHorizontal)];
+    }
+    return [
+      const SizedBox(width: AppLayout.screenHorizontal - _iconHitInset),
+      _HeaderIconButton(
+        icon: AppIcons.chevronLeft,
+        onTap: onBack!,
+        semanticLabel: '뒤로가기',
+      ),
+      const SizedBox(width: _backToTitleGap - _iconHitInset),
+    ];
+  }
+
+  Widget _buildTitle() {
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: _maxTitleTextScale,
+      child: Semantics(
+        header: true,
+        child: Text(
+          title!,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.heading2Bold.copyWith(
+            color: AppColors.textPrimary,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLogo() {
+    final path = logo;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: SizedBox(
+        height: _logoHeight,
+        child: path == null
+            ? const ColoredBox(
+                color: AppColors.surfaceTertiary,
+                child: SizedBox(width: _logoPlaceholderWidth),
+              )
+            : path.endsWith('.svg')
+            ? SvgPicture.asset(path, height: _logoHeight)
+            : Image.asset(path, height: _logoHeight),
+      ),
+    );
+  }
+
+  static const _logoHeight = 24.0;
+  static const _logoPlaceholderWidth = 74.0;
+
+  List<Widget> _buildActions() {
+    if (actions.isEmpty) {
+      return const [SizedBox(width: AppLayout.screenHorizontal)];
+    }
+
+    if (actions case [final AppHeaderTextAction action]) {
+      return [
+        _HeaderTextButton(label: action.label, onTap: action.onTap),
+        const SizedBox(width: AppLayout.screenHorizontal),
+      ];
+    }
+
+    return [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: _iconGap - _iconHitInset * 2,
+        children: [
+          for (final action in actions.cast<AppHeaderIconAction>())
+            _HeaderIconButton(
+              icon: action.icon,
+              onTap: action.onTap,
+              semanticLabel: action.semanticLabel,
+            ),
+        ],
+      ),
+      const SizedBox(width: AppLayout.screenHorizontal - _iconHitInset),
+    ];
+  }
+}
+
+/// 보이는 아이콘은 24, 터치 영역은 좌우로 [AppHeader._iconHitInset]만큼 넓고 세로는 헤더 높이 전체.
+class _HeaderIconButton extends StatelessWidget {
+  const _HeaderIconButton({
+    required this.icon,
+    required this.onTap,
+    required this.semanticLabel,
+  });
+
+  final AppIcons icon;
+  final VoidCallback onTap;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      label: semanticLabel,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: AppHeader.height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppHeader._iconHitInset,
+            ),
+            child: Center(
+              child: AppIcon(icon, color: AppColors.iconPrimary),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Figma Header Type=Button의 오른쪽 텍스트 버튼. 13px Bold, 좌우 12 패딩(PNG 실측).
+class _HeaderTextButton extends StatelessWidget {
+  const _HeaderTextButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: SizedBox(
+          height: AppHeader.height,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: AppPadding.p6),
+            child: Center(
+              child: MediaQuery.withClampedTextScaling(
+                maxScaleFactor: AppHeader._maxTitleTextScale,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: AppTypography.labelS.copyWith(
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 헤더 오른쪽 액션. 화면은 "무엇을, 눌렀을 때 뭘 할지"만 넘기고 모양은 헤더가 정한다.
+sealed class AppHeaderAction {
+  const AppHeaderAction();
+
+  const factory AppHeaderAction.icon({
+    required AppIcons icon,
+    required VoidCallback onTap,
+    required String semanticLabel,
+  }) = AppHeaderIconAction;
+
+  const factory AppHeaderAction.text({
+    required String label,
+    required VoidCallback onTap,
+  }) = AppHeaderTextAction;
+}
+
+final class AppHeaderIconAction extends AppHeaderAction {
+  const AppHeaderIconAction({
+    required this.icon,
+    required this.onTap,
+    required this.semanticLabel,
+  });
+
+  final AppIcons icon;
+  final VoidCallback onTap;
+  final String semanticLabel;
+}
+
+final class AppHeaderTextAction extends AppHeaderAction {
+  const AppHeaderTextAction({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+}

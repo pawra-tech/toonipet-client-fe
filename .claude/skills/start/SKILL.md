@@ -43,10 +43,13 @@ git branch --show-current
 git switch main
 git pull --ff-only
 git switch -c <브랜치>
+git push -u origin <브랜치>
 ```
 
 - `pull --ff-only`가 실패하면(로컬 main에 push 안 된 커밋 등) 멈추고 상황을 보고한다.
+- 생성 직후 원격에 push해 upstream을 연결한다. 이후 `/commit --push`나 `git push`는 인자 없이 동작한다.
+- push가 실패하면(네트워크·권한 등) 로컬 브랜치는 그대로 두고 실패 원인을 보고한다. 브랜치를 지우거나 다시 만들지 않는다.
 
 ## 5. 결과 보고
 
-생성한 브랜치명, 기준이 된 main 최신 커밋(`git log -1 --oneline main`), 연결된 이슈(있다면)를 한두 줄로 알린다. 작업이 끝나면 `/ship`으로 마무리하라고 안내한다.
+생성한 브랜치명, 원격 push 여부, 기준이 된 main 최신 커밋(`git log -1 --oneline main`), 연결된 이슈(있다면)를 한두 줄로 알린다. 작업이 끝나면 `/ship`으로 마무리하라고 안내한다.
