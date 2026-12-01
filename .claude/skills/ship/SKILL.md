@@ -1,6 +1,6 @@
 ---
 name: ship
-description: 기능(이슈) 작업이 끝났을 때 남은 변경 커밋 → push → PR 생성 → CI 확인 → squash 머지 → 로컬 main 최신화까지 진행한다. 작업 중간 커밋은 /commit 이 담당. 사용자가 /ship 으로 직접 호출할 때만 사용.
+description: 기능(이슈) 작업이 끝났을 때 남은 변경 커밋 → push → PR 생성 → CI 확인 → merge commit 머지 → 로컬 main 최신화까지 진행한다. 작업 중간 커밋은 /commit 이 담당. 사용자가 /ship 으로 직접 호출할 때만 사용.
 argument-hint: "[PR 제목 (선택)]"
 disable-model-invocation: true
 ---
@@ -51,7 +51,7 @@ git push -u origin <브랜치>
 gh pr create --base main --title "<PR 제목>" --body "<변경 요약 목록>"
 ```
 
-- **PR 제목 = squash 머지 후 main에 남는 커밋 메시지**다 (7단계에서 `--subject`로 지정). 마지막 커밋이 아니라 브랜치 전체를 대표하도록 `<type>: <기능 요약>`으로 쓴다 (예: `feat: 카카오 소셜 로그인`). 연결된 이슈가 있으면 이슈 제목을 기준으로 하고, `$ARGUMENTS`가 있으면 그것을 쓴다.
+- **PR 제목 = main에 남는 머지 커밋 메시지**다 (7단계에서 `--subject`로 지정). 마지막 커밋이 아니라 브랜치 전체를 대표하도록 `<type>: <기능 요약>`으로 쓴다 (예: `feat: 카카오 소셜 로그인`). 연결된 이슈가 있으면 이슈 제목을 기준으로 하고, `$ARGUMENTS`가 있으면 그것을 쓴다.
 - PR 본문의 변경 요약은 `git log --oneline main..HEAD`의 커밋들을 묶어 정리한다.
 - 해당 브랜치의 PR이 이미 열려 있으면(`gh pr view`) 새로 만들지 않고 push만 한다.
 - PR 본문에는 변경 요약과, 관련 이슈가 있으면 `Closes #번호`를 넣는다. 브랜치 이름이 `-<숫자>`로 끝나면(`/start`가 붙인 이슈 번호, 예: `fix/token-refresh-loop-12`) `gh issue view <숫자>`로 열린 이슈인지 확인한 뒤 `Closes #<숫자>`를 자동으로 넣는다.
@@ -68,10 +68,11 @@ gh pr checks --watch --fail-fast
 ## 7. 머지
 
 ```bash
-gh pr merge <PR번호> --squash --delete-branch --subject "<PR 제목> (#<PR번호>)"
+gh pr merge <PR번호> --merge --delete-branch --subject "<PR 제목> (#<PR번호>)"
 ```
 
-- **`--subject`를 반드시 넘긴다.** GitHub는 PR 커밋이 1개면 squash 메시지로 PR 제목 대신 그 커밋 메시지를 쓰기 때문에, 지정하지 않으면 main에 PR 제목이 남지 않는다.
+- **merge commit 방식을 쓴다.** 브랜치의 작업 커밋이 그대로 main에 들어가 기여 그래프(잔디)에 커밋 작성일마다 반영되고, 머지 커밋으로 PR 경계가 구분된다. 그래서 `/commit` 메시지 하나하나가 main 기록에 남는다는 점을 전제로 한다.
+- **`--subject`를 반드시 넘긴다.** 지정하지 않으면 GitHub 기본값(`Merge pull request #N from ...`)이 머지 커밋 제목이 된다.
 - 머지 후 `git log -1 --oneline origin/main`으로 main에 남은 메시지가 `<PR 제목> (#<PR번호>)`인지 확인한다.
 
 ## 8. 로컬 main 최신화
@@ -81,7 +82,7 @@ git switch main
 git pull --ff-only
 ```
 
-- `gh pr merge --delete-branch`는 보통 로컬·원격 브랜치를 모두 지운다. 로컬 브랜치가 남아 있으면, squash 머지라 `git branch -d`는 "not fully merged"로 실패하므로 PR이 머지된 것을 확인한 뒤 `git branch -D <브랜치>`로 지운다.
+- `gh pr merge --delete-branch`는 보통 로컬·원격 브랜치를 모두 지운다. 로컬 브랜치가 남아 있으면 `git pull` 후 `git branch -d <브랜치>`로 지운다 (merge commit이라 머지된 브랜치로 인식된다).
 
 ## 9. 결과 보고
 
