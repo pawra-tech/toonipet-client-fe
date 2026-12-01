@@ -52,7 +52,9 @@ enum AppIconSize {
   final int pixels;
 }
 
-/// 디자인 시스템 아이콘. 색상을 지정하지 않으면 주변 [IconTheme] 색, 없으면 [AppColors.iconPrimary]를 쓴다.
+/// 디자인 시스템 아이콘. 색상을 지정하지 않으면 주변 [IconTheme] 색(버튼 안이면 버튼 글자색,
+/// 그 외에는 AppTheme의 iconTheme = [AppColors.iconPrimary])을 따른다.
+/// 마지막 [AppColors.iconPrimary]는 테마 밖(테스트 등)에서 쓰일 때를 위한 안전장치다.
 class AppIcon extends StatelessWidget {
   const AppIcon(
     this.icon, {

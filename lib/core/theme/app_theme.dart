@@ -9,6 +9,8 @@ abstract final class AppTheme {
     brightness: Brightness.light,
     fontFamily: AppTypography.fontFamily,
     scaffoldBackgroundColor: AppColors.surfacePrimary,
+    // 색을 지정하지 않은 AppIcon의 기본색. 없으면 Flutter 기본값(검정 87%)이 쓰인다.
+    iconTheme: const IconThemeData(color: AppColors.iconPrimary),
     colorScheme: const ColorScheme(
       brightness: Brightness.light,
       primary: AppColors.surfaceBrand,
