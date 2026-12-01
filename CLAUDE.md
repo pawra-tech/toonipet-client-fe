@@ -65,7 +65,7 @@
 - **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
 - **아이콘:** Flutter 기본 `Icon(Icons.*)`은 쓰지 않고 `AppIcon(AppIcons.*)`(`lib/core/components/app_icon.dart`)만 사용한다. 사이즈는 `AppIconSize.l/m/s`(24/20/16)만 쓰며, 사이즈별로 선 굵기가 다른 SVG가 따로 있으므로 임의 크기로 늘리지 않는다. Fill 스타일은 `hasFill`인 아이콘에만 있다. 색은 `color`를 생략하면 주변 `IconTheme` → `AppColors.iconPrimary` 순으로 정해진다. Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)`.
 - **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
-- **Layout Rules (Figma 기준):** 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
+- **Layout Rules (Figma 기준):** 화면 단위 여백(좌우·헤더 아래·섹션 사이·묶음 사이·하단 CTA)은 `AppLayout`(`lib/core/theme/app_layout.dart`) 상수를 쓰고, 좌우 끝까지 닿아야 하는 화면은 직접 생략한다. 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
 - **Motion:** 모든 전환은 `AppMotion.curve`(easeOut) + 용도별 시간(push 300, contentSwitch 120, sheet/panel 350, modal·menu·buttonState 200ms). 모달 딤은 `overlayScrim`(40%), 메뉴 딤은 `overlayHover`(10%).
 
 ## 9. Widgetbook (UI 카탈로그, `widgetbook/`)
