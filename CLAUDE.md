@@ -68,11 +68,18 @@
 - **Layout Rules (Figma 기준):** 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
 - **Motion:** 모든 전환은 `AppMotion.curve`(easeOut) + 용도별 시간(push 300, contentSwitch 120, sheet/panel 350, modal·menu·buttonState 200ms). 모달 딤은 `overlayScrim`(40%), 메뉴 딤은 `overlayHover`(10%).
 
+## 9. Widgetbook (UI 카탈로그, `widgetbook/`)
+
+- **용도:** 개발팀이 공통 컴포넌트를 variant·사이즈·상태별로 확인하는 개발 전용 카탈로그다. `widgetbook`은 dev_dependency라 앱 빌드에 포함되지 않으며, 모바일 전용 원칙의 예외로 웹(Chrome)에서 실행한다.
+- **구조:** 진입점은 `widgetbook/main.dart`, 컴포넌트별 use case는 `widgetbook/use_cases/*_use_cases.dart`. 본 앱과 같은 패키지라 assets·폰트·`AppTheme`을 그대로 쓴다.
+- **동기화 규칙:** `lib/core/components/`의 공통 컴포넌트를 추가하거나 파라미터를 바꾸면 해당 use case(Playground knobs 포함)도 같은 커밋에서 함께 갱신한다.
+
 ## Commands
 
 ```bash
 flutter pub get                      # install dependencies
-flutter run                          # run on connected device/emulator (-d chrome for web)
+flutter run                          # run on connected device/emulator
+flutter run -t widgetbook/main.dart -d chrome   # component catalog (Widgetbook)
 flutter analyze                      # lint (flutter_lints; platform dirs excluded in analysis_options.yaml)
 dart format .                        # format
 dart run build_runner build -d       # generate *.g.dart / *.freezed.dart (not committed; run after pull)
