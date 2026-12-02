@@ -44,8 +44,13 @@ class AppChip extends StatelessWidget {
           duration: AppMotion.buttonState,
           curve: AppMotion.curve,
           height: size.height,
-          padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-          alignment: Alignment.center,
+          // Container는 테두리 두께만큼 안쪽 여백을 자동으로 더하므로, 테두리가 있으면
+          // 그만큼 빼서 Outline도 Fill과 같은 크기를 유지한다.
+          padding: EdgeInsets.symmetric(
+            horizontal:
+                size.horizontalPadding -
+                (colors.border == null ? 0 : AppBorderWidth.base),
+          ),
           // BoxDecoration의 테두리는 안쪽에 그려져 Fill·Outline 크기가 같다.
           decoration: BoxDecoration(
             color: colors.background,
@@ -54,11 +59,16 @@ class AppChip extends StatelessWidget {
                 ? null
                 : Border.all(color: colors.border!, width: AppBorderWidth.base),
           ),
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: textStyle.copyWith(color: colors.foreground),
+          // alignment 대신 widthFactor: 1인 Center를 써야 가로가 최대 폭까지 늘어나지 않고
+          // 라벨 폭 + 패딩에 맞춰진다. 세로만 가운데 정렬한다.
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: textStyle.copyWith(color: colors.foreground),
+            ),
           ),
         ),
       ),

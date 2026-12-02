@@ -22,15 +22,18 @@ class AppBadge extends StatelessWidget {
     return Container(
       height: size.height,
       padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-      alignment: Alignment.center,
       decoration: BoxDecoration(
         color: color.background,
         borderRadius: BorderRadius.circular(AppRadius.full),
       ),
-      child: Text(
-        label,
-        maxLines: 1,
-        style: size.textStyle.copyWith(color: color.foreground),
+      // alignment 대신 widthFactor: 1인 Center를 써야 가로가 라벨 폭 + 패딩에 맞춰진다.
+      child: Center(
+        widthFactor: 1,
+        child: Text(
+          label,
+          maxLines: 1,
+          style: size.textStyle.copyWith(color: color.foreground),
+        ),
       ),
     );
   }

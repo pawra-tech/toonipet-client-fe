@@ -128,7 +128,7 @@ enum SolidButtonVariant {
   const SolidButtonVariant({
     required this.background,
     required this.foreground,
-    this.disabledForeground = AppColors.textSecondary,
+    this.disabledForeground = AppColors.textDisabled,
     this.border,
   });
 
