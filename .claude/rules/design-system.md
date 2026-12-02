@@ -1,0 +1,44 @@
+---
+paths:
+  - "lib/core/theme/**"
+  - "lib/core/components/**"
+  - "lib/features/**/presentation/**"
+  - "widgetbook/**"
+---
+
+# 디자인 시스템 · 공통 컴포넌트 · Widgetbook 규칙
+
+## 1. Figma 출처 및 검증 기준
+
+- **원본 파일:** Figma `투투니펫` 파일 › `Foundations` 섹션 (fileKey `ozd4HaHXjRHOblRV8BjUnT`, node `823:3363`) 및 공통 컴포넌트·화면 보드.
+- **조회 및 대체 경로:** Figma MCP 조회가 가능하면 MCP를 사용하고, Starter 플랜 한도 초과 등으로 접근이 막히면 프로젝트 로컬 `docs/figma/` (`.gitignore`)에 내보낸 PNG를 기준으로 색상·치수·타이포그래피·상태를 대조한다.
+- **PNG 신선도 표기:** 로컬 PNG로 검증할 때는 반드시 참조한 PNG 파일명과 마지막 수정 날짜를 리포트에 함께 기록한다.
+- **시안 불일치 처리:** Figma 컴포넌트 간 수치 불일치나 깨짐을 발견하면 임의로 맞추지 말고 사용자에게 확인한다.
+
+## 2. 디자인 토큰 (`lib/core/theme/`)
+
+- **하드코딩 금지:** 색상·폰트·간격·패딩·radius·테두리 굵기·투명도·모션·화면 여백은 `AppColors`, `AppTypography`, `AppSpacing`, `AppPadding`, `AppRadius`, `AppBorderWidth`, `AppOpacity`, `AppMotion`, `AppLayout` 상수만 사용한다.
+- **Primitive 금지:** `AppPalette`는 `lib/core/theme/` 내부에서만 쓰고 위젯에서 직접 참조하지 않는다 (CI에서 자동 차단).
+- **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
+- **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
+- **Layout Rules (Figma 기준):** 화면 단위 여백(좌우·헤더 아래·섹션 사이·묶음 사이·하단 CTA)은 `AppLayout`(`lib/core/theme/app_layout.dart`) 상수를 쓰고, 좌우 끝까지 닿아야 하는 화면은 직접 생략한다. 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
+- **Motion:** 모든 전환은 `AppMotion.curve`(easeOut) + 용도별 시간(push 300, contentSwitch 120, sheet/panel 350, modal·menu·buttonState 200ms). 모달 딤은 `overlayScrim`(40%), 메뉴 딤은 `overlayHover`(10%).
+
+## 3. 공통 컴포넌트 우선 사용 (`lib/core/components/`)
+
+화면에서 Flutter 기본 Material 위젯(`Icon`, `FilledButton`, `TextButton`, `AppBar`, `Chip` 등)을 직접 조립하지 않고 프로젝트 공통 컴포넌트를 우선 사용한다. 새 공통 컴포넌트를 추가하면 아래 목록도 같은 PR에서 갱신한다.
+
+| 컴포넌트 | 경로 | 용도 및 주의사항 |
+| :--- | :--- | :--- |
+| `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용 |
+| `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
+| `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
+| `AppChip` | `lib/core/components/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
+| `AppBadge` | `lib/core/components/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
+| `AppHeader` | `lib/core/components/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개) |
+
+## 4. Widgetbook 동기화 (`widgetbook/`)
+
+- **용도:** 개발팀이 공통 컴포넌트를 variant·사이즈·상태별로 확인하는 개발 전용 카탈로그다. `widgetbook`은 `dev_dependency`라 앱 빌드에 포함되지 않으며, 모바일 전용 원칙의 예외로 웹(Chrome)에서 실행한다.
+- **구조:** 진입점은 `widgetbook/main.dart`, 컴포넌트별 use case는 `widgetbook/use_cases/*_use_cases.dart`. 본 앱과 같은 패키지라 assets·폰트·`AppTheme`을 그대로 쓴다.
+- **동기화 규칙:** `lib/core/components/`의 공통 컴포넌트를 추가하거나 공개 파라미터·변형을 바꾸면 해당 use case(Playground knobs 포함)도 같은 커밋에서 함께 갱신한다.

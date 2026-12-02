@@ -1,0 +1,65 @@
+# CLAUDE.md (`toonipet_client_fe`)
+
+투투니펫 (Toonipet) Flutter 모바일 클라이언트 저장소의 개발 및 AI 에이전트 실행 기준입니다.
+
+## 1. 프로젝트 범위 및 작업 원칙
+
+- **지원 플랫폼:** Android, iOS 모바일 전용입니다. `linux`, `windows`, `web` 등 미사용 플랫폼 설정이나 데스크톱/웹 전용 코드는 추가하지 않습니다. (개발 전용 Widgetbook의 Chrome 실행만 예외)
+- **변경 범위 제한:** 요청받은 기능·이슈와 직접 관련된 파일만 수정하고, 요청하지 않은 광범위한 리팩토링이나 무관한 파일 변경은 하지 않습니다.
+- **불확실성 중단 원칙:** 요구사항 모호성, Figma 시안 수치 불일치, 미확정 API 스펙을 만나면 임의로 가정해 구현하지 않고 작업을 멈춘 뒤 사용자에게 확인하거나 `// TODO(이슈/기능ID): 내용`으로 남깁니다.
+- **하네스 변경 관리:** `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/settings.json` 수정도 일반 코드와 동일하게 PR로 리뷰·관리합니다.
+- **작업 순서:** 이슈 등록(`/issue`) → 브랜치 생성(`/start`) → 중간 커밋(`/commit`) → 검증·리뷰·PR·머지(`/ship`).
+
+## 2. 브랜치 · 커밋 · 보안 규칙
+
+- **브랜치:** `feat/<기능명>`, `fix/<버그명>`, `refactor/<대상>`, `chore/<설정-또는-문서>` 형태를 사용합니다.
+- **커밋 메시지:** `<type>: <한국어 요약>` 형식으로 하나의 의미 있는 변경 단위를 간결하게 작성합니다. (예: `feat: 카카오 소셜 로그인 인증 요청 추가`)
+- **PR 머지:** merge commit 방식(`/ship`)으로 머지해 브랜치의 작업 커밋이 `main`에 그대로 남습니다. 중간 커밋도 `수정`·`wip` 같은 의미 없는 메시지는 쓰지 않습니다.
+- **보안 점검:** API 키, 시크릿, Access/Refresh 토큰, 민감 설정 파일이나 디버그 임시 값이 커밋에 포함되지 않도록 합니다 (1차 차단은 `.gitignore`로 강제).
+
+## 3. 아키텍처 · 상태관리 · 인증·세션 기준
+
+- **계층 분리 (feature 개발 시 적용):** UI (Widget)에 비즈니스 로직, 네트워크 요청, 스토리지 직접 접근을 두지 않고 `presentation` / `domain` / `data` 계층으로 책임을 나눕니다.
+- **인증 및 토큰 캡슐화 (도입 예정):**
+  - 소셜 인증 결과 전달, 회원가입 임시 토큰 vs 정식 Access/Refresh 토큰 처리, 저장·갱신 로직은 `AuthRepository` 및 하위 데이터/서비스 계층에 캡슐화합니다.
+  - 토큰 저장소는 `FlutterSecureStorage`를 도입해 Access Token(단기)과 Refresh Token(장기) 역할을 구분 관리합니다.
+- **상태관리 (도입 예정):** `Riverpod`과 `riverpod_lint`를 도입해 규칙을 준수합니다.
+- **비동기 및 예외:** `Future`를 방치하지 않도록(`unawaited_futures`) 비동기 흐름을 명확히 처리하고, 예외는 `only_throw_errors` 규칙에 맞춰 throw한 뒤 화면에서는 사용자 안내 메시지로 변환해 표시합니다.
+
+## 4. 코드 스타일 · 검증 · 테스트 · 디버깅
+
+- **린트 및 포맷:** `analysis_options.yaml`의 규칙 (`always_use_package_imports`, `require_trailing_commas`, `prefer_const_*` 등)과 `formatter.trailing_commas: preserve`를 유지합니다.
+- **검증 루틴:** 코드 작성·수정 후 `flutter analyze`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
+- **테스트 완료 조건 (DoD):** `test/`는 `lib/` 디렉터리 (영역) 구조를 미러링하며 관련 컴포넌트 묶음 테스트 (예: `app_buttons_test.dart`, `app_chip_badge_test.dart`)를 허용합니다.
+  - 공통 컴포넌트 추가·수정: 변형·사이즈·비활성·주요 상호작용 위젯 테스트 필수
+  - 도메인·데이터 로직: 정상 및 실패·예외 단위 테스트 필수
+  - 버그 수정(`fix`): 수정 전 실패·수정 후 통과하는 회귀 테스트 필수
+- **근본 원인 추적 (5 Whys):** 버그 수정 시 표면 증상만 회피하지 않고 "왜"를 단계적으로 파고들어 근본 원인을 확인한 뒤 수정합니다.
+
+## 5. 네이밍 · 코딩 컨벤션 · 주석
+
+- **언어:** 코드 식별자(클래스·함수·변수·파일명)와 API 스펙 매핑은 영어, 주석·커밋 메시지·사용자 문구는 한국어를 기본으로 합니다.
+- **파일·식별자:** 파일·폴더는 `snake_case` + 역할 접미사(`_repository.dart`, `_datasource.dart`, `_provider.dart`/`_viewmodel.dart`, `_page.dart`). 클래스/위젯 `UpperCamelCase`, 변수/함수 `lowerCamelCase`, `bool`은 `is`/`has`/`can`, 함수는 동사+목적어 형태를 사용합니다.
+- **위젯 및 금지 패턴:** `build()` 비대화 방지(의미 단위 위젯 분리), `const` 생성자와 트레일링 콤마 활용, 의미 없는 축약어(`mgr`, `cnt`, `tmp`) 남발 및 한 파일에 무관한 로직 혼재 금지.
+- **주석:** 동작 설명(`What`)은 생략하고 규칙·이유·제약(`Why`)만 작성합니다. 도메인 엔티티·Repository 인터페이스·공용 유틸·핵심 메서드에는 Doc Comment(`///`)를 남기며, 미완성 사항은 `// TODO(이슈/기능ID): 내용`만 허용하고 죽은 주석 코드는 커밋하지 않습니다. 로직 변경 시 주석도 함께 동기화합니다.
+
+## 6. 상세 규칙 및 하네스 구성
+
+- **UI · 디자인 토큰 · 공통 컴포넌트 · Widgetbook:** `.claude/rules/design-system.md` (관련 경로 작업 시 자동 로드)
+- **품질 게이트:** 공통 컴포넌트 UI 검증 `/ui-verify` (`.claude/skills/ui-verify/SKILL.md`), 독립 읽기 전용 리뷰 `code-reviewer` (`.claude/agents/code-reviewer.md`), 상세 리뷰 리포트 로컬 보관 `docs/reviews/` (`.gitignore`), 로컬 Figma PNG `docs/figma/` (`.gitignore`)
+- **권한 및 개인화:** 팀 공유 권한은 `.claude/settings.json`에 두며, 개인 지침 (`CLAUDE.local.md`)과 개인 권한 (`.claude/settings.local.json`)은 `.gitignore`로 분리합니다.
+
+## Commands
+
+```bash
+flutter pub get                                 # install dependencies
+flutter run                                     # run on connected device/emulator
+flutter run -t widgetbook/main.dart -d chrome   # component catalog (Widgetbook)
+flutter analyze                                 # lint (flutter_lints; platform dirs excluded in analysis_options.yaml)
+dart format .                                   # format
+dart run build_runner build -d                  # generate *.g.dart / *.freezed.dart (not committed; run after pull)
+dart run build_runner watch -d                  # regenerate on save during development
+flutter test                                    # run all tests
+flutter test test/foo_test.dart                 # run a single test file
+flutter test --plain-name "name"                # run tests matching a name
+```
