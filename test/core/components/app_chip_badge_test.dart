@@ -73,4 +73,72 @@ void main() {
       }
     });
   });
+
+  group('폭', () {
+    // 기본 테스트 폰트(Ahem)는 글자마다 폭이 글꼴 크기와 같아 라벨 폭을 계산할 수 있다.
+    testWidgets('칩은 타입·상태와 상관없이 라벨 폭 + 좌우 패딩만큼만 차지한다', (tester) async {
+      for (final type in AppChipType.values) {
+        for (final size in AppChipSize.values) {
+          for (final (isSelected, isEnabled) in [
+            (false, true),
+            (true, true),
+            (false, false),
+          ]) {
+            await tester.pumpWidget(
+              _wrap(
+                AppChip(
+                  label: '전체',
+                  onTap: isEnabled ? () {} : null,
+                  isSelected: isSelected,
+                  type: type,
+                  size: size,
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+
+            final labelWidth = tester.getSize(find.text('전체')).width;
+            expect(
+              tester.getSize(find.byType(AnimatedContainer)).width,
+              labelWidth + size.horizontalPadding * 2,
+              reason:
+                  '${type.name} ${size.name} selected=$isSelected '
+                  'enabled=$isEnabled',
+            );
+          }
+        }
+      }
+    });
+
+    testWidgets('뱃지는 라벨 폭 + 좌우 패딩만큼만 차지한다', (tester) async {
+      for (final size in AppBadgeSize.values) {
+        await tester.pumpWidget(_wrap(AppBadge(label: 'LV.7', size: size)));
+
+        final labelWidth = tester.getSize(find.text('LV.7')).width;
+        expect(
+          tester.getSize(find.byType(AppBadge)).width,
+          labelWidth + size.horizontalPadding * 2,
+        );
+      }
+    });
+
+    testWidgets('Wrap 안에서 칩 여러 개가 한 줄에 나란히 놓인다', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          Wrap(
+            children: [
+              for (final label in ['전체', '대기중', '완료'])
+                AppChip(label: label, onTap: () {}),
+            ],
+          ),
+        ),
+      );
+
+      final tops = [
+        for (final label in ['전체', '대기중', '완료'])
+          tester.getTopLeft(find.text(label)).dy,
+      ];
+      expect(tops.toSet(), hasLength(1));
+    });
+  });
 }

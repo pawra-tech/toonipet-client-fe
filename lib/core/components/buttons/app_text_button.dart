@@ -43,8 +43,8 @@ class AppTextButton extends StatelessWidget {
       ),
     );
 
-    // TODO(#6): Figma 텍스트 버튼의 비활성 표현 확인 (현재 Solid와 같은 60% 투명도로 가정)
     return AnimatedOpacity(
+      // TODO(#6): Figma에는 투명도 50%로 되어있으나, 디자인 토큰에 정의되어 있지않음 디자이너에게 문의 후 수정
       opacity: isEnabled ? 1 : AppOpacity.muted,
       duration: AppMotion.buttonState,
       curve: AppMotion.curve,
@@ -71,7 +71,11 @@ class AppTextButton extends StatelessWidget {
   ButtonStyle _buildStyle() => ButtonStyle(
     // null이면 테마 버튼 배경으로 폴백될 수 있어 투명을 명시한다.
     backgroundColor: const WidgetStatePropertyAll(Colors.transparent),
-    foregroundColor: WidgetStatePropertyAll(variant.foreground),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? TextButtonVariant.disabledForeground
+          : variant.foreground,
+    ),
     overlayColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.pressed)
           ? TextButtonVariant.pressedOverlay
@@ -101,6 +105,9 @@ enum TextButtonVariant {
 
   final Color foreground;
 
-  /// 눌림 상태는 배경 없이 검정 10%를 덮는다 (Solid와 같은 규칙으로 가정).
+  /// 눌림 상태는 배경 없이 검정 10%를 덮는다
   static const pressedOverlay = AppColors.overlayHover;
+
+  /// 비활성 글자·아이콘 색. 모든 variant가 같고, 버튼 전체 60% 투명도와 함께 적용된다.
+  static const disabledForeground = AppColors.textDisabled;
 }

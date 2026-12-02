@@ -58,7 +58,7 @@ class AppSolidButton extends StatelessWidget {
   }
 
   TextStyle get _textStyle => switch (size) {
-    AppButtonSize.l => AppTypography.heading2Bold,
+    AppButtonSize.l => AppTypography.heading2Medium,
     AppButtonSize.m => AppTypography.body1Medium,
     AppButtonSize.s => AppTypography.body1Regular,
   };
@@ -76,7 +76,7 @@ class AppSolidButton extends StatelessWidget {
     ),
     foregroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
-          ? variant.disabledForeground
+          ? SolidButtonVariant.disabledForeground
           : variant.foreground,
     ),
     overlayColor: WidgetStateProperty.resolveWith(
@@ -117,31 +117,29 @@ enum SolidButtonVariant {
   brand(
     background: AppColors.surfaceBrand,
     foreground: AppColors.textInversed,
-    disabledForeground: AppColors.textTertiary,
   ),
   secondary(
     background: AppColors.surfacePrimary,
     foreground: AppColors.textSecondary,
+    // Figma에는 surfaceTertiary로 되어있지만, borderTertiary와 같은 색이므로 후자로
     border: AppColors.borderTertiary,
   );
 
   const SolidButtonVariant({
     required this.background,
     required this.foreground,
-    this.disabledForeground = AppColors.textSecondary,
     this.border,
   });
 
   final Color background;
   final Color foreground;
-
-  /// 비활성 글자·아이콘 색. Brand만 다르다.
-  final Color disabledForeground;
   final Color? border;
 
   // 아래 상태 색은 Figma 실측상 모든 variant가 같다. variant별로 달라지면 필드로 옮긴다.
   /// 눌림 상태는 배경색을 바꾸지 않고 [background] 위에 덮는다 (Figma: 검정 10%).
   static const pressedOverlay = AppColors.overlayHover;
+
+  static const disabledForeground = AppColors.textDisabled;
 
   /// 비활성 상태에서는 버튼 전체에 AppOpacity.muted(60%)를 함께 적용한다.
   static const disabledBackground = AppColors.surfaceDisabled;
