@@ -6,7 +6,6 @@ import '../theme/app_spacing.dart';
 import '../theme/app_typography.dart';
 
 /// 선택 여부는 [isSelected]로 바깥에서 관리하고, [onTap]이 null이면 비활성이다.
-/// 버튼과 달리 비활성은 투명도가 아니라 전용 색으로 표현한다 (Figma 실측).
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
