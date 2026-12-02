@@ -43,5 +43,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # 규칙 본문은 /pr 로컬 검증과 공유 (tool/check_design_system.py)
+      - name: Check design system rules
+        run: python3 tool/check_design_system.py
+
       - name: Test
         run: flutter test

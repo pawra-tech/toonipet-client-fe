@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 
 /// 사이즈마다 선 굵기가 다르게 그려져 있어(L 1.5 / M 1.5 / S 1.2) 크기별 SVG를 따로 둔다.
 /// Fill 스타일은 일부 아이콘에만 있으므로 [hasFill]로 구분한다.

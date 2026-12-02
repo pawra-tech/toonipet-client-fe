@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-import 'app_palette.dart';
+import 'package:toonipet_client_fe/core/theme/app_palette.dart';
 
 /// Figma `Color · Semantic` 토큰. 위젯에서는 이 클래스의 색상만 사용한다.
 /// Figma 이름에 오타·표기 차이가 있는 경우 해당 필드 주석에 원래 이름을 남긴다.

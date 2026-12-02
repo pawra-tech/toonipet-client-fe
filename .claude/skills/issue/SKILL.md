@@ -51,4 +51,4 @@ gh issue create --title "<제목>" --body-file <임시파일> [--label <라벨>]
 /start <타입> <작업 설명> #<이슈번호>
 ```
 
-`/ship` 시 PR 본문에 `Closes #<이슈번호>`가 들어가면 머지할 때 이슈가 자동으로 닫힌다.
+`/pr` 시 PR 본문에 `Closes #<이슈번호>`가 들어가면 머지할 때 이슈가 자동으로 닫힌다.
