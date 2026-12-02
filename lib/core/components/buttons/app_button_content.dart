@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../../theme/app_spacing.dart';
-import '../app_icon.dart';
-import 'app_button_size.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
+import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart';
 
 /// [AppSolidButton]·[AppTextButton] 공용 내용 배치: [아이콘] 4 [라벨] 4 [아이콘].
 ///

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../../theme/app_colors.dart';
-import '../../theme/app_motion.dart';
-import '../../theme/app_spacing.dart';
-import '../../theme/app_typography.dart';
-import '../app_icon.dart';
-import 'app_button_content.dart';
-import 'app_button_size.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_motion.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
+import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/buttons/app_button_content.dart';
+import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart';
 
 class AppTextButton extends StatelessWidget {
   const AppTextButton({

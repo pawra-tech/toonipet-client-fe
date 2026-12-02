@@ -1,8 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_typography.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 /// Figma `공통 컴포넌트 › Badge`. 레벨·상태 등을 짧게 표시하는 표시용(탭 불가) 뱃지.
 class AppBadge extends StatelessWidget {

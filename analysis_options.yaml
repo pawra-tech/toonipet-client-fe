@@ -2,6 +2,7 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    - always_use_package_imports
     - require_trailing_commas
     - unawaited_futures
     - prefer_const_constructors

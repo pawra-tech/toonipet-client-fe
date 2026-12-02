@@ -1,6 +1,6 @@
 import 'package:flutter/painting.dart';
 
-import 'app_spacing.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 
 /// Figma `Foundations › Layout Rules`의 화면 단위 여백 규칙.
 ///

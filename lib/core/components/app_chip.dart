@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_colors.dart';
-import '../theme/app_motion.dart';
-import '../theme/app_spacing.dart';
-import '../theme/app_typography.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_motion.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 /// 선택 여부는 [isSelected]로 바깥에서 관리하고, [onTap]이 null이면 비활성이다.
 class AppChip extends StatelessWidget {

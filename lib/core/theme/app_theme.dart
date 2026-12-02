@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'app_colors.dart';
-import 'app_typography.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 /// 디자인 토큰으로 구성한 앱 테마. 다크 모드는 지원하지 않는다.
 abstract final class AppTheme {
