@@ -56,3 +56,20 @@ key.properties
 # Code generation (build_runner) — 커밋하지 않고 로컬/CI에서 생성
 *.g.dart
 *.freezed.dart
+
+# AI agent local overrides (개인 지침·로컬 권한은 저장소에 공유하지 않음)
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Sensitive env & platform secrets
+.env
+.env.*
+env/*.json
+google-services.json
+GoogleService-Info.plist
+local.properties
+
+# Local design references & review reports
+docs/figma/
+docs/reviews/
+
