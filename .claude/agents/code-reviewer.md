@@ -10,7 +10,11 @@ tools: Read, Grep, Glob, Bash
 ## 심사 절차
 
 1. `.claude/rules/CLAUDE.md`와 `.claude/rules/design-system.md`를 읽는다.
-2. `git status --short`, `git log --oneline main..HEAD`, `git diff main`으로 브랜치의 누적 변경분 전체(커밋 + 미커밋 포함)를 확인한다.
+2. 브랜치의 누적 변경분 전체를 확인한다. 로컬 `main`은 오래됐거나 앞서 있을 수 있으므로 분기 지점(`origin/main...HEAD`)을 기준으로 삼고, 커밋 전인 새 파일도 빠뜨리지 않는다:
+   - `git fetch origin main`, `git log --oneline origin/main..HEAD`
+   - 커밋된 변경: `git diff origin/main...HEAD`
+   - 커밋 안 된 변경: `git diff HEAD`
+   - 새 파일(untracked): `git ls-files --others --exclude-standard` 목록의 파일을 직접 읽는다
 3. 일반 코드 품질과 중복되는 추상적 조언보다 **이 프로젝트 전용 규칙과 실제 결함**에 집중해 검사한다:
    - **디자인 시스템 준수:** 색상·폰트·간격·radius·모션 하드코딩, `lib/core/theme/` 밖 `AppPalette` 직접 참조, `Icon(Icons.*)` 사용, 공통 컴포넌트(`AppSolidButton`, `AppTextButton`, `AppChip`, `AppBadge`, `AppHeader`, `AppIcon`) 대신 Material 기본 위젯 직접 조립 여부
    - **Widgetbook 동기화:** `lib/core/components/` 추가·파라미터 변경 시 대응 `widgetbook/use_cases/`(Playground knobs 포함)가 함께 갱신되었는지

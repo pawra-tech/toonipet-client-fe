@@ -30,6 +30,9 @@ dart run build_runner build --delete-conflicting-outputs
 dart format --output=none --set-exit-if-changed lib test widgetbook
 flutter analyze
 
+# 디자인 시스템 규칙 검사 (CI와 동일: AppPalette 직접 참조·Icon(Icons.*) 금지)
+python3 tool/check_design_system.py
+
 # 전체 테스트 실행
 flutter test
 ```
@@ -48,4 +51,4 @@ flutter test
 ## 개발 및 AI 워크플로
 
 - 상세 개발 규칙과 컨벤션은 [CLAUDE.md](.claude/rules/CLAUDE.md)와 `.claude/rules/`를 따릅니다.
-- 작업 흐름: `/issue` → `/start` → `/commit` → `/ship` (검증 · UI 대조 · 독립 리뷰 · Antigravity 교차 검증 · PR · 머지)
+- 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 · Antigravity 교차 검증 · PR · 머지)

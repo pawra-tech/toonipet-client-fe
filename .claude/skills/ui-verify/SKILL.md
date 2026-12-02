@@ -1,13 +1,13 @@
 ---
 name: ui-verify
-description: 공통 컴포넌트 및 UI 구현을 docs/figma/ 로컬 PNG(또는 Figma MCP)와 항목별로 대조해 PASS / DIFF / 확인불가 검증 표를 작성한다. 사용자가 /ui-verify 로 호출하거나 /ship 품질 게이트에서 실행.
+description: 공통 컴포넌트 및 UI 구현을 docs/figma/ 로컬 PNG(또는 Figma MCP)와 항목별로 대조해 PASS / DIFF / 확인불가 검증 표를 작성한다. 사용자가 /ui-verify 로 호출하거나 /pr 품질 게이트에서 실행.
 argument-hint: "[컴포넌트명 또는 파일 경로 (생략 시 main 대비 변경된 UI 파일 전체)]"
 disable-model-invocation: true
 ---
 
 # /ui-verify — Figma 기준 UI 대조 검증
 
-인자: `$ARGUMENTS` (생략 시 `git diff --name-only main` 및 미커밋 변경 중 `lib/core/theme/`, `lib/core/components/`, `lib/features/**/presentation/`, `widgetbook/` 파일을 대상으로 삼는다.)
+인자: `$ARGUMENTS` (생략 시 `git fetch origin main` 후 `git diff --name-only origin/main...HEAD`, `git diff --name-only HEAD`, `git ls-files --others --exclude-standard` 결과 중 `lib/core/theme/`, `lib/core/components/`, `lib/features/**/presentation/`, `widgetbook/` 파일을 대상으로 삼는다.)
 
 ## 1. 검증 대상 및 시안 소스 확인
 
