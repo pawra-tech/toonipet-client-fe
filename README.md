@@ -58,4 +58,4 @@ dart run build_runner watch -d
 ## 개발 및 AI 워크플로
 
 - 상세 개발 규칙과 컨벤션은 [CLAUDE.md](.claude/rules/CLAUDE.md)와 `.claude/rules/`를 따릅니다.
-- 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 · Antigravity 교차 검증 · PR · 머지)
+- 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 · PR · 머지)
