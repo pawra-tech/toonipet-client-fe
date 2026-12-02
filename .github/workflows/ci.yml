@@ -43,39 +43,9 @@ jobs:
       - name: Analyze
         run: flutter analyze
 
+      # 규칙 본문은 /pr 로컬 검증과 공유 (tool/check_design_system.py)
       - name: Check design system rules
-        run: |
-          python3 - <<'PY'
-          import pathlib, re, sys
-
-          errors = []
-          for path in sorted(pathlib.Path('lib').rglob('*.dart')):
-            posix = path.as_posix()
-            text = path.read_text(encoding='utf-8')
-            # 주석 안의 설명 문구로 인한 오탐을 막기 위해 블록/라인 주석 제거 (줄 번호 유지)
-            text = re.sub(
-              r'/\*.*?\*/',
-              lambda m: '\n' * m.group(0).count('\n'),
-              text,
-              flags=re.S,
-            )
-            in_theme = posix.startswith('lib/core/theme/')
-            for lineno, raw_line in enumerate(text.splitlines(), 1):
-              code = re.sub(r'//.*', '', raw_line)
-              if not in_theme and re.search(r'\bAppPalette\b', code):
-                errors.append(
-                  f'{posix}:{lineno}: 위젯에서 AppPalette 직접 사용 금지 (AppColors 사용)'
-                )
-              if re.search(r'\bIcon\s*\(\s*Icons\.', code):
-                errors.append(
-                  f'{posix}:{lineno}: Flutter 기본 Icon(Icons.*) 대신 AppIcon 사용'
-                )
-
-          if errors:
-            print('\n'.join(errors), file=sys.stderr)
-            sys.exit(1)
-          print('Design system checks passed.')
-          PY
+        run: python3 tool/check_design_system.py
 
       - name: Test
         run: flutter test
