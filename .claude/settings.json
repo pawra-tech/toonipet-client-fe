@@ -23,16 +23,16 @@
       "Bash(gh pr view:*)",
       "Bash(gh pr list:*)",
       "Bash(gh pr checks:*)",
-      "Bash(gh pr diff:*)"
+      "Bash(gh pr diff:*)",
+      "Bash(agy -p:*)",
+      "Bash(agy --print:*)"
     ],
     "ask": [
       "Bash(git commit:*)",
       "Bash(git push:*)",
       "Bash(gh issue create:*)",
       "Bash(gh pr create:*)",
-      "Bash(gh pr merge:*)",
-      "Bash(agy -p:*)",
-      "Bash(agy --print:*)"
+      "Bash(gh pr merge:*)"
     ]
   }
 }
