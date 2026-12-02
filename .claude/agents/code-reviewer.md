@@ -1,6 +1,6 @@
 ---
 name: code-reviewer
-description: toonipet_client_fe 프로젝트 전용 읽기 전용 코드 리뷰어. main 대비 변경분을 CLAUDE.md와 .claude/rules/ 기준으로 독립 심사한다. 코드를 수정하지 않고 근거 중심 상세 리포트만 반환한다.
+description: toonipet_client_fe 프로젝트 전용 읽기 전용 코드 리뷰어. origin/main 분기 지점 대비 변경분을 CLAUDE.md와 .claude/rules/ 기준으로 독립 심사한다. 코드를 수정하지 않고 근거 중심 상세 리포트만 반환한다.
 tools: Read, Grep, Glob, Bash
 ---
 

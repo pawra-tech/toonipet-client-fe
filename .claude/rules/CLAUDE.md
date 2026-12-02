@@ -2,14 +2,14 @@
 
 투투니펫 (Toonipet) Flutter 모바일 클라이언트 저장소의 개발 및 AI 에이전트 실행 기준입니다.
 
-> **개발 체계:** 클라이언트는 현재 1인 개발입니다. 팀 공유 설정과 개인 설정을 나누지 않고 `.claude/settings.json` 하나로 관리하며, 사용자가 요청한 커밋·push·PR 생성은 재확인 없이 진행합니다 (문제가 있으면 `/pr` 품질 게이트에서 멈춤). 클라이언트 개발자가 늘어나면 개인 설정 분리를 다시 검토합니다.
+> **개발 체계:** 클라이언트는 현재 1인 개발입니다. 팀 공유 설정과 개인 설정을 나누지 않고 `.claude/settings.json` 하나로 관리하며, 사용자가 요청한 커밋·push·PR 생성은 재확인 없이 진행합니다 (문제가 있으면 `/pr` 품질 게이트에서 멈춤). 단, `/pr`은 push 직전에 의도적으로 한 번 멈춰 선택적 2차 교차 검증(Antigravity `cross-review`) 기회를 둡니다. 클라이언트 개발자가 늘어나면 개인 설정 분리를 다시 검토합니다.
 
 ## 1. 프로젝트 범위 및 작업 원칙
 
 - **지원 플랫폼:** Android, iOS 모바일 전용입니다. `linux`, `windows`, `web` 등 미사용 플랫폼 설정이나 데스크톱/웹 전용 코드는 추가하지 않습니다. (개발 전용 Widgetbook의 Chrome 실행만 예외)
 - **변경 범위 제한:** 요청받은 기능·이슈와 직접 관련된 파일만 수정하고, 요청하지 않은 광범위한 리팩토링이나 무관한 파일 변경은 하지 않습니다.
 - **불확실성 중단 원칙:** 요구사항 모호성, Figma 시안 수치 불일치, 미확정 API 스펙을 만나면 임의로 가정해 구현하지 않고 작업을 멈춘 뒤 사용자에게 확인하거나 `// TODO(이슈/기능ID): 내용`으로 남깁니다.
-- **하네스 변경 관리:** `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/settings.json` 수정도 일반 코드와 동일하게 PR로 리뷰·관리합니다.
+- **하네스 변경 관리:** `CLAUDE.md`, `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/settings.json`, `.agents/skills/` 수정도 일반 코드와 동일하게 PR로 리뷰·관리합니다.
 - **작업 순서:** 이슈 등록(`/issue`) → 브랜치 생성(`/start`) → 중간 커밋(`/commit`) → 검증·리뷰·PR·머지(`/pr`).
 
 ## 2. 브랜치 · 커밋 · 보안 규칙
@@ -48,7 +48,7 @@
 ## 6. 상세 규칙 및 하네스 구성
 
 - **UI · 디자인 토큰 · 공통 컴포넌트 · Widgetbook:** `.claude/rules/design-system.md` (관련 경로 작업 시 자동 로드)
-- **품질 게이트:** 공통 컴포넌트 UI 검증 `/ui-verify` (`.claude/skills/ui-verify/SKILL.md`), 독립 읽기 전용 리뷰 `code-reviewer` (`.claude/agents/code-reviewer.md`), 상세 리뷰 리포트 로컬 보관 `docs/reviews/` (`.gitignore`), 로컬 Figma PNG `docs/figma/` (`.gitignore`)
+- **품질 게이트:** 공통 컴포넌트 UI 검증 `/ui-verify` (`.claude/skills/ui-verify/SKILL.md`), 독립 읽기 전용 리뷰 `code-reviewer` (`.claude/agents/code-reviewer.md`), 선택적 2차 교차 검증 Antigravity `cross-review` (`.agents/skills/cross-review/SKILL.md`, `/pr` push 직전 정지 구간에서 수동 실행), 상세 리뷰 리포트 로컬 보관 `docs/reviews/` (`.gitignore`, 형식은 로컬 `docs/review-template.md`), 로컬 Figma PNG `docs/figma/` (`.gitignore`)
 - **권한:** `.claude/settings.json`에서 조회·검증·커밋·push·PR 생성은 자동 허용, `gh pr merge`는 항상 확인, force push는 차단합니다. (`CLAUDE.local.md`, `.claude/settings.local.json`은 자동 생성될 수 있어 `.gitignore`에 남겨 둡니다.)
 
 ## 명령어

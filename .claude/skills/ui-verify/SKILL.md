@@ -1,7 +1,7 @@
 ---
 name: ui-verify
 description: 공통 컴포넌트 및 UI 구현을 docs/figma/ 로컬 PNG(또는 Figma MCP)와 항목별로 대조해 PASS / DIFF / 확인불가 검증 표를 작성한다. 사용자가 /ui-verify 로 호출하거나 /pr 품질 게이트에서 실행.
-argument-hint: "[컴포넌트명 또는 파일 경로 (생략 시 main 대비 변경된 UI 파일 전체)]"
+argument-hint: "[컴포넌트명 또는 파일 경로 (생략 시 origin/main 대비 변경된 UI 파일 전체)]"
 disable-model-invocation: true
 ---
 

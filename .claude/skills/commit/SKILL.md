@@ -52,4 +52,4 @@ flutter test
 
 ## 5. 결과 보고
 
-커밋 해시·메시지, 이 브랜치의 누적 커밋 수(`git log --oneline main..HEAD`), push 여부를 짧게 알린다. 기능이 끝났으면 `/pr`로 마무리하라고 안내한다.
+커밋 해시·메시지, 이 브랜치의 누적 커밋 수(`git log --oneline origin/main..HEAD`), push 여부를 짧게 알린다. 기능이 끝났으면 `/pr`로 마무리하라고 안내한다.

@@ -53,9 +53,12 @@ dart run build_runner watch -d
 - `test/` — `lib/` 영역을 미러링하는 위젯·단위 테스트
 - `widgetbook/` — 공통 컴포넌트 개발 전용 UI 카탈로그
 - `docs/figma/` (`.gitignore`) — 로컬 Figma 내보내기 PNG 참고 폴더
-- `docs/reviews/` (`.gitignore`) — 로컬 코드·UI 리뷰 리포트 저장 폴더
+- `docs/reviews/` (`.gitignore`) — 로컬 코드·UI 리뷰 리포트 저장 폴더 (형식: 로컬 `docs/review-template.md`, `.gitignore`)
+- `.claude/` — Claude Code 하네스 (규칙·스킬·에이전트·권한)
+- `.agents/skills/` — Antigravity 스킬 (`cross-review`: 선택적 2차 교차 검증)
 
 ## 개발 및 AI 워크플로
 
 - 상세 개발 규칙과 컨벤션은 [CLAUDE.md](.claude/rules/CLAUDE.md)와 `.claude/rules/`를 따릅니다.
-- 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 · PR · 머지)
+- 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 → push 직전 정지 → PR · 머지)
+- 2차 교차 검증(선택): `/pr`이 push 직전에 멈추면 Antigravity에서 `cross-review`를 실행해 같은 리포트에 Part 2를 덧붙인 뒤, 다시 진행을 지시합니다.

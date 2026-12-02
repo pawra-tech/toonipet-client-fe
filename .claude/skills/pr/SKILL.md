@@ -17,8 +17,9 @@ Claude Code 내장 `/ship`과 이름이 겹치면 이 스킬 대신 내장 명�
 
 ## 1. 사전 확인
 
-- `git status --short`, `git branch --show-current`, `git diff --stat`, `git log --oneline main..HEAD`로 현재 상태와 브랜치 누적 커밋을 파악한다.
-- 커밋 안 된 변경도 없고 main 대비 커밋도 없으면 "배포할 변경이 없다"고 알리고 종료한다.
+- 먼저 `git fetch origin main`으로 원격 main을 최신화한다. 로컬 `main`은 오래됐거나 앞서 있을 수 있으므로 이후 모든 비교 기준은 `origin/main`이다.
+- `git status --short`, `git branch --show-current`, `git diff --stat`, `git log --oneline origin/main..HEAD`로 현재 상태와 브랜치 누적 커밋을 파악한다.
+- 커밋 안 된 변경도 없고 `origin/main` 대비 커밋도 없으면 "배포할 변경이 없다"고 알리고 종료한다.
 - 스테이징 대상에 민감 파일(`.env*`, `env/*.json`, `*.jks`, `*.keystore`, `key.properties`, `local.properties`, `GoogleService-Info.plist`, `google-services.json` 등)이나 토큰·키 문자열이 있으면 **멈추고 사용자에게 확인**한다.
 
 ## 2. 브랜치
@@ -45,7 +46,7 @@ flutter test
 
 로컬 검증을 통과한 직후, 커밋·푸시 전에 아래 단계를 순서대로 실행한다.
 
-**리뷰 범위 (두 검증 공통):** 먼저 `git fetch origin main`을 실행한다. 로컬 `main`은 오래됐거나 앞서 있을 수 있으므로 기준은 분기 지점이고, 아직 커밋 전인 새 파일도 빠뜨리지 않는다.
+**리뷰 범위 (두 검증 공통):** 1단계에서 fetch한 `origin/main`과의 분기 지점이 기준이고, 아직 커밋 전인 새 파일도 빠뜨리지 않는다.
 - 커밋된 변경: `git diff origin/main...HEAD`
 - 커밋 안 된 변경: `git diff HEAD`
 - 새 파일(untracked): `git ls-files --others --exclude-standard`
