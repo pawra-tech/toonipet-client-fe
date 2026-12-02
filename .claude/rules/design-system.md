@@ -11,6 +11,7 @@ paths:
 ## 1. Figma 출처 및 검증 기준
 
 - **원본 파일:** Figma `투투니펫` 파일 › `Foundations` 섹션 (fileKey `ozd4HaHXjRHOblRV8BjUnT`, node `823:3363`) 및 공통 컴포넌트·화면 보드.
+- **토큰 이름:** Figma 이름을 camelCase로 옮긴 것이다 (`spacing-s12` → `AppSpacing.s12`).
 - **조회 및 대체 경로:** Figma MCP 조회가 가능하면 MCP를 사용하고, Starter 플랜 한도 초과 등으로 접근이 막히면 프로젝트 로컬 `docs/figma/` (`.gitignore`)에 내보낸 PNG를 기준으로 색상·치수·타이포그래피·상태를 대조한다.
 - **PNG 신선도 표기:** 로컬 PNG로 검증할 때는 반드시 참조한 PNG 파일명과 마지막 수정 날짜를 리포트에 함께 기록한다.
 - **시안 불일치 처리:** Figma 컴포넌트 간 수치 불일치나 깨짐을 발견하면 임의로 맞추지 말고 사용자에게 확인한다.
@@ -30,7 +31,7 @@ paths:
 
 | 컴포넌트 | 경로 | 용도 및 주의사항 |
 | :--- | :--- | :--- |
-| `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용 |
+| `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
 | `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
 | `AppChip` | `lib/core/components/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
