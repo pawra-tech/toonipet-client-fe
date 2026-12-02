@@ -27,10 +27,6 @@
       "Bash(agy -p --mode plan --sandbox:*)"
     ],
     "ask": [
-      "Bash(git commit:*)",
-      "Bash(git push:*)",
-      "Bash(gh issue create:*)",
-      "Bash(gh pr create:*)",
       "Bash(gh pr merge:*)"
     ]
   }
