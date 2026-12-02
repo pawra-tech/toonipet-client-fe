@@ -91,6 +91,26 @@ void main() {
           .color;
       expect(iconColor, SolidButtonVariant.secondary.foreground);
     });
+
+    testWidgets('비활성이면 variant와 상관없이 textDisabled로 그린다', (tester) async {
+      for (final variant in SolidButtonVariant.values) {
+        await tester.pumpWidget(
+          _wrap(
+            AppSolidButton(
+              label: '버튼',
+              onPressed: null,
+              variant: variant,
+              leadingIcon: AppIcons.add,
+            ),
+          ),
+        );
+
+        final iconColor = IconTheme.of(
+          tester.element(find.byType(AppIcon)),
+        ).color;
+        expect(iconColor, AppColors.textDisabled, reason: variant.name);
+      }
+    });
   });
 
   group('AppTextButton', () {

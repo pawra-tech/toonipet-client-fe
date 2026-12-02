@@ -76,18 +76,37 @@ void main() {
 
   group('폭', () {
     // 기본 테스트 폰트(Ahem)는 글자마다 폭이 글꼴 크기와 같아 라벨 폭을 계산할 수 있다.
-    testWidgets('칩은 라벨 폭 + 좌우 패딩만큼만 차지한다', (tester) async {
-      for (final size in AppChipSize.values) {
-        await tester.pumpWidget(
-          _wrap(AppChip(label: '전체', onTap: () {}, size: size)),
-        );
-        await tester.pumpAndSettle();
+    testWidgets('칩은 타입·상태와 상관없이 라벨 폭 + 좌우 패딩만큼만 차지한다', (tester) async {
+      for (final type in AppChipType.values) {
+        for (final size in AppChipSize.values) {
+          for (final (isSelected, isEnabled) in [
+            (false, true),
+            (true, true),
+            (false, false),
+          ]) {
+            await tester.pumpWidget(
+              _wrap(
+                AppChip(
+                  label: '전체',
+                  onTap: isEnabled ? () {} : null,
+                  isSelected: isSelected,
+                  type: type,
+                  size: size,
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
 
-        final labelWidth = tester.getSize(find.text('전체')).width;
-        expect(
-          tester.getSize(find.byType(AnimatedContainer)).width,
-          labelWidth + size.horizontalPadding * 2,
-        );
+            final labelWidth = tester.getSize(find.text('전체')).width;
+            expect(
+              tester.getSize(find.byType(AnimatedContainer)).width,
+              labelWidth + size.horizontalPadding * 2,
+              reason:
+                  '${type.name} ${size.name} selected=$isSelected '
+                  'enabled=$isEnabled',
+            );
+          }
+        }
       }
     });
 

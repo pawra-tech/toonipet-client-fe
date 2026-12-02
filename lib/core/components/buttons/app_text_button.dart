@@ -44,7 +44,7 @@ class AppTextButton extends StatelessWidget {
     );
 
     return AnimatedOpacity(
-      // TODO: Figma에는 투명도 50%로 되어있으나, 디자인 토큰에 정의되어 있지않음 디자이너에게 문의 후 수정
+      // TODO(#6): Figma에는 투명도 50%로 되어있으나, 디자인 토큰에 정의되어 있지않음 디자이너에게 문의 후 수정
       opacity: isEnabled ? 1 : AppOpacity.muted,
       duration: AppMotion.buttonState,
       curve: AppMotion.curve,

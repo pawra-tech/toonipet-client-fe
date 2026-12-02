@@ -50,7 +50,7 @@ class AppChip extends StatelessWidget {
                 size.horizontalPadding -
                 (colors.border == null ? 0 : AppBorderWidth.base),
           ),
-          // BoxDecoration의 테두리는 안쪽에 그려져 Fill·Outline 크기가 같다.
+          // 테두리는 박스 안쪽에 그려진다. 크기 보정은 위 padding에서 한다.
           decoration: BoxDecoration(
             color: colors.background,
             borderRadius: BorderRadius.circular(AppRadius.full),
