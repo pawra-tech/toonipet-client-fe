@@ -61,4 +61,4 @@ dart run build_runner watch -d
 
 - 상세 개발 규칙과 컨벤션은 [CLAUDE.md](.claude/rules/CLAUDE.md)와 `.claude/rules/`를 따릅니다.
 - 작업 흐름: `/issue` → `/start` → `/commit` → `/pr` (검증 · UI 대조 · 독립 리뷰 → push 직전 정지 → PR · 머지)
-- 2차 교차 검증(선택): `/pr`이 push 직전에 멈추면 Antigravity에서 `cross-review`를 실행해 같은 리포트에 Part 2를 덧붙인 뒤, 다시 진행을 지시합니다.
+- 2차 교차 검증(선택): `/pr`이 push 직전에 멈추면 Antigravity에서 `cross-review`를 실행해 같은 리포트에 Part 2를 덧붙인 뒤, 다시 진행을 지시합니다. 그 사이 수정 커밋이 생기면 `/pr`이 그 변경분만 다시 검증·리뷰한 뒤 push합니다.

@@ -10,7 +10,7 @@ tools: Read, Grep, Glob, Bash
 ## 심사 절차
 
 1. `.claude/rules/CLAUDE.md`와 `.claude/rules/design-system.md`를 읽는다.
-2. 브랜치의 누적 변경분 전체를 확인한다. 로컬 `main`은 오래됐거나 앞서 있을 수 있으므로 분기 지점(`origin/main...HEAD`)을 기준으로 삼고, 커밋 전인 새 파일도 빠뜨리지 않는다:
+2. 호출 시 범위가 따로 주어지면(예: `/pr` 6단계 재개 시 `<기준 해시>..HEAD` 재검증) 그 범위만 심사하고, 함께 넘겨받은 직전 지적 사항이 해결됐는지도 확인한다. 범위가 없으면 브랜치의 누적 변경분 전체를 확인한다. 로컬 `main`은 오래됐거나 앞서 있을 수 있으므로 분기 지점(`origin/main...HEAD`)을 기준으로 삼고, 커밋 전인 새 파일도 빠뜨리지 않는다:
    - `git fetch origin main`, `git log --oneline origin/main..HEAD`
    - 커밋된 변경: `git diff origin/main...HEAD`
    - 커밋 안 된 변경: `git diff HEAD`

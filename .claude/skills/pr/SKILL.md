@@ -57,7 +57,7 @@ flutter test
 
 ### 4-2. 로컬 상세 리포트 저장 (`docs/reviews/`) 및 게이트 판정
 - **통과 여부와 관계없이** `docs/review-template.md` 형식(메타 정보 + 종합 요약 + Part 1)에 맞춰 `docs/reviews/YYYY-MM-DD_<브랜치명-슬래시는-하이픈으로>.md`에 저장한다 (`docs/reviews/`는 `.gitignore` 대상이라 커밋에 포함되지 않는다):
-  - 메타 정보 (일시, 브랜치, 커밋 범위, 참조한 `docs/figma/` PNG 파일명 및 수정일)
+  - 메타 정보 (일시, 브랜치, 커밋 범위, 참조한 `docs/figma/` PNG 파일명 및 수정일). `Part 1 기준 HEAD`는 6단계에서 채운다.
   - UI 검증 표 (`PASS / DIFF / 확인불가`) — UI 변경이 없으면 `N/A`
   - `code-reviewer` 상세 검증 근거표 및 지적 사항
   - Part 2(2차 교차 검증)는 `미실행` 상태로 남겨 두어 추후 Antigravity `cross-review` 실행 시 그대로 덧붙일 수 있게 한다.
@@ -74,18 +74,22 @@ flutter test
 
 ## 6. push 직전 정지 게이트 (선택적 Antigravity 교차검증 구간)
 
-`git push`를 실행하기 직전에 **반드시 한 번 멈추고**, 1차 검증 요약과 저장된 Part 1 리포트 경로(`docs/reviews/...`), 현재 `HEAD` 커밋 해시를 보여 준 뒤 사용자 입력을 기다린다.
+`git push`를 실행하기 직전에 **반드시 한 번 멈춘다**. 멈추기 전에 현재 `git rev-parse HEAD` 값을 리포트 메타 정보의 `Part 1 기준 HEAD`에 기록하고(5단계 커밋까지 끝난 상태의 HEAD), 1차 검증 요약과 리포트 경로(`docs/reviews/...`), 그 HEAD 해시를 보여 준 뒤 사용자 입력을 기다린다.
 
 안내 문구 예시:
 - **바로 진행 (예: Enter / "진행"):** 즉시 7단계(`git push` → PR 생성 → CI → 머지 확인)로 이어간다. (가벼운 작업용)
 - **교차 검증 후 진행 (대기):** 이 정지 상태에서 Antigravity의 `cross-review` 스킬로 `docs/reviews/`의 Part 1과 `origin/main...HEAD` 전체 diff를 2차 교차 검증(Part 2 저장)한다. 수정 사항이 있으면 로컬에서 수정·커밋한 뒤 이 대화로 돌아와 진행을 지시한다.
 
 **재개 시 안전 확인:**
-- 사용자가 재개를 지시하면 `git rev-parse HEAD`와 `git status --short`를 다시 확인한다.
-- 대기 중 새 커밋이 추가됐거나 미커밋 변경이 생겼다면:
-  - 미커밋 변경이 남아 있으면 사용자에게 커밋 여부를 확인하거나 5단계 규칙으로 커밋한다.
-  - **3단계 로컬 검증(포맷·`flutter analyze`·`python3 tool/check_design_system.py`·`flutter test`)을 한 번 더 실행**해 수정 커밋이 깨지지 않았는지 확인한 뒤 7단계로 진행한다.
-- 정지 전과 `HEAD`가 같고 작업 트리가 깨끗하면 추가 검증 없이 바로 7단계로 진행한다.
+- 사용자가 재개를 지시하면 `git status --short`와 `git rev-parse HEAD`를 확인한다.
+- 미커밋 변경이 있으면 다시 묻지 않고 5단계 규칙으로 커밋한다 (민감 파일이 섞여 있으면 1단계 규칙대로 멈춘다).
+- 현재 `HEAD`가 리포트의 `Part 1 기준 HEAD`와 같으면 추가 검증 없이 바로 7단계로 진행한다.
+- 다르면(대기 중 수정 커밋 추가) **정지 이후 변경분만** 다시 검증한다. 범위: `git diff <Part 1 기준 HEAD>..HEAD`, `git log --oneline <Part 1 기준 HEAD>..HEAD`
+  1. 3단계 로컬 검증 전체(build_runner·포맷·`flutter analyze`·`python3 tool/check_design_system.py`·`flutter test`)를 다시 실행한다. 실패하면 멈춘다.
+  2. 변경분에 UI 경로(4-1과 같은 기준)가 있으면 그 파일만 `/ui-verify`로 다시 대조한다.
+  3. `code-reviewer`를 변경분 범위로 다시 호출한다. 직전 Part 1 지적 사항과 (있으면) Part 2 지적 사항을 함께 넘겨, 수정이 지적을 해결했는지와 새 문제가 생겼는지를 심사하게 한다.
+  4. 결과를 리포트 Part 1에 `재검증 (<기준 해시>..<새 HEAD>)` 항목으로 덧붙이고, 종합 요약의 1차 행을 갱신한다. Part 2는 건드리지 않는다.
+  5. 게이트 판정은 4-2와 같다. 필수 수정·`DIFF`가 있으면 멈추고 보고한다. 없으면 `Part 1 기준 HEAD`를 새 HEAD로 갱신하고 다시 정지하지 않고 7단계로 진행한다.
 
 ## 7. push & PR
 
