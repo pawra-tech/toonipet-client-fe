@@ -35,6 +35,13 @@ python3 tool/check_design_system.py
 
 # 전체 테스트 실행
 flutter test
+
+# 단일 파일 / 이름으로 골라 실행
+flutter test test/core/components/app_icon_test.dart
+flutter test --plain-name "테스트 이름"
+
+# 개발 중 저장 시 코드 자동 생성 (build_runner 도입 후)
+dart run build_runner watch -d
 ```
 
 ## 폴더 구조

@@ -51,17 +51,10 @@
 - **품질 게이트:** 공통 컴포넌트 UI 검증 `/ui-verify` (`.claude/skills/ui-verify/SKILL.md`), 독립 읽기 전용 리뷰 `code-reviewer` (`.claude/agents/code-reviewer.md`), 상세 리뷰 리포트 로컬 보관 `docs/reviews/` (`.gitignore`), 로컬 Figma PNG `docs/figma/` (`.gitignore`)
 - **권한:** `.claude/settings.json`에서 조회·검증·커밋·push·PR 생성은 자동 허용, `gh pr merge`는 항상 확인, force push는 차단합니다. (`CLAUDE.local.md`, `.claude/settings.local.json`은 자동 생성될 수 있어 `.gitignore`에 남겨 둡니다.)
 
-## Commands
+## 명령어
 
-```bash
-flutter pub get                                 # install dependencies
-flutter run                                     # run on connected device/emulator
-flutter run -t widgetbook/main.dart -d chrome   # component catalog (Widgetbook)
-flutter analyze                                 # lint (flutter_lints; platform dirs excluded in analysis_options.yaml)
-dart format .                                   # format
-dart run build_runner build -d                  # generate *.g.dart / *.freezed.dart (not committed; run after pull)
-dart run build_runner watch -d                  # regenerate on save during development
-flutter test                                    # run all tests
-flutter test test/foo_test.dart                 # run a single test file
-flutter test --plain-name "name"                # run tests matching a name
-```
+일반 Flutter 명령(`flutter pub get`·`run`·`analyze`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
+
+- 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 pull 후 `dart run build_runner build -d`로 다시 생성합니다 (build_runner 도입 후).
+- 디자인 시스템 규칙 검사: `python3 tool/check_design_system.py` (CI와 `/pr` 로컬 검증에서 동일하게 실행).
+- Widgetbook 실행: `flutter run -t widgetbook/main.dart -d chrome`.
