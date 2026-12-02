@@ -2,6 +2,8 @@
 
 투투니펫 (Toonipet) Flutter 모바일 클라이언트 저장소의 개발 및 AI 에이전트 실행 기준입니다.
 
+> **개발 체계:** 클라이언트는 현재 1인 개발입니다. 팀 공유 설정과 개인 설정을 나누지 않고 `.claude/settings.json` 하나로 관리하며, 사용자가 요청한 커밋·push·PR 생성은 재확인 없이 진행합니다 (문제가 있으면 `/pr` 품질 게이트에서 멈춤). 클라이언트 개발자가 늘어나면 개인 설정 분리를 다시 검토합니다.
+
 ## 1. 프로젝트 범위 및 작업 원칙
 
 - **지원 플랫폼:** Android, iOS 모바일 전용입니다. `linux`, `windows`, `web` 등 미사용 플랫폼 설정이나 데스크톱/웹 전용 코드는 추가하지 않습니다. (개발 전용 Widgetbook의 Chrome 실행만 예외)
@@ -47,7 +49,7 @@
 
 - **UI · 디자인 토큰 · 공통 컴포넌트 · Widgetbook:** `.claude/rules/design-system.md` (관련 경로 작업 시 자동 로드)
 - **품질 게이트:** 공통 컴포넌트 UI 검증 `/ui-verify` (`.claude/skills/ui-verify/SKILL.md`), 독립 읽기 전용 리뷰 `code-reviewer` (`.claude/agents/code-reviewer.md`), 상세 리뷰 리포트 로컬 보관 `docs/reviews/` (`.gitignore`), 로컬 Figma PNG `docs/figma/` (`.gitignore`)
-- **권한 및 개인화:** 팀 공유 권한은 `.claude/settings.json`에 두며, 개인 지침 (`CLAUDE.local.md`)과 개인 권한 (`.claude/settings.local.json`)은 `.gitignore`로 분리합니다.
+- **권한:** `.claude/settings.json`에서 조회·검증·커밋·push·PR 생성은 자동 허용, `gh pr merge`는 항상 확인, force push는 차단합니다. (`CLAUDE.local.md`, `.claude/settings.local.json`은 자동 생성될 수 있어 `.gitignore`에 남겨 둡니다.)
 
 ## Commands
 
