@@ -5,6 +5,7 @@ import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'use_cases/badge_use_cases.dart';
+import 'use_cases/bottom_nav_use_cases.dart';
 import 'use_cases/button_use_cases.dart';
 import 'use_cases/chip_use_cases.dart';
 import 'use_cases/header_use_cases.dart';
@@ -31,6 +32,7 @@ class ToonipetWidgetbook extends StatelessWidget {
             chipComponent,
             badgeComponent,
             headerComponent,
+            bottomNavComponent,
           ],
         ),
       ],
