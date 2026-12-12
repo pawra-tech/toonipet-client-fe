@@ -68,7 +68,12 @@ void main() {
       );
 
       expect(tester.takeException(), isNull);
-      expect(tester.getSize(find.byType(AppMenuItem)).height, greaterThan(52));
+      final item = tester.getRect(find.byType(AppMenuItem));
+      final label = tester.getRect(find.text('메뉴'));
+      expect(item.height, greaterThan(52));
+      // 커진 글자도 위아래 8 여백을 유지해 경계에 붙지 않는다.
+      expect(label.top - item.top, greaterThanOrEqualTo(8));
+      expect(item.bottom - label.bottom, greaterThanOrEqualTo(8));
     });
   });
 

@@ -30,7 +30,12 @@ class AppMenuItem extends StatelessWidget {
           // 큰 글씨 설정에서 줄이 늘어나도 잘리지 않도록 최소 높이만 고정한다.
           constraints: const BoxConstraints(minHeight: height),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppPadding.p8),
+            // 세로 여백은 한 줄일 때는 minHeight 52에 묻히고, 큰 글씨·여러 줄일 때 글자가
+            // 경계와 옆 항목에 붙지 않게 한다.
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppPadding.p8,
+              vertical: AppPadding.p4,
+            ),
             // heightFactor가 없으면 Align이 부모의 최대 높이까지 늘어난다.
             child: Align(
               alignment: Alignment.centerLeft,
