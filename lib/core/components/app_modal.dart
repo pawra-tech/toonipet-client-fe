@@ -126,7 +126,7 @@ class _Texts extends StatelessWidget {
           header: true,
           child: Text(
             title,
-            style: AppTypography.heading1Bold.copyWith(
+            style: AppTypography.heading2Bold.copyWith(
               color: AppColors.textPrimary,
             ),
           ),
