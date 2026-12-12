@@ -116,6 +116,22 @@ void main() {
     expect(confirm.left - cancel.right, 8);
   });
 
+  testWidgets('Confirm 버튼은 좌우 20, 설명 아래 24, 카드 아래 20에 놓인다', (tester) async {
+    await tester.pumpWidget(
+      _launcher(const AppModal.confirm(title: '제목', description: '설명'), []),
+    );
+    await _open(tester);
+
+    final card = tester.getRect(_card);
+    final cancel = tester.getRect(find.widgetWithText(FilledButton, '아니요'));
+    final confirm = tester.getRect(find.widgetWithText(FilledButton, '예'));
+    final description = tester.getRect(find.text('설명'));
+    expect(cancel.left - card.left, 20);
+    expect(card.right - confirm.right, 20);
+    expect(cancel.top - description.bottom, 24);
+    expect(card.bottom - cancel.bottom, 20);
+  });
+
   testWidgets('카드는 폭 318을 넘지 않고, 좁은 화면에서는 좌우 36을 남긴다', (tester) async {
     await tester.pumpWidget(_launcher(const AppModal.alert(title: '제목'), []));
     await _open(tester);
