@@ -8,8 +8,11 @@ import 'use_cases/badge_use_cases.dart';
 import 'use_cases/bottom_nav_use_cases.dart';
 import 'use_cases/button_use_cases.dart';
 import 'use_cases/chip_use_cases.dart';
+import 'use_cases/empty_state_use_cases.dart';
 import 'use_cases/header_use_cases.dart';
 import 'use_cases/icon_use_cases.dart';
+import 'use_cases/menu_item_use_cases.dart';
+import 'use_cases/modal_use_cases.dart';
 import 'viewports.dart';
 
 void main() {
@@ -33,6 +36,9 @@ class ToonipetWidgetbook extends StatelessWidget {
             badgeComponent,
             headerComponent,
             bottomNavComponent,
+            modalComponent,
+            menuItemComponent,
+            emptyStateComponent,
           ],
         ),
       ],
