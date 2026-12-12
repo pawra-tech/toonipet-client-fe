@@ -92,6 +92,20 @@ void main() {
     expect(find.byType(AppModal), findsNothing);
   });
 
+  testWidgets('Alert 버튼은 좌우 20, 설명 아래 16, 카드 아래 8에 놓인다', (tester) async {
+    await tester.pumpWidget(
+      _launcher(const AppModal.alert(title: '제목', description: '설명'), []),
+    );
+    await _open(tester);
+
+    final card = tester.getRect(_card);
+    final button = tester.getRect(find.byType(TextButton).last);
+    final description = tester.getRect(find.text('설명'));
+    expect(card.right - button.right, 20);
+    expect(button.top - description.bottom, 16);
+    expect(card.bottom - button.bottom, 8);
+  });
+
   testWidgets('Confirm 두 버튼은 폭이 같고 사이 간격은 8이다', (tester) async {
     await tester.pumpWidget(_launcher(const AppModal.confirm(title: '제목'), []));
     await _open(tester);

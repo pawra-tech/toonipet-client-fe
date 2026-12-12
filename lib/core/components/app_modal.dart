@@ -152,12 +152,12 @@ class _AlertAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // TODO(#6): PNG 실측 추정값(설명→버튼 16, 오른쪽 24, 아래 8). Dev Mode 수치 확인 후 보정
+    // Figma Alert: 좌우 20, 설명→버튼 16, 아래 8 (텍스트 버튼 자체 높이가 있어 아래 여백이 작다)
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppPadding.p10,
         AppSpacing.s8,
-        AppPadding.p12,
+        AppPadding.p10,
         AppPadding.p4,
       ),
       child: Align(
