@@ -38,19 +38,21 @@ class AppEmptyState extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.center,
-            style: AppTypography.heading2Bold.copyWith(
+            style: AppTypography.body1Bold.copyWith(
               color: AppColors.textSecondary,
             ),
           ),
-          // 제목(줄높이 27)과 설명(22)은 간격 없이 붙는다 (Figma 묶음 높이 49).
-          if (description != null)
+          // Figma 제목·설명 묶음 높이 49 = 제목 줄높이 24 + 간격 4 + 설명 21.
+          if (description != null) ...[
+            const SizedBox(height: AppSpacing.s2),
             Text(
               description,
               textAlign: TextAlign.center,
-              style: AppTypography.body2Regular.copyWith(
+              style: AppTypography.body3Regular.copyWith(
                 color: AppColors.textTertiary,
               ),
             ),
+          ],
           if (actionLabel != null) ...[
             const SizedBox(height: AppSpacing.s8),
             AppSolidButton(

@@ -120,7 +120,7 @@ void main() {
       expect(count, 1);
     });
 
-    testWidgets('위 패딩 52, 제목·설명 간격 0, 설명→버튼 16으로 Figma 높이 159와 같다', (
+    testWidgets('위 패딩 52, 제목·설명 간격 4, 설명→버튼 16으로 Figma 높이 159와 같다', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -139,7 +139,7 @@ void main() {
       final description = tester.getRect(find.text('새로운 미션이 생기면 알려드릴게요.'));
       final button = tester.getRect(find.byType(FilledButton));
       expect(title.top - state.top, 52);
-      expect(description.top, title.bottom);
+      expect(description.top - title.bottom, 4);
       expect(button.top - description.bottom, 16);
       expect(state.height, 159);
     });
