@@ -29,6 +29,9 @@ paths:
 
 화면에서 Flutter 기본 Material 위젯(`Icon`, `FilledButton`, `TextButton`, `AppBar`, `Chip` 등)을 직접 조립하지 않고 프로젝트 공통 컴포넌트를 우선 사용한다. 새 공통 컴포넌트를 추가하면 아래 목록도 같은 PR에서 갱신한다.
 
+- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/`에 `App` 접두사로 둔다 (관련 파일이 여럿이면 `buttons/`, `bottom_nav/`처럼 하위 폴더). 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
+- **화면 구조와 분리:** 공통 컴포넌트는 UI만 담당한다. 탭 목록·라우트 연결·선택 상태 보관 같은 앱 구조는 `lib/core/route/`(예: 바텀내비를 쓰는 Shell)에서 조립한다.
+
 | 컴포넌트 | 경로 | 용도 및 주의사항 |
 | :--- | :--- | :--- |
 | `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |

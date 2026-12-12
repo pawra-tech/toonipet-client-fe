@@ -68,31 +68,39 @@ class AppModal extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppPadding.p17),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: width),
-          child: Material(
-            color: AppColors.surfacePrimary,
-            borderRadius: BorderRadius.circular(AppRadius.r9),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppPadding.p10,
-                    AppPadding.p10,
-                    AppPadding.p10,
-                    0,
+          // AlertDialog를 쓰지 않아 빠지는 대화상자 정보를 직접 넣는다. 스크린리더가 열릴 때
+          // 제목을 대화상자 이름으로 읽고, 포커스를 이 안에 가둔다.
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label: title,
+            child: Material(
+              color: AppColors.surfacePrimary,
+              borderRadius: BorderRadius.circular(AppRadius.r9),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppPadding.p10,
+                      AppPadding.p10,
+                      AppPadding.p10,
+                      0,
+                    ),
+                    child: _Texts(title: title, description: description),
                   ),
-                  child: _Texts(title: title, description: description),
-                ),
-                if (cancelLabel == null)
-                  _AlertAction(label: confirmLabel)
-                else
-                  _ConfirmActions(
-                    cancelLabel: cancelLabel,
-                    confirmLabel: confirmLabel,
-                    confirmVariant: confirmVariant,
-                  ),
-              ],
+                  if (cancelLabel == null)
+                    _AlertAction(label: confirmLabel)
+                  else
+                    _ConfirmActions(
+                      cancelLabel: cancelLabel,
+                      confirmLabel: confirmLabel,
+                      confirmVariant: confirmVariant,
+                    ),
+                ],
+              ),
             ),
           ),
         ),

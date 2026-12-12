@@ -78,6 +78,20 @@ void main() {
     expect(results, [false, true]);
   });
 
+  testWidgets('시스템 뒤로가기로 닫으면 null을 돌려준다', (tester) async {
+    final results = <bool?>[];
+    await tester.pumpWidget(
+      _launcher(const AppModal.confirm(title: '제목'), results),
+    );
+    await _open(tester);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(results, [null]);
+    expect(find.byType(AppModal), findsNothing);
+  });
+
   testWidgets('Confirm 두 버튼은 폭이 같고 사이 간격은 8이다', (tester) async {
     await tester.pumpWidget(_launcher(const AppModal.confirm(title: '제목'), []));
     await _open(tester);
@@ -110,6 +124,20 @@ void main() {
 
     final barrier = tester.widget<ModalBarrier>(find.byType(ModalBarrier).last);
     expect(barrier.color, AppColors.overlayScrim);
+  });
+
+  testWidgets('스크린리더에 제목을 이름으로 한 대화상자 영역으로 알린다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      _launcher(const AppModal.confirm(title: '미션을 포기할까요?'), []),
+    );
+    await _open(tester);
+
+    expect(
+      tester.getSemantics(_card),
+      isSemantics(label: '미션을 포기할까요?', scopesRoute: true, namesRoute: true),
+    );
+    handle.dispose();
   });
 
   testWidgets('설명이 없으면 제목만 그린다', (tester) async {

@@ -97,7 +97,7 @@ class _AppBottomNavState extends State<AppBottomNav>
         child: Container(
           height: AppBottomNav.height,
           padding: const EdgeInsets.all(AppBottomNav._padding),
-          // 스프링이 양 끝 칸을 살짝 넘어가도 바 밖으로 삐져나오지 않게 자른다.
+          // 스프링이 양 끝 칸을 살짝 넘어가도 바의 둥근 테두리를 따라 자른다.
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: AppColors.surfacePrimary,
@@ -107,7 +107,10 @@ class _AppBottomNavState extends State<AppBottomNav>
             builder: (context, constraints) {
               final itemWidth = constraints.maxWidth / destinations.length;
 
+              // Stack 기본값(hardEdge)은 스프링 overshoot를 안쪽 사각 경계에서 잘라 pill 끝이
+              // 평평해진다. 자르지 않고 바깥 Container의 둥근 클립에 맡긴다.
               return Stack(
+                clipBehavior: Clip.none,
                 children: [
                   AnimatedBuilder(
                     animation: _indicator,

@@ -29,6 +29,14 @@ Widget _playground(BuildContext context) {
     label: 'description',
     initialValue: '설명',
   );
+  final confirmLabel = context.knobs.string(
+    label: 'confirmLabel',
+    initialValue: type == _ModalType.alert ? '확인' : '예',
+  );
+  final cancelLabel = context.knobs.string(
+    label: 'cancelLabel (confirm)',
+    initialValue: '아니요',
+  );
   final confirmVariant = context.knobs.object.dropdown(
     label: 'confirmVariant (confirm)',
     options: [SolidButtonVariant.brand, SolidButtonVariant.danger],
@@ -39,10 +47,13 @@ Widget _playground(BuildContext context) {
     _ModalType.alert => AppModal.alert(
       title: title,
       description: hasDescription ? description : null,
+      confirmLabel: confirmLabel,
     ),
     _ModalType.confirm => AppModal.confirm(
       title: title,
       description: hasDescription ? description : null,
+      cancelLabel: cancelLabel,
+      confirmLabel: confirmLabel,
       confirmVariant: confirmVariant,
     ),
   };

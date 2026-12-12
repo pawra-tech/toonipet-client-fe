@@ -135,6 +135,24 @@ void main() {
       );
     });
 
+    testWidgets('brand는 활성 상태에서 textBrand로 그린다', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AppTextButton(
+            label: '확인',
+            onPressed: () {},
+            variant: TextButtonVariant.brand,
+            leadingIcon: AppIcons.add,
+          ),
+        ),
+      );
+
+      final iconColor = IconTheme.of(
+        tester.element(find.byType(AppIcon)),
+      ).color;
+      expect(iconColor, AppColors.textBrand);
+    });
+
     testWidgets('onPressed가 null이면 탭되지 않는다', (tester) async {
       await tester.pumpWidget(
         _wrap(const AppTextButton(label: '초기화', onPressed: null)),

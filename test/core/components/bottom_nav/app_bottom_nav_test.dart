@@ -147,4 +147,28 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('끝 칸으로 갈 때 스프링 overshoot가 안쪽 경계에서 잘리지 않는다', (tester) async {
+    await tester.pumpWidget(_app(currentIndex: 3));
+    await tester.pumpWidget(_app());
+
+    // 0번 칸을 지나쳐 왼쪽으로 넘어가는 프레임이 있어야 스프링이 그대로 반영된 것이다.
+    final firstLeft = tester.getTopLeft(_item('홈')).dx;
+    var minLeft = double.infinity;
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final left = tester.getTopLeft(_indicator).dx;
+      if (left < minLeft) minLeft = left;
+    }
+    expect(minLeft, lessThan(firstLeft));
+
+    // 넘어간 부분은 Stack이 아니라 바깥 Container의 둥근 클립이 자른다.
+    final stack = tester.widget<Stack>(
+      find.descendant(
+        of: find.byType(AppBottomNav),
+        matching: find.byType(Stack),
+      ),
+    );
+    expect(stack.clipBehavior, Clip.none);
+  });
 }
