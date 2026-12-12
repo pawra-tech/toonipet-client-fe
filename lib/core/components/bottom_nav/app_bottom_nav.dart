@@ -112,20 +112,25 @@ class _AppBottomNavState extends State<AppBottomNav>
               return Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  AnimatedBuilder(
-                    animation: _indicator,
-                    builder: (context, child) => Positioned(
-                      left: _indicator.value * itemWidth,
-                      top: 0,
-                      width: itemWidth,
-                      height: AppBottomNav.itemHeight,
-                      child: child!,
-                    ),
-                    child: const DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceSubtle,
-                        borderRadius: BorderRadius.all(
-                          Radius.circular(AppRadius.full),
+                  // 위치는 고정하고 Transform으로만 옮겨, 스프링이 도는 동안 매 프레임
+                  // 레이아웃을 다시 하지 않고 그리기 단계에서만 처리한다.
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: itemWidth,
+                    height: AppBottomNav.itemHeight,
+                    child: AnimatedBuilder(
+                      animation: _indicator,
+                      builder: (context, child) => Transform.translate(
+                        offset: Offset(_indicator.value * itemWidth, 0),
+                        child: child,
+                      ),
+                      child: const DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceSubtle,
+                          borderRadius: BorderRadius.all(
+                            Radius.circular(AppRadius.full),
+                          ),
                         ),
                       ),
                     ),

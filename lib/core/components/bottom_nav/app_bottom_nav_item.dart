@@ -4,7 +4,7 @@ import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dar
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
-// TODO: 추후 go_router 패키지 추가하면 shell로 옮길 예정
+// TODO(#6): go_router 도입 시 Shell(lib/core/route/)로 이동
 const navDestinations = [
   (icon: AppIcons.home, label: '홈'),
   (icon: AppIcons.flag, label: '미션'),
