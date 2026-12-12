@@ -29,14 +29,21 @@ paths:
 
 화면에서 Flutter 기본 Material 위젯(`Icon`, `FilledButton`, `TextButton`, `AppBar`, `Chip` 등)을 직접 조립하지 않고 프로젝트 공통 컴포넌트를 우선 사용한다. 새 공통 컴포넌트를 추가하면 아래 목록도 같은 PR에서 갱신한다.
 
+- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/`에 `App` 접두사로 둔다 (관련 파일이 여럿이면 `buttons/`, `bottom_nav/`처럼 하위 폴더). 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
+- **화면 구조와 분리:** 공통 컴포넌트는 UI만 담당한다. 탭 목록·라우트 연결·선택 상태 보관 같은 앱 구조는 `lib/core/route/`(예: 바텀내비를 쓰는 Shell)에서 조립한다.
+
 | 컴포넌트 | 경로 | 용도 및 주의사항 |
 | :--- | :--- | :--- |
 | `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
-| `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
+| `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant.primary/danger/brand`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
 | `AppChip` | `lib/core/components/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
 | `AppBadge` | `lib/core/components/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
 | `AppHeader` | `lib/core/components/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개) |
+| `AppBottomNav` | `lib/core/components/bottom_nav/app_bottom_nav.dart` | 하단 플로팅 탭바 (`destinations`·`currentIndex`·`onTap`, 선택 상태는 바깥에서 관리). `Scaffold(extendBody: true, bottomNavigationBar:)`로 사용하며 탭 아이콘은 `hasFill`만 가능. 인디케이터는 `AppMotion.tabIndicatorSpring`으로 이동 |
+| `AppModal` | `lib/core/components/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
+| `AppMenuItem` | `lib/core/components/app_menu_item.dart` | 더보기(⋯) 메뉴 항목 한 줄 (`AppMenuItemVariant.normal/danger`, 최소 높이 52, 메뉴 폭만큼 채움) |
+| `AppEmptyState` | `lib/core/components/app_empty_state.dart` | 빈 목록 안내 (제목·설명·선택 버튼 Secondary M, 가운데 정렬). 화면 내 위치는 부모가 정함 |
 
 ## 4. Widgetbook 동기화 (`widgetbook/`)
 

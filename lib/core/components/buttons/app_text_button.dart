@@ -99,7 +99,10 @@ class AppTextButton extends StatelessWidget {
 
 enum TextButtonVariant {
   primary(foreground: AppColors.textSecondary),
-  danger(foreground: AppColors.textRed);
+  danger(foreground: AppColors.textRed),
+
+  // TODO(#6): Text Button 보드에는 없고 Modal(Alert) 확인 버튼에서만 쓰인다. 디자이너 확인 후 보드에 반영 요청
+  brand(foreground: AppColors.textBrand);
 
   const TextButtonVariant({required this.foreground});
 

@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/app_icon.dart';
@@ -22,6 +23,26 @@ void main() {
         expect(rendered.height, size.height);
         expect(rendered.width, lessThan(400));
       }
+    });
+
+    testWidgets('hover해도 그림자(elevation)가 생기지 않는다', (tester) async {
+      await tester.pumpWidget(
+        _wrap(AppSolidButton(label: '버튼', onPressed: () {})),
+      );
+
+      final gesture = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(gesture.removePointer);
+      await gesture.addPointer(location: Offset.zero);
+      await gesture.moveTo(tester.getCenter(find.byType(FilledButton)));
+      await tester.pumpAndSettle();
+
+      final material = tester.widget<Material>(
+        find.descendant(
+          of: find.byType(FilledButton),
+          matching: find.byType(Material),
+        ),
+      );
+      expect(material.elevation, 0);
     });
 
     testWidgets('isExpanded면 가로를 꽉 채운다', (tester) async {
@@ -133,6 +154,24 @@ void main() {
         tester.getSize(find.byType(TextButton)).height,
         AppButtonSize.l.height,
       );
+    });
+
+    testWidgets('brand는 활성 상태에서 textBrand로 그린다', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          AppTextButton(
+            label: '확인',
+            onPressed: () {},
+            variant: TextButtonVariant.brand,
+            leadingIcon: AppIcons.add,
+          ),
+        ),
+      );
+
+      final iconColor = IconTheme.of(
+        tester.element(find.byType(AppIcon)),
+      ).color;
+      expect(iconColor, AppColors.textBrand);
     });
 
     testWidgets('onPressed가 null이면 탭되지 않는다', (tester) async {
