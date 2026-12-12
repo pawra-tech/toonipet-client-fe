@@ -35,7 +35,6 @@ class AppMenuItem extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               heightFactor: 1,
-              // TODO(#6): PNG 실측상 15pt로 추정해 body2Medium 적용. Dev Mode에서 굵기 확인 필요
               child: Text(
                 label,
                 style: AppTypography.body2Medium.copyWith(
