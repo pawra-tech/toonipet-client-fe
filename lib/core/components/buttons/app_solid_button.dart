@@ -69,6 +69,8 @@ class AppSolidButton extends StatelessWidget {
   };
 
   ButtonStyle _buildStyle() => ButtonStyle(
+    // FilledButton은 hover 시 elevation 1로 그림자가 생긴다. Figma 버튼은 그림자가 없다.
+    elevation: const WidgetStatePropertyAll(0),
     backgroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.disabled)
           ? SolidButtonVariant.disabledBackground
