@@ -2,6 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(flutter analyze:*)",
+      "Bash(dart analyze:*)",
       "Bash(flutter test:*)",
       "Bash(flutter pub get)",
       "Bash(flutter pub get:*)",
