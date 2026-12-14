@@ -1,6 +1,7 @@
 // 공통 컴포넌트 UI 카탈로그. 개발용이라 앱 빌드에는 포함되지 않는다.
 // 실행: flutter run -t widgetbook/main.dart -d chrome
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -16,7 +17,7 @@ import 'use_cases/modal_use_cases.dart';
 import 'viewports.dart';
 
 void main() {
-  runApp(const ToonipetWidgetbook());
+  runApp(const ProviderScope(child: ToonipetWidgetbook()));
 }
 
 class ToonipetWidgetbook extends StatelessWidget {
