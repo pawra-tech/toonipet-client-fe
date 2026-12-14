@@ -25,13 +25,13 @@
 - **인증 및 토큰 캡슐화 (도입 예정):**
   - 소셜 인증 결과 전달, 회원가입 임시 토큰 vs 정식 Access/Refresh 토큰 처리, 저장·갱신 로직은 `AuthRepository` 및 하위 데이터/서비스 계층에 캡슐화합니다.
   - 토큰 저장소는 `FlutterSecureStorage`를 도입해 Access Token(단기)과 Refresh Token(장기) 역할을 구분 관리합니다.
-- **상태관리 (도입 예정):** `Riverpod`과 `riverpod_lint`를 도입해 규칙을 준수합니다.
+- **상태관리:** `flutter_riverpod`(3.x)과 `riverpod_lint`(분석 플러그인)를 사용하며, 앱 루트와 Widgetbook은 `ProviderScope`로 감쌉니다.
 - **비동기 및 예외:** `Future`를 방치하지 않도록(`unawaited_futures`) 비동기 흐름을 명확히 처리하고, 예외는 `only_throw_errors` 규칙에 맞춰 throw한 뒤 화면에서는 사용자 안내 메시지로 변환해 표시합니다.
 
 ## 4. 코드 스타일 · 검증 · 테스트 · 디버깅
 
 - **린트 및 포맷:** `analysis_options.yaml`의 규칙 (`always_use_package_imports`, `require_trailing_commas`, `prefer_const_*` 등)과 `formatter.trailing_commas: preserve`를 유지합니다.
-- **검증 루틴:** 코드 작성·수정 후 `flutter analyze`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
+- **검증 루틴:** 코드 작성·수정 후 `dart analyze --fatal-infos`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
 - **테스트 완료 조건 (DoD):** `test/`는 `lib/` 디렉터리 (영역) 구조를 미러링하며 관련 컴포넌트 묶음 테스트 (예: `app_buttons_test.dart`, `app_chip_badge_test.dart`)를 허용합니다.
   - 공통 컴포넌트 추가·수정: 변형·사이즈·비활성·주요 상호작용 위젯 테스트 필수
   - 도메인·데이터 로직: 정상 및 실패·예외 단위 테스트 필수
@@ -53,8 +53,9 @@
 
 ## 명령어
 
-일반 Flutter 명령(`flutter pub get`·`run`·`analyze`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
+일반 Flutter 명령(`flutter pub get`·`run`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
 
 - 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 pull 후 `dart run build_runner build -d`로 다시 생성합니다 (build_runner 도입 후).
 - 디자인 시스템 규칙 검사: `python3 tool/check_design_system.py` (CI와 `/pr` 로컬 검증에서 동일하게 실행).
 - Widgetbook 실행: `flutter run -t widgetbook/main.dart -d chrome`.
+- 정적 분석은 `dart analyze --fatal-infos`를 씁니다. `riverpod_lint`는 `analysis_options.yaml`의 `plugins:`로 설치되는 플러그인이라 `flutter analyze`에서는 로드되지 않고, 버전도 `pubspec.yaml`과 별도로 관리합니다 (Riverpod·Dart SDK 메이저 업그레이드 시 함께 올림).

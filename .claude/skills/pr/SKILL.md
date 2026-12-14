@@ -32,7 +32,7 @@ Claude Code 내장 `/ship`과 이름이 겹치면 이 스킬 대신 내장 명�
 ```bash
 dart run build_runner build --delete-conflicting-outputs   # pubspec.yaml에 build_runner가 있을 때만
 git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
-flutter analyze
+dart analyze --fatal-infos   # riverpod_lint 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
 python3 tool/check_design_system.py   # AppPalette 직접 참조·Icon(Icons.*) 금지 (CI와 같은 스크립트)
 flutter test
 ```
@@ -40,7 +40,7 @@ flutter test
 - 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 포맷 검사는 git이 추적하는 파일만 대상으로 한다.
 - format 실패 시: `git ls-files -z '*.dart' | xargs -0 dart format` 으로 고친 뒤 결과를 사용자에게 알리고 계속 진행한다.
 - analyze/디자인 시스템 검사/test 실패 시: 멈추고 보고한다 (임의로 코드를 고치지 않는다).
-- `flutter analyze`가 `analysis_options.yaml`을 자동 수정할 수 있으니 검증 후 `git status`를 다시 확인한다.
+- `dart analyze`가 `analysis_options.yaml`을 자동 수정할 수 있으니 검증 후 `git status`를 다시 확인한다.
 
 ## 4. 품질 게이트 (Claude 독립 리뷰 · UI 대조)
 
@@ -85,7 +85,7 @@ flutter test
 - 미커밋 변경이 있으면 다시 묻지 않고 5단계 규칙으로 커밋한다 (민감 파일이 섞여 있으면 1단계 규칙대로 멈춘다).
 - 현재 `HEAD`가 리포트의 `Part 1 기준 HEAD`와 같으면 추가 검증 없이 바로 7단계로 진행한다.
 - 다르면(대기 중 수정 커밋 추가) **정지 이후 변경분만** 다시 검증한다. 범위: `git diff <Part 1 기준 HEAD>..HEAD`, `git log --oneline <Part 1 기준 HEAD>..HEAD`
-  1. 3단계 로컬 검증 전체(build_runner·포맷·`flutter analyze`·`python3 tool/check_design_system.py`·`flutter test`)를 다시 실행한다. 실패하면 멈춘다.
+  1. 3단계 로컬 검증 전체(build_runner·포맷·`dart analyze --fatal-infos`·`python3 tool/check_design_system.py`·`flutter test`)를 다시 실행한다. 실패하면 멈춘다.
   2. 변경분에 UI 경로(4-1과 같은 기준)가 있으면 그 파일만 `/ui-verify`로 다시 대조한다.
   3. `code-reviewer`를 변경분 범위로 다시 호출한다. 직전 Part 1 지적 사항과 (있으면) Part 2 지적 사항을 함께 넘겨, 수정이 지적을 해결했는지와 새 문제가 생겼는지를 심사하게 한다.
   4. 결과를 리포트 Part 1에 `재검증 (<기준 해시>..<새 HEAD>)` 항목으로 덧붙이고, 종합 요약의 1차 행을 갱신한다. Part 2는 건드리지 않는다.
