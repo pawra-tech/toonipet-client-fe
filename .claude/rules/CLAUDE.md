@@ -42,6 +42,7 @@
 
 - **언어:** 코드 식별자(클래스·함수·변수·파일명)와 API 스펙 매핑은 영어, 주석·커밋 메시지·사용자 문구는 한국어를 기본으로 합니다.
 - **파일·식별자:** 파일·폴더는 `snake_case` + 역할 접미사(`_repository.dart`, `_datasource.dart`, `_provider.dart`/`_viewmodel.dart`, `_page.dart`). 클래스/위젯 `UpperCamelCase`, 변수/함수 `lowerCamelCase`, `bool`은 `is`/`has`/`can`, 함수는 동사+목적어 형태를 사용합니다.
+- **Repository 구현 네이밍:** 인터페이스는 `domain/<대상>_repository.dart`의 `<대상>Repository`(abstract), 실제(API) 구현체는 `data/<대상>_repository_impl.dart`의 `<대상>RepositoryImpl`, API 연동 전 가짜 구현은 `data/fake_<대상>_repository.dart`의 `Fake<대상>Repository`, 테스트 대역은 `test/`에서 `Mock<대상>Repository`로 둡니다. 화면·provider는 인터페이스 타입만 참조하고, provider에서 Fake ↔ Impl을 교체합니다.
 - **위젯 및 금지 패턴:** `build()` 비대화 방지(의미 단위 위젯 분리), `const` 생성자와 트레일링 콤마 활용, 의미 없는 축약어(`mgr`, `cnt`, `tmp`) 남발 및 한 파일에 무관한 로직 혼재 금지.
 - **주석:** 동작 설명(`What`)은 생략하고 규칙·이유·제약(`Why`)만 작성합니다. 도메인 엔티티·Repository 인터페이스·공용 유틸·핵심 메서드에는 Doc Comment(`///`)를 남기며, 미완성 사항은 `// TODO(이슈/기능ID): 내용`만 허용하고 죽은 주석 코드는 커밋하지 않습니다. 로직 변경 시 주석도 함께 동기화합니다.
 
