@@ -11,6 +11,7 @@ import 'use_cases/button_use_cases.dart';
 import 'use_cases/chip_use_cases.dart';
 import 'use_cases/empty_state_use_cases.dart';
 import 'use_cases/header_use_cases.dart';
+import 'use_cases/home/point_chip_use_cases.dart';
 import 'use_cases/home/quick_menu_button_use_cases.dart';
 import 'use_cases/icon_use_cases.dart';
 import 'use_cases/menu_item_use_cases.dart';
@@ -45,7 +46,7 @@ class ToonipetWidgetbook extends StatelessWidget {
         ),
         WidgetbookCategory(
           name: '홈',
-          children: [quickMenuButtonComponent],
+          children: [quickMenuButtonComponent, pointChipComponent],
         ),
       ],
       // 애드온 순서가 적용 순서다: 기기 크기 → 테마 → 글자 배율 → 정렬
