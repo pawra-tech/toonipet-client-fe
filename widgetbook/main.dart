@@ -2,6 +2,7 @@
 // 실행: flutter run -t widgetbook/main.dart -d chrome
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
 
@@ -63,7 +64,16 @@ class ToonipetWidgetbook extends StatelessWidget {
           ToonipetViewports.galaxyZFold8Unfolded,
         ]),
         MaterialThemeAddon(
-          themes: [WidgetbookTheme(name: 'Light', data: AppTheme.light)],
+          themes: [
+            WidgetbookTheme(
+              name: 'Light',
+              // 흰 컴포넌트(카드·칩·헤더 등)가 캔버스에 묻히지 않도록 미리보기 바탕만 회색으로 둔다.
+              // 앱 테마(AppTheme.light) 자체는 바꾸지 않는다.
+              data: AppTheme.light.copyWith(
+                scaffoldBackgroundColor: AppColors.surfaceSecondary,
+              ),
+            ),
+          ],
         ),
         TextScaleAddon(min: 1.0, max: 2.0),
         AlignmentAddon(initialAlignment: Alignment.center),
