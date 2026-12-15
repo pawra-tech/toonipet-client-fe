@@ -15,7 +15,7 @@ class PointChip extends StatelessWidget {
 
   static const chipHeight = 36.0;
   static const _boneSlot = 38.0;
-  static const _chipLeft = 14.0;
+  static const _chipLeft = AppSpacing.s7;
 
   // 칩 왼쪽 패딩 36 = 칩 시작(14) 기준으로 뼈다귀 칸(38) + 간격 12가 되는 자리.
   static const _labelLeftPadding = AppPadding.p17;

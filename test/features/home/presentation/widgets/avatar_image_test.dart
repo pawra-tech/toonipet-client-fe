@@ -16,6 +16,12 @@ void main() {
       );
     });
 
+    test('슬래시 없는 asset: 주소도 같은 경로가 된다', () {
+      final provider = AvatarImage.providerFor('asset:assets/images/a.png');
+
+      expect((provider as AssetImage).assetName, 'assets/images/a.png');
+    });
+
     test('https 주소는 NetworkImage를 만든다', () {
       final provider = AvatarImage.providerFor(
         'https://example.com/avatar.png',

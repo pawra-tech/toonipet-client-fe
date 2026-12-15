@@ -106,7 +106,7 @@ class _GrowthSection extends ConsumerWidget {
           title: '정보를 불러오지 못했어요',
           description: '잠시 후 다시 시도해 주세요.',
           actionLabel: '다시 시도',
-          onAction: ref.read(homeViewModelProvider.notifier).retry,
+          onAction: () => ref.read(homeViewModelProvider.notifier).retry(),
         ),
       ),
       // TODO(#7): 홈 로딩 화면 디자인 없음. 그 전까지 기본 인디케이터로 임시 처리

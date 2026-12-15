@@ -13,7 +13,8 @@ class AvatarImage extends StatelessWidget {
   static ImageProvider providerFor(String url) {
     final uri = Uri.tryParse(url);
     if (uri != null && uri.scheme == 'asset') {
-      return AssetImage(uri.path.replaceFirst('/', ''));
+      // asset:///a/b.png 와 asset:a/b.png 모두 a/b.png가 되도록 경로 조각으로 다시 잇는다.
+      return AssetImage(uri.pathSegments.join('/'));
     }
     return NetworkImage(url);
   }
