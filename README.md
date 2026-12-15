@@ -23,7 +23,7 @@ flutter run -t widgetbook/main.dart -d chrome
 ## 검증 명령
 
 ```bash
-# 코드 생성 (build_runner 도입 후)
+# 코드 생성 (pull 후 필수, 생성 파일은 커밋하지 않음)
 dart run build_runner build --delete-conflicting-outputs
 
 # 포맷 검사 및 정적 분석
@@ -40,7 +40,7 @@ flutter test
 flutter test test/core/components/app_icon_test.dart
 flutter test --plain-name "테스트 이름"
 
-# 개발 중 저장 시 코드 자동 생성 (build_runner 도입 후)
+# 개발 중 저장 시 코드 자동 생성
 dart run build_runner watch -d
 ```
 
