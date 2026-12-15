@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -20,13 +21,24 @@ class _FlakyGrowthRepository implements GrowthRepository {
   }
 }
 
+/// 호출 횟수를 세는 성장 레포지토리 (항상 성공)
+class _CountingGrowthRepository implements GrowthRepository {
+  int calls = 0;
+
+  @override
+  Future<Growth> fetchGrowth() {
+    calls++;
+    return const FakeGrowthRepository(delay: Duration.zero).fetchGrowth();
+  }
+}
+
 ProviderContainer _container({
   GrowthRepository? growth,
   bool nameFails = false,
   bool pointFails = false,
 }) {
   final container = ProviderContainer(
-    retry: (retryCount, error) => null,
+    retry: appProviderRetry,
     overrides: [
       growthRepositoryProvider.overrideWithValue(
         growth ?? const FakeGrowthRepository(delay: Duration.zero),
@@ -109,5 +121,32 @@ void main() {
     await _settle();
     expect(growth.calls, 2);
     expect(container.read(homeViewModelProvider).status.value?.level, 7);
+  });
+
+  test('앱 재시도 정책에서는 자동 재시도 없이 바로 에러가 된다', () async {
+    final growth = _FlakyGrowthRepository();
+    final container = _container(growth: growth);
+    await _settle();
+    // 기본 정책이었다면 200ms 뒤 자동 재시도로 두 번째 호출(성공)이 일어난다.
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+
+    expect(growth.calls, 1);
+    expect(
+      container.read(homeViewModelProvider).status,
+      isA<AsyncError<HomeStatus>>(),
+    );
+  });
+
+  test('다시 시도는 실패한 조회만 다시 부른다', () async {
+    final growth = _CountingGrowthRepository();
+    final container = _container(growth: growth, nameFails: true);
+    await _settle();
+    expect(growth.calls, 1);
+
+    container.read(homeViewModelProvider.notifier).retry();
+    await _settle();
+
+    // 성공한 성장 조회는 다시 부르지 않는다.
+    expect(growth.calls, 1);
   });
 }

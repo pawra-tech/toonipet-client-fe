@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/components/app_empty_state.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
@@ -32,7 +33,7 @@ Widget _app({
   bool pointFails = false,
   Duration delay = Duration.zero,
 }) => ProviderScope(
-  retry: (retryCount, error) => null,
+  retry: appProviderRetry,
   overrides: [
     growthRepositoryProvider.overrideWithValue(
       growth ?? FakeGrowthRepository(delay: delay),
@@ -152,5 +153,28 @@ void main() {
 
     expect(growth.calls, 2);
     expect(find.byType(PetStatusCard), findsOneWidget);
+  });
+
+  testWidgets('글자 2배에서도 작은 화면(375×667)과 기준 화면에서 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final size in [const Size(375, 667), const Size(390, 844)]) {
+      for (final nameFails in [false, true]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.view.padding = const FakeViewPadding(top: 20, bottom: 0);
+        addTearDown(tester.view.reset);
+
+        await tester.pumpWidget(_app(nameFails: nameFails));
+        await tester.pumpAndSettle();
+
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: '$size nameFails=$nameFails',
+        );
+      }
+    }
   });
 }

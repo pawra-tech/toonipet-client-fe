@@ -1,19 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
 import 'package:toonipet_client_fe/features/home/presentation/home_provider.dart';
 
-/// 지연 없는 Fake로 갈아 끼운 컨테이너. Riverpod 3의 자동 재시도는 꺼서 결과를 바로 확인한다.
+/// 지연 없는 Fake로 갈아 끼운 컨테이너. 재시도 정책은 앱과 같은 appProviderRetry를 쓴다.
 ProviderContainer _container({
   bool growthFails = false,
   bool nameFails = false,
   bool pointFails = false,
 }) {
   final container = ProviderContainer(
-    retry: (retryCount, error) => null,
+    retry: appProviderRetry,
     overrides: [
       growthRepositoryProvider.overrideWithValue(
         FakeGrowthRepository(shouldFail: growthFails, delay: Duration.zero),

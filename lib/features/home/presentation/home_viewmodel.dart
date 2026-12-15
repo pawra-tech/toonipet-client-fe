@@ -42,16 +42,15 @@ class HomeViewModel extends Notifier<HomeUiState> {
     );
   }
 
-  /// 실패한 조회를 다시 불러온다.
+  /// 실패한 조회만 다시 불러온다. 성공한 값은 그대로 두어 요청을 아낀다.
   void retry() {
-    ref
-      ..invalidate(growthProvider)
-      ..invalidate(petNameProvider)
-      ..invalidate(pointProvider);
+    if (ref.read(growthProvider).hasError) ref.invalidate(growthProvider);
+    if (ref.read(petNameProvider).hasError) ref.invalidate(petNameProvider);
+    if (ref.read(pointProvider).hasError) ref.invalidate(pointProvider);
   }
 
-  // 에러 상태에서 다시 불러오는 동안 Riverpod은 AsyncError(isLoading: true)를 유지하므로,
-  // 타입이 아니라 "값 없이 로딩 중"을 먼저 확인해야 다시 시도 중에 이전 에러 대신 로딩을 보여 준다.
+  // 에러 뒤 다시 불러오는 동안 Riverpod 3은 이전 에러를 함께 가진 AsyncLoading을 내므로(hasError도 true),
+  // 에러보다 "값 없이 로딩 중"을 먼저 확인해야 다시 시도 중에 이전 에러 대신 로딩을 보여 준다.
   AsyncValue<HomeStatus> _combineStatus(
     AsyncValue<Growth> growth,
     AsyncValue<String> name,

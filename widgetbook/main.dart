@@ -2,6 +2,7 @@
 // 실행: flutter run -t widgetbook/main.dart -d chrome
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
@@ -23,7 +24,9 @@ import 'use_cases/modal_use_cases.dart';
 import 'viewports.dart';
 
 void main() {
-  runApp(const ProviderScope(child: ToonipetWidgetbook()));
+  runApp(
+    const ProviderScope(retry: appProviderRetry, child: ToonipetWidgetbook()),
+  );
 }
 
 class ToonipetWidgetbook extends StatelessWidget {

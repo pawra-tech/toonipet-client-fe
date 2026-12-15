@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav_item.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
@@ -53,8 +54,8 @@ Widget _playground(BuildContext context) {
   return ProviderScope(
     // 상태를 바꾸면 provider를 새로 만들어 처음부터 다시 불러오게 한다.
     key: ValueKey(state),
-    // 에러 상태가 자동 재시도로 로딩과 번갈아 보이지 않도록 재시도를 끈다.
-    retry: (retryCount, error) => null,
+    // 앱과 같은 재시도 정책(자동 재시도 끔)
+    retry: appProviderRetry,
     // Widgetbook 루트에 ProviderScope가 이미 있어, 레포지토리만 덮어쓰면 화면 provider는 루트에서
     // 기본 Fake로 만들어진다. 화면이 읽는 provider(데이터·뷰모델)를 이 scope에서 덮어써야 상태가 바뀐다.
     overrides: [
