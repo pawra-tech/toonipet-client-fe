@@ -7,6 +7,7 @@ import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart
 import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
 import 'package:toonipet_client_fe/features/home/domain/growth.dart';
 import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/domain/pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/presentation/home_viewmodel.dart';
 
 /// 첫 호출만 실패하는 성장 레포지토리. 다시 시도를 검증한다.
@@ -32,8 +33,21 @@ class _CountingGrowthRepository implements GrowthRepository {
   }
 }
 
+/// 첫 호출만 실패하고 호출 횟수를 세는 이름 레포지토리
+class _FlakyPetProfileRepository implements PetProfileRepository {
+  int calls = 0;
+
+  @override
+  Future<String> fetchPetName() async {
+    calls++;
+    if (calls == 1) throw Exception('first call fails');
+    return '냥냥이';
+  }
+}
+
 ProviderContainer _container({
   GrowthRepository? growth,
+  PetProfileRepository? petProfile,
   bool nameFails = false,
   bool pointFails = false,
 }) {
@@ -44,7 +58,11 @@ ProviderContainer _container({
         growth ?? const FakeGrowthRepository(delay: Duration.zero),
       ),
       petProfileRepositoryProvider.overrideWithValue(
-        FakePetProfileRepository(shouldFail: nameFails, delay: Duration.zero),
+        petProfile ??
+            FakePetProfileRepository(
+              shouldFail: nameFails,
+              delay: Duration.zero,
+            ),
       ),
       pointRepositoryProvider.overrideWithValue(
         FakePointRepository(shouldFail: pointFails, delay: Duration.zero),
@@ -139,14 +157,18 @@ void main() {
 
   test('다시 시도는 실패한 조회만 다시 부른다', () async {
     final growth = _CountingGrowthRepository();
-    final container = _container(growth: growth, nameFails: true);
+    final petProfile = _FlakyPetProfileRepository();
+    final container = _container(growth: growth, petProfile: petProfile);
     await _settle();
     expect(growth.calls, 1);
+    expect(petProfile.calls, 1);
 
     container.read(homeViewModelProvider.notifier).retry();
     await _settle();
 
-    // 성공한 성장 조회는 다시 부르지 않는다.
+    // 실패한 이름 조회는 다시 부르고, 성공한 성장 조회는 다시 부르지 않는다.
+    expect(petProfile.calls, 2);
     expect(growth.calls, 1);
+    expect(container.read(homeViewModelProvider).status.value?.name, '냥냥이');
   });
 }

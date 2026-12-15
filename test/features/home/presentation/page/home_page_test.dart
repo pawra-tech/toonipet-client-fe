@@ -166,13 +166,22 @@ void main() {
         tester.view.padding = const FakeViewPadding(top: 20, bottom: 0);
         addTearDown(tester.view.reset);
 
-        await tester.pumpWidget(_app(nameFails: nameFails));
+        // 반복마다 새 scope로 만들어 이전 상태가 남지 않게 한다.
+        await tester.pumpWidget(
+          KeyedSubtree(
+            key: UniqueKey(),
+            child: _app(nameFails: nameFails),
+          ),
+        );
         await tester.pumpAndSettle();
 
+        final reason = '$size nameFails=$nameFails';
+        expect(tester.takeException(), isNull, reason: reason);
+        // 에러·데이터 화면이 실제로 그려졌는지 확인해야 overflow 검사가 의미 있다.
         expect(
-          tester.takeException(),
-          isNull,
-          reason: '$size nameFails=$nameFails',
+          find.byType(nameFails ? AppEmptyState : PetStatusCard),
+          findsOneWidget,
+          reason: reason,
         );
       }
     }
