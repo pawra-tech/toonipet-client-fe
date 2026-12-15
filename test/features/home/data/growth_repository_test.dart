@@ -33,13 +33,17 @@ void main() {
   });
 
   group('FakeGrowthRepository', () {
-    test('지연 뒤 명세 예시 값을 돌려준다', () async {
+    test('지연 뒤 시안 값과 샘플 아바타 주소를 돌려준다', () async {
       const repository = FakeGrowthRepository(delay: Duration.zero);
 
       final growth = await repository.fetchGrowth();
 
-      expect(growth.level, 3);
-      expect(growth.progress, 0.4);
+      expect(growth.level, 7);
+      expect(growth.progress, 0.56);
+      expect(
+        growth.avatarImageUrl,
+        'asset:///assets/images/home_avatar_sample.png',
+      );
     });
 
     test('기본 지연은 0.8초다', () {

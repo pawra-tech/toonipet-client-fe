@@ -4,7 +4,6 @@ import 'package:toonipet_client_fe/features/home/domain/growth.dart';
 part 'growth_response.freezed.dart';
 part 'growth_response.g.dart';
 
-/// API-006 응답 본문. 필드는 명세와 1:1로 맞춘다.
 @freezed
 abstract class GrowthResponse with _$GrowthResponse {
   const GrowthResponse._();

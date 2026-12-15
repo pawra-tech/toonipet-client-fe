@@ -58,8 +58,8 @@ void main() {
     final container = _container();
 
     final growth = await container.read(growthProvider.future);
-    expect(growth.level, 3);
-    expect(growth.progress, 0.4);
+    expect(growth.level, 7);
+    expect(growth.progress, 0.56);
     expect(await container.read(petNameProvider.future), '냥냥이');
     expect(await container.read(pointProvider.future), 300);
   });
@@ -69,7 +69,7 @@ void main() {
 
     await expectLater(container.read(pointProvider.future), throwsException);
     expect(container.read(pointProvider).hasError, isTrue);
-    expect((await container.read(growthProvider.future)).level, 3);
+    expect((await container.read(growthProvider.future)).level, 7);
     expect(await container.read(petNameProvider.future), '냥냥이');
   });
 

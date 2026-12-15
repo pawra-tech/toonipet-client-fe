@@ -15,12 +15,13 @@ class FakeGrowthRepository implements GrowthRepository {
   /// 로딩 화면이 보이도록 넣는 응답 지연
   final Duration delay;
 
-  /// API 명세서 API-006 응답 예시 그대로
+  /// API-006 응답 형식 그대로. 값은 Figma 시안(LV.7, 56%)에 맞췄고, 아바타는 앱에 넣은 샘플 이미지(asset:)를 가리킨다.
+  // TODO(#7): API 연동 시 이 Fake와 assets/images/home_avatar_sample.png를 함께 삭제
   static const _sampleResponse = <String, dynamic>{
-    'level': 3,
-    'currentXp': 40,
+    'level': 7,
+    'currentXp': 56,
     'nextLevelXp': 100,
-    'avatarImageUrl': 'https://.../avatar.png',
+    'avatarImageUrl': 'asset:///assets/images/home_avatar_sample.png',
   };
 
   @override

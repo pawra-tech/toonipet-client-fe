@@ -12,6 +12,7 @@ import 'use_cases/button_use_cases.dart';
 import 'use_cases/chip_use_cases.dart';
 import 'use_cases/empty_state_use_cases.dart';
 import 'use_cases/header_use_cases.dart';
+import 'use_cases/home/avatar_image_use_cases.dart';
 import 'use_cases/home/pet_status_card_use_cases.dart';
 import 'use_cases/home/point_chip_use_cases.dart';
 import 'use_cases/home/quick_menu_button_use_cases.dart';
@@ -52,6 +53,7 @@ class ToonipetWidgetbook extends StatelessWidget {
             quickMenuButtonComponent,
             pointChipComponent,
             petStatusCardComponent,
+            avatarImageComponent,
           ],
         ),
       ],
