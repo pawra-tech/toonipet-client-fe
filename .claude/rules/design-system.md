@@ -18,7 +18,7 @@ paths:
 
 ## 2. 디자인 토큰 (`lib/core/theme/`)
 
-- **하드코딩 금지:** 색상·폰트·간격·패딩·radius·테두리 굵기·투명도·모션·화면 여백은 `AppColors`, `AppTypography`, `AppSpacing`, `AppPadding`, `AppRadius`, `AppBorderWidth`, `AppOpacity`, `AppMotion`, `AppLayout` 상수만 사용한다.
+- **하드코딩 금지:** 색상·그라데이션·폰트·간격·패딩·radius·테두리 굵기·투명도·모션·화면 여백은 `AppColors`, `AppGradients`, `AppTypography`, `AppSpacing`, `AppPadding`, `AppRadius`, `AppBorderWidth`, `AppOpacity`, `AppMotion`, `AppLayout` 상수만 사용한다.
 - **Primitive 금지:** `AppPalette`는 `lib/core/theme/` 내부에서만 쓰고 위젯에서 직접 참조하지 않는다 (CI에서 자동 차단).
 - **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
 - **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
