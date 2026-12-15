@@ -1,0 +1,113 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/presentation/home_viewmodel.dart';
+
+/// 첫 호출만 실패하는 성장 레포지토리. 다시 시도를 검증한다.
+class _FlakyGrowthRepository implements GrowthRepository {
+  int calls = 0;
+
+  @override
+  Future<Growth> fetchGrowth() async {
+    calls++;
+    if (calls == 1) throw Exception('first call fails');
+    return const FakeGrowthRepository(delay: Duration.zero).fetchGrowth();
+  }
+}
+
+ProviderContainer _container({
+  GrowthRepository? growth,
+  bool nameFails = false,
+  bool pointFails = false,
+}) {
+  final container = ProviderContainer(
+    retry: (retryCount, error) => null,
+    overrides: [
+      growthRepositoryProvider.overrideWithValue(
+        growth ?? const FakeGrowthRepository(delay: Duration.zero),
+      ),
+      petProfileRepositoryProvider.overrideWithValue(
+        FakePetProfileRepository(shouldFail: nameFails, delay: Duration.zero),
+      ),
+      pointRepositoryProvider.overrideWithValue(
+        FakePointRepository(shouldFail: pointFails, delay: Duration.zero),
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  // Notifier가 데이터 provider를 계속 구독하도록 리스너를 붙인다.
+  container.listen(homeViewModelProvider, (_, _) {});
+  return container;
+}
+
+/// 데이터 provider들의 비동기 응답이 반영될 때까지 기다린다.
+Future<void> _settle() => Future<void>.delayed(Duration.zero);
+
+void main() {
+  test('처음에는 상태 카드와 포인트 모두 로딩이다', () {
+    final state = _container().read(homeViewModelProvider);
+
+    expect(state.status, isA<AsyncLoading<HomeStatus>>());
+    expect(state.point, isA<AsyncLoading<int>>());
+  });
+
+  test('성장과 이름을 합쳐 상태 카드 값을 만든다', () async {
+    final container = _container();
+    await _settle();
+
+    final state = container.read(homeViewModelProvider);
+    expect(
+      state.status.value,
+      const HomeStatus(
+        name: '냥냥이',
+        level: 7,
+        progress: 0.56,
+        avatarImageUrl: 'asset:///assets/images/home_avatar_sample.png',
+      ),
+    );
+    expect(state.point.value, 300);
+  });
+
+  test('이름 조회가 실패하면 상태 카드는 에러, 포인트는 정상이다', () async {
+    final container = _container(nameFails: true);
+    await _settle();
+
+    final state = container.read(homeViewModelProvider);
+    expect(state.status, isA<AsyncError<HomeStatus>>());
+    expect(state.point.value, 300);
+  });
+
+  test('포인트만 실패하면 상태 카드는 정상이다', () async {
+    final container = _container(pointFails: true);
+    await _settle();
+
+    final state = container.read(homeViewModelProvider);
+    expect(state.status.value?.name, '냥냥이');
+    expect(state.point, isA<AsyncError<int>>());
+  });
+
+  test('다시 시도하면 로딩을 거쳐 데이터가 된다 (이전 에러를 보여 주지 않는다)', () async {
+    final growth = _FlakyGrowthRepository();
+    final container = _container(growth: growth);
+    await _settle();
+    expect(
+      container.read(homeViewModelProvider).status,
+      isA<AsyncError<HomeStatus>>(),
+    );
+
+    container.read(homeViewModelProvider.notifier).retry();
+    expect(
+      container.read(homeViewModelProvider).status,
+      isA<AsyncLoading<HomeStatus>>(),
+    );
+
+    await _settle();
+    expect(growth.calls, 2);
+    expect(container.read(homeViewModelProvider).status.value?.level, 7);
+  });
+}
