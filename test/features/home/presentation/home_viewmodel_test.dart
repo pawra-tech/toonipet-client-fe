@@ -171,4 +171,20 @@ void main() {
     expect(growth.calls, 1);
     expect(container.read(homeViewModelProvider).status.value?.name, '냥냥이');
   });
+
+  test('다시 불러오는 중에 다시 시도를 또 눌러도 요청을 한 번만 보낸다', () async {
+    final petProfile = _FlakyPetProfileRepository();
+    final container = _container(petProfile: petProfile);
+    await _settle();
+    expect(petProfile.calls, 1);
+
+    final viewModel = container.read(homeViewModelProvider.notifier);
+    viewModel.retry();
+    // 응답 전(재로딩 중)에 한 번 더 누른다. 이 상태도 이전 에러를 가져 hasError가 true다.
+    viewModel.retry();
+    await _settle();
+
+    expect(petProfile.calls, 2);
+    expect(container.read(homeViewModelProvider).status.value?.name, '냥냥이');
+  });
 }
