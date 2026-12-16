@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
-import 'package:toonipet_client_fe/core/components/app_empty_state.dart';
+import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';

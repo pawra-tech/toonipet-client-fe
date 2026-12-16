@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_empty_state.dart';
+import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final emptyStateComponent = WidgetbookComponent(

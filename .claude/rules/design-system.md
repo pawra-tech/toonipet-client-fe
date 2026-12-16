@@ -29,24 +29,24 @@ paths:
 
 화면에서 Flutter 기본 Material 위젯(`Icon`, `FilledButton`, `TextButton`, `AppBar`, `Chip` 등)을 직접 조립하지 않고 프로젝트 공통 컴포넌트를 우선 사용한다. 새 공통 컴포넌트를 추가하면 아래 목록도 같은 PR에서 갱신한다.
 
-- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/`에 `App` 접두사로 둔다 (관련 파일이 여럿이면 `buttons/`, `bottom_nav/`처럼 하위 폴더). 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
+- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/<컴포넌트>/`에 `App` 접두사로 둔다. 파일이 하나여도 컴포넌트마다 폴더를 만들어(`badge/app_badge.dart`, `buttons/app_solid_button.dart` 등) Figma 컴포넌트 1개(버튼처럼 한 묶음으로 정의된 경우는 그 묶음) = 폴더 1개로 맞추고, 테스트(`test/core/components/<컴포넌트>/`)도 같은 구조로 둔다. 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
 - **화면 구조와 분리:** 공통 컴포넌트는 UI만 담당한다. 탭 목록·라우트 연결·선택 상태 보관 같은 앱 구조는 `lib/core/route/`(예: 바텀내비를 쓰는 Shell)에서 조립한다.
 
 | 컴포넌트 | 경로 | 용도 및 주의사항 |
 | :--- | :--- | :--- |
-| `AppIcon` | `lib/core/components/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
+| `AppIcon` | `lib/core/components/icon/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
 | `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant.primary/danger/brand`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
-| `AppChip` | `lib/core/components/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
-| `AppBadge` | `lib/core/components/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
-| `AppHeader` | `lib/core/components/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개) |
+| `AppChip` | `lib/core/components/chip/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
+| `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
+| `AppHeader` | `lib/core/components/header/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개) |
 | `AppBottomNav` | `lib/core/components/bottom_nav/app_bottom_nav.dart` | 하단 플로팅 탭바 (`destinations`·`currentIndex`·`onTap`, 선택 상태는 바깥에서 관리). 앱에서는 `lib/core/route/app_shell.dart`의 `AppShellScaffold`가 `Scaffold(extendBody: true, bottomNavigationBar:)`로 조립하며(탭 목록 `navDestinations`는 `app_router.dart`) 탭 아이콘은 `hasFill`만 가능. 인디케이터는 `AppMotion.tabIndicatorSpring`으로 이동 |
-| `AppModal` | `lib/core/components/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
-| `AppMenuItem` | `lib/core/components/app_menu_item.dart` | 더보기(⋯) 메뉴 항목 한 줄 (`AppMenuItemVariant.normal/danger`, 최소 높이 52, 메뉴 폭만큼 채움) |
-| `AppEmptyState` | `lib/core/components/app_empty_state.dart` | 빈 목록 안내 (제목·설명·선택 버튼 Secondary M, 가운데 정렬). 화면 내 위치는 부모가 정함 |
+| `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
+| `AppMenuItem` | `lib/core/components/menu_item/app_menu_item.dart` | 더보기(⋯) 메뉴 항목 한 줄 (`AppMenuItemVariant.normal/danger`, 최소 높이 52, 메뉴 폭만큼 채움) |
+| `AppEmptyState` | `lib/core/components/empty_state/app_empty_state.dart` | 빈 목록 안내 (제목·설명·선택 버튼 Secondary M, 가운데 정렬). 화면 내 위치는 부모가 정함 |
 
 ## 4. Widgetbook 동기화 (`widgetbook/`)
 
 - **용도:** 공통 컴포넌트를 variant·사이즈·상태별로, 화면을 데이터 상태별로 확인하는 카탈로그다. main 머지 시 GitHub Pages(`.github/workflows/widgetbook-pages.yml`)로 배포되어 디자이너·기획·백엔드도 브라우저에서 열람한다. `widgetbook`은 `dev_dependency`라 앱 빌드에 포함되지 않으며, 모바일 전용 원칙의 예외로 웹(Chrome)에서 실행한다.
-- **구조:** 진입점은 `widgetbook/main.dart`, 컴포넌트별 use case는 `widgetbook/use_cases/*_use_cases.dart`. 본 앱과 같은 패키지라 assets·폰트·`AppTheme`을 그대로 쓴다.
+- **구조:** 진입점은 `widgetbook/main.dart`, 공통 컴포넌트 use case는 `widgetbook/use_cases/components/*_use_cases.dart`, 기능 화면·위젯 use case는 `widgetbook/use_cases/<기능>/`(예: `home/`). 본 앱과 같은 패키지라 assets·폰트·`AppTheme`을 그대로 쓴다.
 - **동기화 규칙:** `lib/core/components/`의 공통 컴포넌트를 추가하거나 공개 파라미터·변형을 바꾸면 해당 use case(Playground knobs 포함)도 같은 커밋에서 함께 갱신한다.

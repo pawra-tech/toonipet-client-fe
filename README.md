@@ -42,7 +42,7 @@ python3 tool/check_design_system.py
 flutter test
 
 # 단일 파일 / 이름으로 골라 실행
-flutter test test/core/components/app_icon_test.dart
+flutter test test/core/components/icon/app_icon_test.dart
 flutter test --plain-name "테스트 이름"
 
 # 개발 중 저장 시 코드 자동 생성
@@ -52,7 +52,7 @@ dart run build_runner watch -d
 ## 폴더 구조
 
 - `lib/core/theme/` — Figma 기반 디자인 토큰(`AppColors`, `AppTypography`, `AppSpacing`, `AppMotion`, `AppLayout`, `AppTheme`)
-- `lib/core/components/` — 공통 UI 컴포넌트(`AppIcon`, `AppSolidButton`, `AppTextButton`, `AppChip`, `AppBadge`, `AppHeader`)
+- `lib/core/components/<컴포넌트>/` — 공통 UI 컴포넌트, 컴포넌트마다 폴더 (`icon/`, `buttons/`, `chip/`, `badge/`, `header/`, `bottom_nav/`, `modal/`, `menu_item/`, `empty_state/`)
 - `lib/core/{di,route,network,format}/` — 앱 공통 인프라 (도입 예정)
 - `lib/features/<feature>/{data,domain,presentation}/` — 기능별 3계층 구조 (도입 예정)
 - `test/` — `lib/` 영역을 미러링하는 위젯·단위 테스트

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toonipet_client_fe/core/components/app_badge.dart';
+import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_gradients.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';

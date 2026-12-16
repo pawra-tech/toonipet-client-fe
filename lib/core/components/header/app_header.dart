@@ -5,7 +5,7 @@ import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
-import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 
 /// Figma `공통 컴포넌트 › Header`. 화면마다 `Scaffold.appBar`에 넣어 쓴다.
 ///

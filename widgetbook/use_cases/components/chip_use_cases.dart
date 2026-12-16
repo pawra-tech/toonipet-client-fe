@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_chip.dart';
+import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:widgetbook/widgetbook.dart';
 

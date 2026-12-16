@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_text_button.dart';

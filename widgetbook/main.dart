@@ -7,20 +7,20 @@ import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:widgetbook/widgetbook.dart';
 
-import 'use_cases/badge_use_cases.dart';
-import 'use_cases/bottom_nav_use_cases.dart';
-import 'use_cases/button_use_cases.dart';
-import 'use_cases/chip_use_cases.dart';
-import 'use_cases/empty_state_use_cases.dart';
-import 'use_cases/header_use_cases.dart';
+import 'use_cases/components/badge_use_cases.dart';
+import 'use_cases/components/bottom_nav_use_cases.dart';
+import 'use_cases/components/button_use_cases.dart';
+import 'use_cases/components/chip_use_cases.dart';
+import 'use_cases/components/empty_state_use_cases.dart';
+import 'use_cases/components/header_use_cases.dart';
+import 'use_cases/components/icon_use_cases.dart';
+import 'use_cases/components/menu_item_use_cases.dart';
+import 'use_cases/components/modal_use_cases.dart';
 import 'use_cases/home/avatar_image_use_cases.dart';
 import 'use_cases/home/home_page_use_cases.dart';
 import 'use_cases/home/pet_status_card_use_cases.dart';
 import 'use_cases/home/point_chip_use_cases.dart';
 import 'use_cases/home/quick_menu_button_use_cases.dart';
-import 'use_cases/icon_use_cases.dart';
-import 'use_cases/menu_item_use_cases.dart';
-import 'use_cases/modal_use_cases.dart';
 import 'viewports.dart';
 
 void main() {

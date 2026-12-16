@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_badge.dart';
+import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:widgetbook/widgetbook.dart';
 

@@ -3,7 +3,7 @@ import 'package:flutter/painting.dart';
 import 'package:toonipet_client_fe/core/theme/app_palette.dart';
 
 /// Figma `Color · Semantic` 토큰. 위젯에서는 이 클래스의 색상만 사용한다.
-/// Figma 이름에 오타·표기 차이가 있는 경우 해당 필드 주석에 원래 이름을 남긴다.
+/// Figma 이름과 camelCase 변환이 다른 경우(대소문자·공백·오타 등 표기 차이)에만 해당 필드 주석에 원래 이름을 남긴다.
 abstract final class AppColors {
   // Text
   static const textPrimary = AppPalette.gray950;
@@ -27,7 +27,6 @@ abstract final class AppColors {
   /// Figma: `surface-brand-Secondary`
   static const surfaceBrandSecondary = AppPalette.brand100;
 
-  /// Figma: `surface-brand-tetiary` (오타)
   static const surfaceBrandTertiary = AppPalette.brand300;
   static const surfaceBrandQuaternary = AppPalette.brand400;
   static const surfaceDisabled = AppPalette.gray200;

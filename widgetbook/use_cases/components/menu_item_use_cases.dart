@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_menu_item.dart';
+import 'package:toonipet_client_fe/core/components/menu_item/app_menu_item.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:widgetbook/widgetbook.dart';
 
