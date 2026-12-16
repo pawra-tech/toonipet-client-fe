@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
-import 'package:toonipet_client_fe/core/route/app_router.dart';
 
 /// 바텀내비가 있는 최상위 화면 틀. 탭 화면은 [navigationShell]이 탭별 Navigator로 그린다.
 class AppShell extends StatelessWidget {
-  const AppShell({super.key, required this.navigationShell});
+  const AppShell({
+    super.key,
+    required this.navigationShell,
+    required this.destinations,
+  });
 
   final StatefulNavigationShell navigationShell;
+
+  /// 탭 목록. 순서는 [navigationShell]의 브랜치 순서와 같아야 한다.
+  final List<AppBottomNavDestination> destinations;
 
   static const _homeIndex = 0;
 
@@ -22,6 +28,7 @@ class AppShell extends StatelessWidget {
         if (!didPop) navigationShell.goBranch(_homeIndex);
       },
       child: AppShellScaffold(
+        destinations: destinations,
         currentIndex: navigationShell.currentIndex,
         // TODO(#20): 탭 재선택 시 동작(맨 위로 스크롤 등) 디자이너 확인. 그 전까지는 해당 탭의 첫 화면으로 돌아간다
         onTap: (index) => navigationShell.goBranch(
@@ -38,11 +45,13 @@ class AppShell extends StatelessWidget {
 class AppShellScaffold extends StatelessWidget {
   const AppShellScaffold({
     super.key,
+    required this.destinations,
     required this.currentIndex,
     required this.onTap,
     required this.body,
   });
 
+  final List<AppBottomNavDestination> destinations;
   final int currentIndex;
   final ValueChanged<int> onTap;
   final Widget body;
@@ -55,7 +64,7 @@ class AppShellScaffold extends StatelessWidget {
       extendBody: true,
       body: body,
       bottomNavigationBar: AppBottomNav(
-        destinations: navDestinations,
+        destinations: destinations,
         currentIndex: currentIndex,
         onTap: onTap,
       ),

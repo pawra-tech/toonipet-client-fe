@@ -83,6 +83,7 @@ class _ShellPreviewState extends State<_ShellPreview> {
   @override
   Widget build(BuildContext context) {
     return AppShellScaffold(
+      destinations: navDestinations,
       currentIndex: _currentIndex,
       onTap: (index) => setState(() => _currentIndex = index),
       body: IndexedStack(
