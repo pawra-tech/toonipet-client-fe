@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
-import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 
 void main() {

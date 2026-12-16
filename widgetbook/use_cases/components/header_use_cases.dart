@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_header.dart';
-import 'package:toonipet_client_fe/core/components/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/header/app_header.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final headerComponent = WidgetbookComponent(

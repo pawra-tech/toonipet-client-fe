@@ -35,7 +35,7 @@
 
 - **린트 및 포맷:** `analysis_options.yaml`의 규칙 (`always_use_package_imports`, `require_trailing_commas`, `prefer_const_*` 등)과 `formatter.trailing_commas: preserve`를 유지합니다.
 - **검증 루틴:** 코드 작성·수정 후 `dart analyze --fatal-infos`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
-- **테스트 완료 조건 (DoD):** `test/`는 `lib/` 디렉터리 (영역) 구조를 미러링하며 관련 컴포넌트 묶음 테스트 (예: `app_buttons_test.dart`, `app_chip_badge_test.dart`)를 허용합니다.
+- **테스트 완료 조건 (DoD):** `test/`는 `lib/` 디렉터리 (영역) 구조를 미러링하며 한 폴더 안의 관련 파일 묶음 테스트 (예: `buttons/app_buttons_test.dart`)는 허용하되, 서로 다른 컴포넌트 폴더를 한 테스트 파일로 묶지 않습니다.
   - 공통 컴포넌트 추가·수정: 변형·사이즈·비활성·주요 상호작용 위젯 테스트 필수
   - 도메인·데이터 로직: 정상 및 실패·예외 단위 테스트 필수
   - 버그 수정(`fix`): 수정 전 실패·수정 후 통과하는 회귀 테스트 필수

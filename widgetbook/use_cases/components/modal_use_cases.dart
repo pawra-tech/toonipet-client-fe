@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:toonipet_client_fe/core/components/app_modal.dart';
+import 'package:toonipet_client_fe/core/components/modal/app_modal.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart';
 import 'package:widgetbook/widgetbook.dart';
 

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:toonipet_client_fe/core/components/app_empty_state.dart';
-import 'package:toonipet_client_fe/core/components/app_menu_item.dart';
+import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
@@ -16,67 +15,6 @@ Color? _textColor(WidgetTester tester, String text) =>
     tester.widget<Text>(find.text(text)).style?.color;
 
 void main() {
-  group('AppMenuItem', () {
-    testWidgets('variant별 글자색을 쓰고 높이는 52다', (tester) async {
-      for (final (variant, color) in [
-        (AppMenuItemVariant.normal, AppColors.textPrimary),
-        (AppMenuItemVariant.danger, AppColors.textRed),
-      ]) {
-        await tester.pumpWidget(
-          _wrap(
-            SizedBox(
-              width: 165,
-              child: AppMenuItem(label: '메뉴', onTap: () {}, variant: variant),
-            ),
-          ),
-        );
-
-        expect(_textColor(tester, '메뉴'), color, reason: variant.name);
-        expect(tester.getSize(find.byType(AppMenuItem)).height, 52);
-      }
-    });
-
-    testWidgets('글자는 왼쪽 16에서 시작하고 줄 어디를 눌러도 onTap이 호출된다', (tester) async {
-      var count = 0;
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 165,
-            child: AppMenuItem(label: '메뉴', onTap: () => count++),
-          ),
-        ),
-      );
-
-      final item = tester.getRect(find.byType(AppMenuItem));
-      expect(tester.getTopLeft(find.text('메뉴')).dx - item.left, 16);
-
-      await tester.tapAt(item.centerRight - const Offset(4, 0));
-      expect(count, 1);
-    });
-
-    testWidgets('글자 크기를 키우면 잘리지 않고 높이가 늘어난다', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 3;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-
-      await tester.pumpWidget(
-        _wrap(
-          SizedBox(
-            width: 165,
-            child: AppMenuItem(label: '메뉴', onTap: () {}),
-          ),
-        ),
-      );
-
-      expect(tester.takeException(), isNull);
-      final item = tester.getRect(find.byType(AppMenuItem));
-      final label = tester.getRect(find.text('메뉴'));
-      expect(item.height, greaterThan(52));
-      // 커진 글자도 위아래 8 여백을 유지해 경계에 붙지 않는다.
-      expect(label.top - item.top, greaterThanOrEqualTo(8));
-      expect(item.bottom - label.bottom, greaterThanOrEqualTo(8));
-    });
-  });
-
   group('AppEmptyState', () {
     testWidgets('제목·설명을 가운데 정렬로 그리고 버튼은 없으면 생략한다', (tester) async {
       await tester.pumpWidget(
