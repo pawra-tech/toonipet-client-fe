@@ -1,0 +1,67 @@
+name: Widgetbook Pages
+
+# 디자이너·기획·백엔드가 로컬 실행 없이 볼 수 있도록 main의 Widgetbook을 GitHub Pages로 배포한다.
+# 검증(포맷·분석·테스트)은 CI 워크플로가 맡고, 여기서는 빌드·배포만 한다.
+on:
+  push:
+    branches: [main]
+    # 화면에 영향이 없는 변경(문서·하네스 등)으로는 다시 배포하지 않는다
+    paths:
+      - lib/**
+      - widgetbook/**
+      - assets/**
+      - web/**
+      - pubspec.yaml
+      - pubspec.lock
+      - .github/workflows/widgetbook-pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 배포가 겹치면 진행 중인 배포를 끊지 않고 다음 배포를 기다리게 한다
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.3 # CI와 동일하게 고정 (업그레이드 시 함께 변경)
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 생성 파일(*.g.dart, *.freezed.dart)은 커밋하지 않으므로 빌드 전에 만든다
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      # 프로젝트 Pages 주소가 https://<owner>.github.io/<repo>/ 이므로 base href를 저장소 이름으로 맞춘다
+      - name: Build Widgetbook (web)
+        run: flutter build web -t widgetbook/main.dart --release --base-href "/${{ github.event.repository.name }}/"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
