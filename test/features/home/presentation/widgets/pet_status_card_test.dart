@@ -134,4 +134,32 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('낮은 진행률에서도 채움이 트랙의 둥근 끝 밖으로 나가지 않도록 트랙이 잘라 그린다', (
+    tester,
+  ) async {
+    // Figma 기준 화면(390)에서 트랙 폭은 306이라 1%·5%의 채움 폭(약 3·15)이 바 높이보다 좁다.
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    for (final progress in [0.01, 0.05]) {
+      await tester.pumpWidget(_wrap(progress: progress));
+
+      final track = tester.widget<Container>(_track);
+      expect(track.clipBehavior, Clip.antiAlias, reason: '$progress');
+      // 채움은 트랙 안에 놓이고, 폭이 바 높이보다 좁은(세로 막대가 되는) 구간이다.
+      final fill = tester.getRect(_fill);
+      expect(
+        fill.width,
+        lessThan(PetStatusCard.barHeight),
+        reason: '$progress',
+      );
+      expect(
+        find.descendant(of: _track, matching: _fill),
+        findsOneWidget,
+        reason: '$progress',
+      );
+    }
+  });
 }

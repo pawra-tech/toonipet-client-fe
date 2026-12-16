@@ -101,6 +101,9 @@ class _ProgressBar extends StatelessWidget {
         color: AppColors.surfaceTertiary,
         borderRadius: radius,
       ),
+      // 채움 폭이 바 높이(26)보다 좁으면(약 8% 미만) Flutter가 채움 모서리를 폭/2로 줄여 세로 막대가 되고,
+      // 트랙의 둥근 끝 바깥으로 삐져나온다. 트랙 모양으로 잘라 어떤 진행률에서도 트랙 안에만 그린다.
+      clipBehavior: Clip.antiAlias,
       alignment: Alignment.centerLeft,
       child: FractionallySizedBox(
         widthFactor: progress,
