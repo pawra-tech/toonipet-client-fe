@@ -9,16 +9,27 @@ class AppShell extends StatelessWidget {
 
   final StatefulNavigationShell navigationShell;
 
+  static const _homeIndex = 0;
+
   @override
   Widget build(BuildContext context) {
-    return AppShellScaffold(
-      currentIndex: navigationShell.currentIndex,
-      // TODO(#20): 탭 재선택 시 동작(맨 위로 스크롤 등) 디자이너 확인. 그 전까지는 해당 탭의 첫 화면으로 돌아간다
-      onTap: (index) => navigationShell.goBranch(
-        index,
-        initialLocation: index == navigationShell.currentIndex,
+    // Android 뒤로가기: 홈이 아닌 탭이면 앱을 끄지 않고 홈 탭으로 보낸다. 홈 탭에서만 종료된다.
+    // 탭 안에 쌓인 상세 화면이 있으면 그 탭 Navigator가 먼저 한 단계씩 되돌린다.
+    // (탭 방문 기록을 거꾸로 되짚지 않는다: 종료까지 누르는 횟수가 예측되지 않기 때문)
+    return PopScope(
+      canPop: navigationShell.currentIndex == _homeIndex,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) navigationShell.goBranch(_homeIndex);
+      },
+      child: AppShellScaffold(
+        currentIndex: navigationShell.currentIndex,
+        // TODO(#20): 탭 재선택 시 동작(맨 위로 스크롤 등) 디자이너 확인. 그 전까지는 해당 탭의 첫 화면으로 돌아간다
+        onTap: (index) => navigationShell.goBranch(
+          index,
+          initialLocation: index == navigationShell.currentIndex,
+        ),
+        body: navigationShell,
       ),
-      body: navigationShell,
     );
   }
 }

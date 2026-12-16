@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
@@ -113,5 +113,50 @@ void main() {
     final navTop = tester.getTopLeft(find.byType(AppBottomNav)).dy;
 
     expect(navTop - cardBottom, moreOrLessEquals(14));
+  });
+
+  group('Android 뒤로가기', () {
+    /// 앱 종료 요청(SystemNavigator.pop)을 기록한다. 실제 종료 대신 횟수만 센다.
+    List<String> recordAppExit(WidgetTester tester) {
+      final exits = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.pop') exits.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return exits;
+    }
+
+    testWidgets('홈이 아닌 탭에서 누르면 앱을 끄지 않고 홈 탭으로 간다', (tester) async {
+      await _pumpApp(tester);
+      final exits = recordAppExit(tester);
+
+      await tester.tap(find.text('상점'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(_bottomNav(tester).currentIndex, 0);
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(exits, isEmpty);
+    });
+
+    testWidgets('홈 탭에서 누르면 앱을 종료한다', (tester) async {
+      await _pumpApp(tester);
+      final exits = recordAppExit(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(exits, hasLength(1));
+    });
   });
 }
