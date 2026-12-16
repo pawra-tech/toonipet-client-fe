@@ -21,6 +21,11 @@ class MyApp extends ConsumerWidget {
       title: '투니펫',
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
+      // AppBar가 없는 화면(Shell 탭 등)에도 상태바 스타일을 적용한다.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.systemUiOverlay,
+        child: child!,
+      ),
     );
   }
 }

@@ -1,8 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
@@ -97,6 +99,9 @@ void main() {
 
     await tester.tap(find.text('미션'));
     await tester.pumpAndSettle();
+    // 조회 횟수만으로는 부족하다(데이터는 provider가 캐시). 다른 탭에 있는 동안 홈 화면 자체가 살아 있어야 한다.
+    expect(find.byType(HomePage, skipOffstage: false), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
     await tester.tap(find.text('홈'));
     await tester.pumpAndSettle();
 
@@ -113,6 +118,32 @@ void main() {
     final navTop = tester.getTopLeft(find.byType(AppBottomNav)).dy;
 
     expect(navTop - cardBottom, moreOrLessEquals(14));
+  });
+
+  testWidgets('바텀내비가 붙은 상태로 작은 화면(375×667)·글자 2배에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpApp(tester);
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.padding = const FakeViewPadding(top: 20, bottom: 0);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // 카드가 실제로 그려진 상태여야 넘침 검사가 의미 있다.
+    expect(find.byType(PetStatusCard), findsOneWidget);
+    expect(find.byType(AppBottomNav), findsOneWidget);
+  });
+
+  testWidgets('상태바는 투명 배경에 어두운 아이콘으로 고정한다', (tester) async {
+    await _pumpApp(tester);
+
+    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
+      find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
+    );
+    expect(region.value, AppTheme.systemUiOverlay);
+    expect(region.value.statusBarColor, Colors.transparent);
+    expect(region.value.statusBarIconBrightness, Brightness.dark);
+    expect(region.value.statusBarBrightness, Brightness.light);
   });
 
   group('Android 뒤로가기', () {

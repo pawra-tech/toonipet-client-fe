@@ -1,10 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 /// 디자인 토큰으로 구성한 앱 테마. 다크 모드는 지원하지 않는다.
 abstract final class AppTheme {
+  /// 상태바: 배경은 투명하게 두어 각 화면 배경이 그대로 비치고, 아이콘·시계는 항상 어두운색.
+  /// 앱은 라이트 테마뿐이므로 기기가 다크 모드여도 밝은 배경 위에서 보이도록 고정한다.
+  static const systemUiOverlay = SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    statusBarIconBrightness: Brightness.dark, // Android 아이콘 색
+    statusBarBrightness: Brightness.light, // iOS는 "배경이 밝다"로 지정해야 아이콘이 어두워진다
+  );
+
   static final light = ThemeData(
     brightness: Brightness.light,
     fontFamily: AppTypography.fontFamily,
@@ -45,6 +54,8 @@ abstract final class AppTheme {
           bodyColor: AppColors.textPrimary,
           displayColor: AppColors.textPrimary,
         ),
+    // AppBar가 있는 화면도 같은 상태바 스타일을 쓰도록 맞춘다.
+    appBarTheme: const AppBarTheme(systemOverlayStyle: systemUiOverlay),
     splashColor: AppColors.overlayPressed,
     highlightColor: AppColors.overlayHover,
   );
