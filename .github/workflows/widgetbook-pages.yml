@@ -16,10 +16,9 @@ on:
       - .github/workflows/widgetbook-pages.yml
   workflow_dispatch:
 
+# 쓰기 권한은 배포 job에만 준다 (빌드 단계의 서드파티 코드에 Pages·OIDC 권한을 넘기지 않음)
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 # 배포가 겹치면 진행 중인 배포를 끊지 않고 다음 배포를 기다리게 한다
 concurrency:
@@ -59,6 +58,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
