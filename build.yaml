@@ -1,0 +1,6 @@
+targets:
+  $default:
+    sources:
+      # tool/ 아래 분석기 플러그인(toonipet_lints)은 별도 패키지라 앱 코드 생성(freezed·json_serializable) 대상이 아니다.
+      exclude:
+        - tool/**
