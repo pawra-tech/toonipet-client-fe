@@ -20,6 +20,11 @@ flutter run
 flutter run -t widgetbook/main.dart -d chrome
 ```
 
+배포된 Widgetbook: https://pawra-tech.github.io/toonipet-client-fe/ (로컬 실행 없이 브라우저에서 열람)
+
+- main에 화면 관련 변경(`lib/`, `widgetbook/`, `assets/`, `web/`, `pubspec.*`)이 머지되면 `.github/workflows/widgetbook-pages.yml`이 자동으로 다시 배포합니다. Actions 탭에서 수동 실행도 할 수 있습니다.
+- 브라우저가 이전 버전을 캐시하고 있으면 새로고침(Shift+새로고침)으로 최신 배포를 받습니다.
+
 ## 검증 명령
 
 ```bash
@@ -51,7 +56,7 @@ dart run build_runner watch -d
 - `lib/core/{di,route,network,format}/` — 앱 공통 인프라 (도입 예정)
 - `lib/features/<feature>/{data,domain,presentation}/` — 기능별 3계층 구조 (도입 예정)
 - `test/` — `lib/` 영역을 미러링하는 위젯·단위 테스트
-- `widgetbook/` — 공통 컴포넌트 개발 전용 UI 카탈로그
+- `widgetbook/` — 공통 컴포넌트·화면 상태 확인용 UI 카탈로그 (GitHub Pages로 배포)
 - `docs/figma/` (`.gitignore`) — 로컬 Figma 내보내기 PNG 참고 폴더
 - `docs/reviews/` (`.gitignore`) — 로컬 코드·UI 리뷰 리포트 저장 폴더 (형식: 로컬 `docs/review-template.md`, `.gitignore`)
 - `.claude/` — Claude Code 하네스 (규칙·스킬·에이전트·권한)
