@@ -77,6 +77,19 @@ void main() {
     }
   });
 
+  testWidgets('지금 탭을 다시 눌러도 같은 탭에 머물고 화면을 다시 불러오지 않는다', (tester) async {
+    final growth = _CountingGrowthRepository();
+    await _pumpApp(tester, growth: growth);
+
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+
+    expect(_bottomNav(tester).currentIndex, 0);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(growth.calls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('다른 탭에 갔다가 돌아와도 홈을 다시 불러오지 않는다', (tester) async {
     final growth = _CountingGrowthRepository();
     await _pumpApp(tester, growth: growth);
