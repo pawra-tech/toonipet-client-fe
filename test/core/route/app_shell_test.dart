@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
-import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
@@ -134,16 +133,24 @@ void main() {
     expect(find.byType(AppBottomNav), findsOneWidget);
   });
 
-  testWidgets('상태바는 투명 배경에 어두운 아이콘으로 고정한다', (tester) async {
+  testWidgets('상태바는 어느 탭에서나 투명 배경에 어두운 아이콘으로 전달된다', (tester) async {
     await _pumpApp(tester);
+    // 위젯 값이 아니라 RenderView가 실제로 시스템에 넘긴 스타일을 확인한다.
+    void expectDarkStatusBar(String reason) {
+      final style = SystemChrome.latestStyle;
+      expect(style?.statusBarColor, Colors.transparent, reason: reason);
+      expect(
+        style?.statusBarIconBrightness,
+        Brightness.dark,
+        reason: reason,
+      );
+      expect(style?.statusBarBrightness, Brightness.light, reason: reason);
+    }
 
-    final region = tester.widget<AnnotatedRegion<SystemUiOverlayStyle>>(
-      find.byType(AnnotatedRegion<SystemUiOverlayStyle>).first,
-    );
-    expect(region.value, AppTheme.systemUiOverlay);
-    expect(region.value.statusBarColor, Colors.transparent);
-    expect(region.value.statusBarIconBrightness, Brightness.dark);
-    expect(region.value.statusBarBrightness, Brightness.light);
+    expectDarkStatusBar('홈');
+    await tester.tap(find.text('마이'));
+    await tester.pumpAndSettle();
+    expectDarkStatusBar('마이');
   });
 
   group('Android 뒤로가기', () {
