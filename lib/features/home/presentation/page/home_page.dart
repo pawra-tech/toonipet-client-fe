@@ -12,7 +12,7 @@ import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status
 import 'package:toonipet_client_fe/features/home/presentation/widgets/point_chip.dart';
 import 'package:toonipet_client_fe/features/home/presentation/widgets/quick_menu_button.dart';
 
-/// 메인 홈. 바텀내비는 이 화면이 아니라 Shell(`Scaffold(extendBody: true)`)이 붙인다.
+/// 메인 홈. Scaffold와 바텀내비는 이 화면이 아니라 Shell(`AppShellScaffold`)이 붙인다.
 ///
 /// 세로 배치는 기기 높이가 달라도 Figma(390×844)와 같은 비율로 보이도록 나눈다.
 /// 윗줄·상태 카드·간격 14는 고정하고, 그 사이 영역을 Figma 간격 136 : 아바타 266 : 간격 74 비율로 나눈다.
@@ -35,25 +35,24 @@ class HomePage extends ConsumerWidget {
     // Shell이 바텀내비를 붙이면 extendBody 때문에 이 값에 바텀내비 높이까지 포함된다.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    // 바텀내비 뒤까지 같은 배경이 이어지도록 Scaffold 바깥에서 그라데이션을 깐다.
+    // Scaffold는 Shell(AppShellScaffold)이 하나만 둔다. 탭 화면마다 Scaffold를 겹치면 SnackBar·안전영역 처리가
+    // 바깥과 안쪽에 나뉘므로, 탭 화면은 Shell의 body 안에서 배경과 내용만 그린다.
+    // Shell이 body를 바텀내비 아래까지 늘리므로 그라데이션도 바 뒤까지 이어진다.
     return DecoratedBox(
       decoration: const BoxDecoration(gradient: AppGradients.homeBackground),
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        body: SafeArea(
-          bottom: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppLayout.screenHorizontal,
-            ),
-            child: Column(
-              children: [
-                const SizedBox(height: _topRowTopPadding),
-                const _TopRow(),
-                const Expanded(child: _GrowthSection()),
-                SizedBox(height: _bottomGap + bottomInset),
-              ],
-            ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppLayout.screenHorizontal,
+          ),
+          child: Column(
+            children: [
+              const SizedBox(height: _topRowTopPadding),
+              const _TopRow(),
+              const Expanded(child: _GrowthSection()),
+              SizedBox(height: _bottomGap + bottomInset),
+            ],
           ),
         ),
       ),

@@ -11,9 +11,10 @@ class PlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.surfaceSecondary,
-      body: Center(
+    // Scaffold는 Shell이 하나만 두므로 여기서는 배경과 내용만 그린다.
+    return ColoredBox(
+      color: AppColors.surfaceSecondary,
+      child: Center(
         child: Text(
           '$title 화면 준비 중',
           style: AppTypography.body1Medium.copyWith(
