@@ -25,13 +25,16 @@
 - **인증 및 토큰 캡슐화 (도입 예정):**
   - 소셜 인증 결과 전달, 회원가입 임시 토큰 vs 정식 Access/Refresh 토큰 처리, 저장·갱신 로직은 `AuthRepository` 및 하위 데이터/서비스 계층에 캡슐화합니다.
   - 토큰 저장소는 `FlutterSecureStorage`를 도입해 Access Token(단기)과 Refresh Token(장기) 역할을 구분 관리합니다.
-- **상태관리 (도입 예정):** `Riverpod`과 `riverpod_lint`를 도입해 규칙을 준수합니다.
+- **상태관리:** `flutter_riverpod`(3.x)과 `riverpod_lint`(분석 플러그인)를 사용하며, 앱 루트와 Widgetbook은 `ProviderScope`로 감쌉니다.
+- **MVVM 구성:** 화면(Widget)은 그리기만 하고, 화면마다 `presentation/<화면>_viewmodel.dart`의 Riverpod `Notifier`/`AsyncNotifier`를 뷰모델로 둡니다. 뷰모델은 출처별 데이터 provider(`<화면>_provider.dart`)를 조합해 화면 상태(`<화면>UiState`)를 만들고 사용자 동작(다시 시도·제출 등)을 메서드로 제공합니다. 위젯에서 provider를 직접 `invalidate`하거나 여러 `AsyncValue`를 조합하지 않습니다.
+- **유스케이스:** 레포지토리 호출을 그대로 전달하기만 하는 유스케이스는 만들지 않습니다. 레포지토리 둘 이상을 엮는 흐름이나 여러 화면이 공유하는 비즈니스 규칙만 `domain/<동작>_usecase.dart`로 둡니다. 단일 모델의 계산 규칙(예: 진행률)은 도메인 모델에 둡니다.
+- **데이터 모델:** API 응답 모델(`data/`, `<대상>Response`)과 도메인 모델(`domain/`)은 `freezed`(+ `json_serializable`)로 작성합니다. freezed 4.x 문법(`@freezed abstract class X with _$X`)을 따르고, 화면의 로딩·에러·데이터 상태는 Riverpod `AsyncValue`로 다루므로 freezed union으로 따로 만들지 않습니다.
 - **비동기 및 예외:** `Future`를 방치하지 않도록(`unawaited_futures`) 비동기 흐름을 명확히 처리하고, 예외는 `only_throw_errors` 규칙에 맞춰 throw한 뒤 화면에서는 사용자 안내 메시지로 변환해 표시합니다.
 
 ## 4. 코드 스타일 · 검증 · 테스트 · 디버깅
 
 - **린트 및 포맷:** `analysis_options.yaml`의 규칙 (`always_use_package_imports`, `require_trailing_commas`, `prefer_const_*` 등)과 `formatter.trailing_commas: preserve`를 유지합니다.
-- **검증 루틴:** 코드 작성·수정 후 `flutter analyze`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
+- **검증 루틴:** 코드 작성·수정 후 `dart analyze --fatal-infos`와 `flutter test`를 실행해 경고나 오류가 없는지 확인합니다.
 - **테스트 완료 조건 (DoD):** `test/`는 `lib/` 디렉터리 (영역) 구조를 미러링하며 관련 컴포넌트 묶음 테스트 (예: `app_buttons_test.dart`, `app_chip_badge_test.dart`)를 허용합니다.
   - 공통 컴포넌트 추가·수정: 변형·사이즈·비활성·주요 상호작용 위젯 테스트 필수
   - 도메인·데이터 로직: 정상 및 실패·예외 단위 테스트 필수
@@ -42,6 +45,7 @@
 
 - **언어:** 코드 식별자(클래스·함수·변수·파일명)와 API 스펙 매핑은 영어, 주석·커밋 메시지·사용자 문구는 한국어를 기본으로 합니다.
 - **파일·식별자:** 파일·폴더는 `snake_case` + 역할 접미사(`_repository.dart`, `_datasource.dart`, `_provider.dart`/`_viewmodel.dart`, `_page.dart`). 클래스/위젯 `UpperCamelCase`, 변수/함수 `lowerCamelCase`, `bool`은 `is`/`has`/`can`, 함수는 동사+목적어 형태를 사용합니다.
+- **Repository 구현 네이밍:** 인터페이스는 `domain/<대상>_repository.dart`의 `<대상>Repository`(abstract), 실제(API) 구현체는 `data/<대상>_repository_impl.dart`의 `<대상>RepositoryImpl`, API 연동 전 가짜 구현은 `data/fake_<대상>_repository.dart`의 `Fake<대상>Repository`, 테스트 대역은 `test/`에서 `Mock<대상>Repository`로 둡니다. 화면·provider는 인터페이스 타입만 참조하고, provider에서 Fake ↔ Impl을 교체합니다.
 - **위젯 및 금지 패턴:** `build()` 비대화 방지(의미 단위 위젯 분리), `const` 생성자와 트레일링 콤마 활용, 의미 없는 축약어(`mgr`, `cnt`, `tmp`) 남발 및 한 파일에 무관한 로직 혼재 금지.
 - **주석:** 동작 설명(`What`)은 생략하고 규칙·이유·제약(`Why`)만 작성합니다. 도메인 엔티티·Repository 인터페이스·공용 유틸·핵심 메서드에는 Doc Comment(`///`)를 남기며, 미완성 사항은 `// TODO(이슈/기능ID): 내용`만 허용하고 죽은 주석 코드는 커밋하지 않습니다. 로직 변경 시 주석도 함께 동기화합니다.
 
@@ -53,8 +57,9 @@
 
 ## 명령어
 
-일반 Flutter 명령(`flutter pub get`·`run`·`analyze`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
+일반 Flutter 명령(`flutter pub get`·`run`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
 
-- 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 pull 후 `dart run build_runner build -d`로 다시 생성합니다 (build_runner 도입 후).
+- 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 pull 후 `dart run build_runner build -d`로 다시 생성합니다 (생성하지 않으면 빌드·분석이 실패합니다).
 - 디자인 시스템 규칙 검사: `python3 tool/check_design_system.py` (CI와 `/pr` 로컬 검증에서 동일하게 실행).
 - Widgetbook 실행: `flutter run -t widgetbook/main.dart -d chrome`.
+- 정적 분석은 `dart analyze --fatal-infos`를 씁니다. `riverpod_lint`는 `analysis_options.yaml`의 `plugins:`로 설치되는 플러그인이라 `flutter analyze`에서는 로드되지 않고, 버전도 `pubspec.yaml`과 별도로 관리합니다 (Riverpod·Dart SDK 메이저 업그레이드 시 함께 올림).

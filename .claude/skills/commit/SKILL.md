@@ -29,13 +29,13 @@ git diff --stat
 ```bash
 dart run build_runner build --delete-conflicting-outputs   # pubspec.yaml에 build_runner가 있을 때만
 git ls-files -z '*.dart' | xargs -0 dart format
-flutter analyze
+dart analyze --fatal-infos   # riverpod_lint 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
 flutter test
 ```
 
 - 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 포맷은 git이 추적하는 파일에만 적용한다. 포맷은 자동으로 맞추고, 바뀐 파일이 있으면 알린다.
 - analyze/test 실패 시 멈추고 보고한다. 사용자가 "실패해도 일단 커밋"을 명시하면 진행하되 커밋 메시지 본문에 `WIP: 테스트 실패 상태`를 남긴다. 이 커밋도 main에 남으므로 `/pr` 전에 반드시 고친 커밋을 이어서 쌓는다.
-- `flutter analyze`가 `analysis_options.yaml`을 자동 수정할 수 있으니 검증 후 `git status`를 다시 확인한다.
+- `dart analyze`가 `analysis_options.yaml`을 자동 수정할 수 있으니 검증 후 `git status`를 다시 확인한다.
 
 ## 3. 커밋
 

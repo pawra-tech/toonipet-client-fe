@@ -23,12 +23,12 @@ flutter run -t widgetbook/main.dart -d chrome
 ## 검증 명령
 
 ```bash
-# 코드 생성 (build_runner 도입 후)
+# 코드 생성 (pull 후 필수, 생성 파일은 커밋하지 않음)
 dart run build_runner build --delete-conflicting-outputs
 
 # 포맷 검사 및 정적 분석
 dart format --output=none --set-exit-if-changed lib test widgetbook
-flutter analyze
+dart analyze --fatal-infos   # riverpod_lint 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
 
 # 디자인 시스템 규칙 검사 (CI와 동일: AppPalette 직접 참조·Icon(Icons.*) 금지)
 python3 tool/check_design_system.py
@@ -40,7 +40,7 @@ flutter test
 flutter test test/core/components/app_icon_test.dart
 flutter test --plain-name "테스트 이름"
 
-# 개발 중 저장 시 코드 자동 생성 (build_runner 도입 후)
+# 개발 중 저장 시 코드 자동 생성
 dart run build_runner watch -d
 ```
 

@@ -8,7 +8,7 @@
 <!-- 예: Closes #12 -->
 
 ## 검증 체크리스트
-- [ ] `dart format` / `flutter analyze` / `flutter test` 통과
+- [ ] `dart format` / `dart analyze --fatal-infos` / `flutter test` 통과
 - [ ] (UI·컴포넌트 변경 시) `widgetbook/use_cases/` 동기화 완료
 - [ ] (UI·컴포넌트 변경 시) Figma 대조 검증 완료 (`PASS / DIFF / 확인불가`)
 
