@@ -1,0 +1,104 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
+import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status_card.dart';
+import 'package:toonipet_client_fe/main.dart';
+
+/// 호출 횟수를 세는 성장 레포지토리. 탭을 오가도 홈을 다시 불러오지 않는지 확인한다.
+class _CountingGrowthRepository implements GrowthRepository {
+  int calls = 0;
+
+  @override
+  Future<Growth> fetchGrowth() {
+    calls++;
+    return const FakeGrowthRepository(delay: Duration.zero).fetchGrowth();
+  }
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  GrowthRepository? growth,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: appProviderRetry,
+      overrides: [
+        growthRepositoryProvider.overrideWithValue(
+          growth ?? const FakeGrowthRepository(delay: Duration.zero),
+        ),
+        petProfileRepositoryProvider.overrideWithValue(
+          const FakePetProfileRepository(delay: Duration.zero),
+        ),
+        pointRepositoryProvider.overrideWithValue(
+          const FakePointRepository(delay: Duration.zero),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+AppBottomNav _bottomNav(WidgetTester tester) =>
+    tester.widget<AppBottomNav>(find.byType(AppBottomNav));
+
+void main() {
+  testWidgets('앱을 열면 바텀내비와 함께 홈 탭이 선택되어 있다', (tester) async {
+    await _pumpApp(tester);
+
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(_bottomNav(tester).currentIndex, 0);
+  });
+
+  testWidgets('탭을 누르면 해당 탭 화면으로 바뀌고 선택 상태가 따라간다', (tester) async {
+    await _pumpApp(tester);
+
+    for (final (index, label) in [(1, '미션'), (2, '상점'), (3, '마이')]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(_bottomNav(tester).currentIndex, index);
+      expect(find.text('$label 화면 준비 중'), findsOneWidget);
+    }
+  });
+
+  testWidgets('다른 탭에 갔다가 돌아와도 홈을 다시 불러오지 않는다', (tester) async {
+    final growth = _CountingGrowthRepository();
+    await _pumpApp(tester, growth: growth);
+    expect(growth.calls, 1);
+
+    await tester.tap(find.text('미션'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+
+    expect(_bottomNav(tester).currentIndex, 0);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(growth.calls, 1);
+    expect(find.byType(PlaceholderPage, skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('홈 상태 카드는 바텀내비 위 14에 놓여 바에 가리지 않는다', (tester) async {
+    await _pumpApp(tester);
+
+    final cardBottom = tester.getBottomLeft(find.byType(PetStatusCard)).dy;
+    final navTop = tester.getTopLeft(find.byType(AppBottomNav)).dy;
+
+    expect(navTop - cardBottom, moreOrLessEquals(14));
+  });
+}

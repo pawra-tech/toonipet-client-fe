@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
-import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav_item.dart';
+import 'package:toonipet_client_fe/core/route/app_shell.dart';
+import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -31,10 +32,6 @@ Widget _playground(BuildContext context) {
       _HomeState.error => '에러 (이름 조회 실패)',
       _HomeState.pointError => '포인트만 실패',
     },
-  );
-  final showBottomNav = context.knobs.boolean(
-    label: '바텀내비 (Shell 미리보기)',
-    initialValue: true,
   );
 
   // 로딩 상태는 응답이 오지 않도록 지연을 충분히 길게 둔다.
@@ -67,17 +64,35 @@ Widget _playground(BuildContext context) {
       // 뷰모델도 이 scope에서 새로 만들어야 위의 덮어쓴 provider를 읽는다.
       homeViewModelProvider.overrideWith(HomeViewModel.new),
     ],
-    // TODO(#7): Shell 도입 후에는 실제 Shell 위젯으로 미리보기
-    child: Scaffold(
-      extendBody: true,
-      body: const HomePage(),
-      bottomNavigationBar: showBottomNav
-          ? AppBottomNav(
-              destinations: navDestinations,
-              currentIndex: 0,
-              onTap: (_) {},
-            )
-          : null,
-    ),
+    child: const _ShellPreview(),
   );
+}
+
+/// 앱과 같은 Shell([AppShellScaffold])로 홈을 감싼다. 라우터 대신 탭 상태를 여기서 들고,
+/// 앱처럼 탭을 오가도 홈 상태가 유지되도록 IndexedStack으로 그린다.
+class _ShellPreview extends StatefulWidget {
+  const _ShellPreview();
+
+  @override
+  State<_ShellPreview> createState() => _ShellPreviewState();
+}
+
+class _ShellPreviewState extends State<_ShellPreview> {
+  int _currentIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppShellScaffold(
+      currentIndex: _currentIndex,
+      onTap: (index) => setState(() => _currentIndex = index),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: [
+          const HomePage(),
+          for (final destination in navDestinations.skip(1))
+            PlaceholderPage(title: destination.label),
+        ],
+      ),
+    );
+  }
 }
