@@ -1,0 +1,9 @@
+# 앱 루트의 analysis_options.yaml(flutter_lints)을 물려받지 않도록 이 패키지 전용으로 둔다.
+linter:
+  rules:
+    - always_use_package_imports
+    - require_trailing_commas
+    - prefer_const_constructors
+    - prefer_const_declarations
+formatter:
+  trailing_commas: preserve

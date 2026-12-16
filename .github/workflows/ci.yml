@@ -27,6 +27,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # 프로젝트 전용 분석기 플러그인(tool/toonipet_lints)은 별도 패키지라 따로 받는다.
+      # 받지 않으면 루트 dart analyze가 이 패키지의 import를 풀지 못해 실패한다.
+      - name: Install lint plugin dependencies
+        run: dart pub get --directory tool/toonipet_lints
+
       # 생성 파일(*.g.dart 등)은 커밋하지 않으므로 git이 추적하는 파일만 검사
       - name: Check formatting
         run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
@@ -51,3 +56,7 @@ jobs:
 
       - name: Test
         run: flutter test
+
+      - name: Test lint plugin
+        working-directory: tool/toonipet_lints
+        run: dart test
