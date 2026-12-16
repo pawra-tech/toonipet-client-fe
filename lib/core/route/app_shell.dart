@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
-import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav_item.dart';
+import 'package:toonipet_client_fe/core/route/app_router.dart';
 
 /// 바텀내비가 있는 최상위 화면 틀. 탭 화면은 [navigationShell]이 탭별 Navigator로 그린다.
 class AppShell extends StatelessWidget {

@@ -4,14 +4,6 @@ import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dar
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
-// TODO(#6): go_router 도입 시 Shell(lib/core/route/)로 이동
-const navDestinations = [
-  (icon: AppIcons.home, label: '홈'),
-  (icon: AppIcons.flag, label: '미션'),
-  (icon: AppIcons.basket, label: '상점'),
-  (icon: AppIcons.user, label: '마이'),
-];
-
 /// [AppBottomNav]의 탭 한 칸. 선택 배경(인디케이터)은 바가 그리므로 여기서는 그리지 않는다.
 class AppBottomNavItem extends StatelessWidget {
   const AppBottomNavItem({

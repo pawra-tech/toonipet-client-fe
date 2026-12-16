@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toonipet_client_fe/core/components/app_icon.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
@@ -11,6 +12,13 @@ abstract final class AppRoutes {
   static const shop = '/shop';
   static const my = '/my';
 }
+
+const navDestinations = [
+  (icon: AppIcons.home, label: '홈'),
+  (icon: AppIcons.flag, label: '미션'),
+  (icon: AppIcons.basket, label: '상점'),
+  (icon: AppIcons.user, label: '마이'),
+];
 
 /// 앱 라우터. 앱이 살아 있는 동안 하나만 만들어 쓰도록 provider로 둔다
 /// (`build`에서 새로 만들면 화면이 다시 그려질 때마다 이동 기록이 초기화된다).
