@@ -47,6 +47,6 @@ paths:
 
 ## 4. Widgetbook 동기화 (`widgetbook/`)
 
-- **용도:** 개발팀이 공통 컴포넌트를 variant·사이즈·상태별로 확인하는 개발 전용 카탈로그다. `widgetbook`은 `dev_dependency`라 앱 빌드에 포함되지 않으며, 모바일 전용 원칙의 예외로 웹(Chrome)에서 실행한다.
+- **용도:** 공통 컴포넌트를 variant·사이즈·상태별로, 화면을 데이터 상태별로 확인하는 카탈로그다. main 머지 시 GitHub Pages(`.github/workflows/widgetbook-pages.yml`)로 배포되어 디자이너·기획·백엔드도 브라우저에서 열람한다. `widgetbook`은 `dev_dependency`라 앱 빌드에 포함되지 않으며, 모바일 전용 원칙의 예외로 웹(Chrome)에서 실행한다.
 - **구조:** 진입점은 `widgetbook/main.dart`, 컴포넌트별 use case는 `widgetbook/use_cases/*_use_cases.dart`. 본 앱과 같은 패키지라 assets·폰트·`AppTheme`을 그대로 쓴다.
 - **동기화 규칙:** `lib/core/components/`의 공통 컴포넌트를 추가하거나 공개 파라미터·변형을 바꾸면 해당 use case(Playground knobs 포함)도 같은 커밋에서 함께 갱신한다.
