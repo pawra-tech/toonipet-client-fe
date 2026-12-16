@@ -54,7 +54,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     assert(_isValidActions, '아이콘 액션은 최대 3개, 텍스트 액션은 1개만 단독으로 쓸 수 있습니다.');
 
     return AppBar(
-      // 실제 배경색을 줘야 AppBar가 상태바 아이콘을 어두운색으로 맞춘다.
+      // 헤더 배경을 토큰으로 고정한다. 상태바 스타일은 AppTheme.appBarTheme이 정한다.
       backgroundColor: AppColors.surfacePrimary,
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,

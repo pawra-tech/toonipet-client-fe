@@ -45,7 +45,8 @@ Widget _app({
       FakePointRepository(shouldFail: pointFails, delay: delay),
     ),
   ],
-  child: const MaterialApp(home: HomePage()),
+  // 앱에서는 Shell의 Scaffold body로 들어가므로 바텀내비 없는 Scaffold로 감싼다.
+  child: const MaterialApp(home: Scaffold(body: HomePage())),
 );
 
 void _useFigmaScreen(WidgetTester tester) {

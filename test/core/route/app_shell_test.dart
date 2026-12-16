@@ -1,0 +1,200 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
+import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth.dart';
+import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
+import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
+import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status_card.dart';
+import 'package:toonipet_client_fe/main.dart';
+
+/// 호출 횟수를 세는 성장 레포지토리. 탭을 오가도 홈을 다시 불러오지 않는지 확인한다.
+class _CountingGrowthRepository implements GrowthRepository {
+  int calls = 0;
+
+  @override
+  Future<Growth> fetchGrowth() {
+    calls++;
+    return const FakeGrowthRepository(delay: Duration.zero).fetchGrowth();
+  }
+}
+
+Future<void> _pumpApp(
+  WidgetTester tester, {
+  GrowthRepository? growth,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+  addTearDown(tester.view.reset);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: appProviderRetry,
+      overrides: [
+        growthRepositoryProvider.overrideWithValue(
+          growth ?? const FakeGrowthRepository(delay: Duration.zero),
+        ),
+        petProfileRepositoryProvider.overrideWithValue(
+          const FakePetProfileRepository(delay: Duration.zero),
+        ),
+        pointRepositoryProvider.overrideWithValue(
+          const FakePointRepository(delay: Duration.zero),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+AppBottomNav _bottomNav(WidgetTester tester) =>
+    tester.widget<AppBottomNav>(find.byType(AppBottomNav));
+
+void main() {
+  testWidgets('앱을 열면 바텀내비와 함께 홈 탭이 선택되어 있다', (tester) async {
+    await _pumpApp(tester);
+
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(_bottomNav(tester).currentIndex, 0);
+  });
+
+  testWidgets('탭을 누르면 해당 탭 화면으로 바뀌고 선택 상태가 따라간다', (tester) async {
+    await _pumpApp(tester);
+
+    for (final (index, label) in [(1, '미션'), (2, '상점'), (3, '마이')]) {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+
+      expect(_bottomNav(tester).currentIndex, index);
+      expect(find.text('$label 화면 준비 중'), findsOneWidget);
+    }
+  });
+
+  testWidgets('지금 탭을 다시 눌러도 같은 탭에 머물고 화면을 다시 불러오지 않는다', (tester) async {
+    final growth = _CountingGrowthRepository();
+    await _pumpApp(tester, growth: growth);
+
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+
+    expect(_bottomNav(tester).currentIndex, 0);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(growth.calls, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('다른 탭에 갔다가 돌아와도 홈을 다시 불러오지 않는다', (tester) async {
+    final growth = _CountingGrowthRepository();
+    await _pumpApp(tester, growth: growth);
+    expect(growth.calls, 1);
+
+    await tester.tap(find.text('미션'));
+    await tester.pumpAndSettle();
+    // 조회 횟수만으로는 부족하다(데이터는 provider가 캐시). 다른 탭에 있는 동안 홈 화면 자체가 살아 있어야 한다.
+    expect(find.byType(HomePage, skipOffstage: false), findsOneWidget);
+    expect(find.byType(HomePage), findsNothing);
+    await tester.tap(find.text('홈'));
+    await tester.pumpAndSettle();
+
+    expect(_bottomNav(tester).currentIndex, 0);
+    expect(find.byType(HomePage), findsOneWidget);
+    expect(growth.calls, 1);
+    expect(find.byType(PlaceholderPage, skipOffstage: false), findsOneWidget);
+  });
+
+  testWidgets('홈 상태 카드는 바텀내비 위 14에 놓여 바에 가리지 않는다', (tester) async {
+    await _pumpApp(tester);
+
+    final cardBottom = tester.getBottomLeft(find.byType(PetStatusCard)).dy;
+    final navTop = tester.getTopLeft(find.byType(AppBottomNav)).dy;
+
+    expect(navTop - cardBottom, moreOrLessEquals(14));
+  });
+
+  testWidgets('바텀내비가 붙은 상태로 작은 화면(375×667)·글자 2배에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpApp(tester);
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.padding = const FakeViewPadding(top: 20, bottom: 0);
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    // 카드가 실제로 그려진 상태여야 넘침 검사가 의미 있다.
+    expect(find.byType(PetStatusCard), findsOneWidget);
+    expect(find.byType(AppBottomNav), findsOneWidget);
+  });
+
+  testWidgets('상태바는 어느 탭에서나 투명 배경에 어두운 아이콘으로 전달된다', (tester) async {
+    await _pumpApp(tester);
+    // 위젯 값이 아니라 RenderView가 실제로 시스템에 넘긴 스타일을 확인한다.
+    void expectDarkStatusBar(String reason) {
+      final style = SystemChrome.latestStyle;
+      expect(style?.statusBarColor, Colors.transparent, reason: reason);
+      expect(
+        style?.statusBarIconBrightness,
+        Brightness.dark,
+        reason: reason,
+      );
+      expect(style?.statusBarBrightness, Brightness.light, reason: reason);
+    }
+
+    expectDarkStatusBar('홈');
+    await tester.tap(find.text('마이'));
+    await tester.pumpAndSettle();
+    expectDarkStatusBar('마이');
+  });
+
+  group('Android 뒤로가기', () {
+    /// 앱 종료 요청(SystemNavigator.pop)을 기록한다. 실제 종료 대신 횟수만 센다.
+    List<String> recordAppExit(WidgetTester tester) {
+      final exits = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'SystemNavigator.pop') exits.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      return exits;
+    }
+
+    testWidgets('홈이 아닌 탭에서 누르면 앱을 끄지 않고 홈 탭으로 간다', (tester) async {
+      await _pumpApp(tester);
+      final exits = recordAppExit(tester);
+
+      await tester.tap(find.text('상점'));
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(_bottomNav(tester).currentIndex, 0);
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(exits, isEmpty);
+    });
+
+    testWidgets('홈 탭에서 누르면 앱을 종료한다', (tester) async {
+      await _pumpApp(tester);
+      final exits = recordAppExit(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(exits, hasLength(1));
+    });
+  });
+}

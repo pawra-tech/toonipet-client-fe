@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
-import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -12,16 +12,20 @@ Future<void> main() async {
   runApp(const ProviderScope(retry: appProviderRetry, child: MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: '투니펫',
       theme: AppTheme.light,
-      // TODO(#7): 라우터(go_router)·Shell 도입 시 바텀내비가 있는 Shell로 교체
-      home: const HomePage(),
+      routerConfig: ref.watch(appRouterProvider),
+      // AppBar가 없는 화면(Shell 탭 등)에도 상태바 스타일을 적용한다.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: AppTheme.systemUiOverlay,
+        child: child!,
+      ),
     );
   }
 }
