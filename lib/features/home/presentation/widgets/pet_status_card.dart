@@ -74,6 +74,7 @@ class PetStatusCard extends StatelessWidget {
                     ],
                   ),
                 ),
+                // TODO(#7): 이름이 길어 말줄임되면 LV 뱃지와 퍼센트가 붙는다. Figma에 이 경우 간격이 없어 디자이너 확인 후 최소 간격 추가
                 Text('$percent%', style: textStyle),
               ],
             ),
