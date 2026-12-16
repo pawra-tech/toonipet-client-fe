@@ -19,7 +19,7 @@ paths:
 ## 2. 디자인 토큰 (`lib/core/theme/`)
 
 - **하드코딩 금지:** 색상·그라데이션·폰트·간격·패딩·radius·테두리 굵기·투명도·모션·화면 여백은 `AppColors`, `AppGradients`, `AppTypography`, `AppSpacing`, `AppPadding`, `AppRadius`, `AppBorderWidth`, `AppOpacity`, `AppMotion`, `AppLayout` 상수만 사용한다.
-- **Primitive 금지:** `AppPalette`는 `lib/core/theme/` 내부에서만 쓰고 위젯에서 직접 참조하지 않는다 (CI에서 자동 차단).
+- **Primitive 금지:** `AppPalette`는 `lib/core/theme/` 내부에서만 쓰고 위젯에서 직접 참조하지 않는다 (`tool/toonipet_lints`의 `avoid_app_palette_outside_theme`가 IDE·`dart analyze`·CI에서 차단).
 - **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
 - **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
 - **Layout Rules (Figma 기준):** 화면 단위 여백(좌우·헤더 아래·섹션 사이·묶음 사이·하단 CTA)은 `AppLayout`(`lib/core/theme/app_layout.dart`) 상수를 쓰고, 좌우 끝까지 닿아야 하는 화면은 직접 생략한다. 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
@@ -34,7 +34,7 @@ paths:
 
 | 컴포넌트 | 경로 | 용도 및 주의사항 |
 | :--- | :--- | :--- |
-| `AppIcon` | `lib/core/components/icon/app_icon.dart` | `Icon(Icons.*)` 사용 금지(CI 자동 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
+| `AppIcon` | `lib/core/components/icon/app_icon.dart` | `Icon(Icons.*)` 사용 금지(`avoid_material_icon`이 IDE·`dart analyze`·CI에서 차단). `AppIconSize.l/m/s`(24/20/16)만 사용하며 임의 크기 확대 금지. Fill 스타일은 `hasFill` 아이콘만 지원. `color` 생략 시 주변 `IconTheme` → `AppColors.iconPrimary` 순 적용. 예: Figma `Line/Icon-M/chevron-left` → `AppIcon(AppIcons.chevronLeft, size: AppIconSize.m)` |
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
 | `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant.primary/danger/brand`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
 | `AppChip` | `lib/core/components/chip/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |

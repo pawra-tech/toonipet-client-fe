@@ -45,14 +45,10 @@ jobs:
             echo "build_runner not in pubspec.yaml, skipping"
           fi
 
-      # riverpod_lint(analysis_server_plugin)는 flutter analyze가 아니라 dart analyze에서만 로드된다.
-      # --fatal-infos로 info 수준도 실패시켜 flutter analyze와 같은 엄격함을 유지한다.
+      # 분석기 플러그인(riverpod_lint, 디자인 시스템 규칙 toonipet_lints)은 flutter analyze가 아니라
+      # dart analyze에서만 로드된다. --fatal-infos로 info 수준도 실패시켜 flutter analyze와 같은 엄격함을 유지한다.
       - name: Analyze
         run: dart analyze --fatal-infos
-
-      # 규칙 본문은 /pr 로컬 검증과 공유 (tool/check_design_system.py)
-      - name: Check design system rules
-        run: python3 tool/check_design_system.py
 
       - name: Test
         run: flutter test

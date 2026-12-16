@@ -60,6 +60,6 @@
 일반 Flutter 명령(`flutter pub get`·`run`·`test`, `dart format`)은 표준대로 쓰고, 전체 목록은 `README.md`에 있습니다. 이 저장소에서만 필요한 것:
 
 - 생성 파일(`*.g.dart`, `*.freezed.dart`)은 커밋하지 않으므로 pull 후 `dart run build_runner build -d`로 다시 생성합니다 (생성하지 않으면 빌드·분석이 실패합니다).
-- 디자인 시스템 규칙 검사: `python3 tool/check_design_system.py` (CI와 `/pr` 로컬 검증에서 동일하게 실행).
+- 디자인 시스템 규칙(`AppPalette` 직접 참조·`Icon(Icons.*)` 금지)은 `tool/toonipet_lints`(분석기 플러그인)가 `dart analyze`에서 검사합니다. 별도 패키지라 clone·pull 후 `dart pub get --directory tool/toonipet_lints`를 한 번 실행하고, 규칙을 고치면 그 폴더에서 `dart test`로 확인합니다.
 - Widgetbook 실행: `flutter run -t widgetbook/main.dart -d chrome`.
-- 정적 분석은 `dart analyze --fatal-infos`를 씁니다. `riverpod_lint`는 `analysis_options.yaml`의 `plugins:`로 설치되는 플러그인이라 `flutter analyze`에서는 로드되지 않고, 버전도 `pubspec.yaml`과 별도로 관리합니다 (Riverpod·Dart SDK 메이저 업그레이드 시 함께 올림).
+- 정적 분석은 `dart analyze --fatal-infos`를 씁니다. `riverpod_lint`·`toonipet_lints`는 `analysis_options.yaml`의 `plugins:`로 설치되는 플러그인이라 `flutter analyze`에서는 로드되지 않고, 버전도 `pubspec.yaml`과 별도로 관리합니다 (Riverpod·Dart SDK 메이저 업그레이드 시 함께 올림).

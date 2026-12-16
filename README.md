@@ -31,15 +31,20 @@ flutter run -t widgetbook/main.dart -d chrome
 # 코드 생성 (pull 후 필수, 생성 파일은 커밋하지 않음)
 dart run build_runner build --delete-conflicting-outputs
 
+# 디자인 시스템 규칙 분석기 플러그인 의존성 (clone·pull 후 필수)
+dart pub get --directory tool/toonipet_lints
+
 # 포맷 검사 및 정적 분석
 dart format --output=none --set-exit-if-changed lib test widgetbook
-dart analyze --fatal-infos   # riverpod_lint 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
-
-# 디자인 시스템 규칙 검사 (CI와 동일: AppPalette 직접 참조·Icon(Icons.*) 금지)
-python3 tool/check_design_system.py
+# riverpod_lint·toonipet_lints 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
+# toonipet_lints: AppPalette 직접 참조·Icon(Icons.*) 금지 (디자인 시스템 규칙)
+dart analyze --fatal-infos
 
 # 전체 테스트 실행
 flutter test
+
+# 디자인 시스템 규칙 플러그인 테스트
+(cd tool/toonipet_lints && dart test)
 
 # 단일 파일 / 이름으로 골라 실행
 flutter test test/core/components/icon/app_icon_test.dart
