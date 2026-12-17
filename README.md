@@ -35,7 +35,7 @@ dart run build_runner build --delete-conflicting-outputs
 dart pub get --directory tool/toonipet_lints
 
 # 포맷 검사 및 정적 분석
-dart format --output=none --set-exit-if-changed lib test widgetbook
+git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed   # CI와 동일 (tool/ 포함)
 # riverpod_lint·toonipet_lints 플러그인 포함 (flutter analyze는 플러그인을 읽지 않음)
 # toonipet_lints: AppPalette 직접 참조·Icon(Icons.*) 금지 (디자인 시스템 규칙)
 dart analyze --fatal-infos
