@@ -21,6 +21,8 @@ class AvoidAppPaletteOutsideThemeTest extends AnalysisRuleTest {
 abstract final class AppPalette {
   static const gray100 = 0;
 }
+
+const paletteVersion = 1;
 ''');
   }
 
@@ -110,6 +112,25 @@ abstract final class AppPalette {
   static const gray100 = 0;
 }
 const color = AppPalette.gray100;
+''',
+    [],
+  );
+
+  Future<void> test_importPrefix() => _expectLints(
+    'lib/home.dart',
+    '''
+import 'package:test/core/theme/app_palette.dart' as p;
+const color = p.AppPalette.gray100;
+''',
+    ['AppPalette'],
+  );
+
+  /// hide로 숨기는 것은 사용이 아니므로 잡지 않는다.
+  Future<void> test_hideCombinator_notChecked() => _expectLints(
+    'lib/home.dart',
+    '''
+import 'package:test/core/theme/app_palette.dart' hide AppPalette;
+const version = paletteVersion;
 ''',
     [],
   );

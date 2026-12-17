@@ -94,4 +94,24 @@ final widget = Text(note);
 ''',
     [],
   );
+
+  Future<void> test_importPrefix() => _expectLints(
+    'lib/home.dart',
+    '''
+import 'package:flutter/material.dart' as m;
+final icon = m.Icon(m.Icons.alarm);
+''',
+    ['m.Icon(m.Icons.alarm)'],
+  );
+
+  /// 다른 위젯 인자 안에 들어 있어도 잡는다.
+  Future<void> test_nestedInWidget() => _expectLints(
+    'lib/home.dart',
+    '''
+$_materialImport
+Widget wrap(Widget child) => child;
+final button = wrap(const Icon(Icons.alarm));
+''',
+    ['const Icon(Icons.alarm)'],
+  );
 }

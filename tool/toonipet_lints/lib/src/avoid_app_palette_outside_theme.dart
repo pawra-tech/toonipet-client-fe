@@ -56,6 +56,8 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitSimpleIdentifier(SimpleIdentifier node) {
     if (!AvoidAppPaletteOutsideTheme.isAppPalette(node.element)) return;
+    // import의 show/hide 목록은 이름을 나열할 뿐 사용이 아니다 (hide는 오히려 사용을 막는다).
+    if (node.parent is Combinator) return;
     if (isInComment(node) || !_isCheckedFile) return;
     rule.reportAtNode(node);
   }
