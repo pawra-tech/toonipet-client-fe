@@ -27,6 +27,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # 프로젝트 전용 분석기 플러그인(tool/toonipet_lints)은 별도 패키지라 따로 받는다.
+      # 받지 않으면 루트 dart analyze가 이 패키지의 import를 풀지 못해 실패한다.
+      - name: Install lint plugin dependencies
+        run: dart pub get --directory tool/toonipet_lints
+
       # 생성 파일(*.g.dart 등)은 커밋하지 않으므로 git이 추적하는 파일만 검사
       - name: Check formatting
         run: git ls-files -z '*.dart' | xargs -0 dart format --output=none --set-exit-if-changed
@@ -40,14 +45,14 @@ jobs:
             echo "build_runner not in pubspec.yaml, skipping"
           fi
 
-      # riverpod_lint(analysis_server_plugin)는 flutter analyze가 아니라 dart analyze에서만 로드된다.
-      # --fatal-infos로 info 수준도 실패시켜 flutter analyze와 같은 엄격함을 유지한다.
+      # 분석기 플러그인(riverpod_lint, 디자인 시스템 규칙 toonipet_lints)은 flutter analyze가 아니라
+      # dart analyze에서만 로드된다. --fatal-infos로 info 수준도 실패시켜 flutter analyze와 같은 엄격함을 유지한다.
       - name: Analyze
         run: dart analyze --fatal-infos
 
-      # 규칙 본문은 /pr 로컬 검증과 공유 (tool/check_design_system.py)
-      - name: Check design system rules
-        run: python3 tool/check_design_system.py
-
       - name: Test
         run: flutter test
+
+      - name: Test lint plugin
+        working-directory: tool/toonipet_lints
+        run: dart test

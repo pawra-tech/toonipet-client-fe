@@ -20,6 +20,10 @@ analyzer:
     - "**/*.g.dart"
     - "**/*.freezed.dart"
 
-# riverpod_lint는 analysis_server_plugin 방식이라 dev_dependency가 아니라 여기서 설치한다.
+# 분석기 플러그인(analysis_server_plugin 방식)은 dev_dependency가 아니라 여기서 설치한다.
+# 플러그인 묶음은 함께 해석되므로 toonipet_lints의 analyzer 버전은 riverpod_lint와 맞춘다.
 plugins:
   riverpod_lint: ^3.2.0
+  # 디자인 시스템 규칙 (AppPalette 직접 참조·Icon(Icons.*) 금지). 규칙은 경고라 기본으로 켜진다.
+  toonipet_lints:
+    path: tool/toonipet_lints

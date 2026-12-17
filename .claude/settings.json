@@ -9,6 +9,8 @@
       "Bash(dart format:*)",
       "Bash(dart fix:*)",
       "Bash(dart run build_runner:*)",
+      "Bash(dart pub get:*)",
+      "Bash(dart test:*)",
       "Bash(git status:*)",
       "Bash(git diff:*)",
       "Bash(git log:*)",

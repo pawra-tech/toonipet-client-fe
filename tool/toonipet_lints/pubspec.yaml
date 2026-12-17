@@ -1,0 +1,18 @@
+name: toonipet_lints
+description: 투니펫 앱 전용 분석기 플러그인 (디자인 시스템 규칙). 앱 루트 analysis_options.yaml의 plugins:에서 path로 불러온다.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.0
+
+# riverpod_lint와 같은 플러그인 묶음으로 함께 해석되므로 analyzer 버전을 맞춘다
+# (riverpod_lint 3.2.0: analyzer >=13 <15, analysis_server_plugin ^0.3.0).
+dependencies:
+  analysis_server_plugin: 0.3.27
+  analyzer: 14.8.0
+
+dev_dependencies:
+  analyzer_testing: 0.4.6
+  test: ^1.25.0
+  test_reflective_loader: ^0.2.0
