@@ -21,6 +21,9 @@ import 'use_cases/home/home_page_use_cases.dart';
 import 'use_cases/home/pet_status_card_use_cases.dart';
 import 'use_cases/home/point_chip_use_cases.dart';
 import 'use_cases/home/quick_menu_button_use_cases.dart';
+import 'use_cases/mission/mission_card_use_cases.dart';
+import 'use_cases/mission/region_select_button_use_cases.dart';
+import 'use_cases/mission/upload_box_use_cases.dart';
 import 'viewports.dart';
 
 void main() {
@@ -59,6 +62,14 @@ class ToonipetWidgetbook extends StatelessWidget {
             petStatusCardComponent,
             avatarImageComponent,
             homePageComponent,
+          ],
+        ),
+        WidgetbookCategory(
+          name: '미션',
+          children: [
+            missionCardComponent,
+            uploadBoxComponent,
+            regionSelectButtonComponent,
           ],
         ),
       ],
