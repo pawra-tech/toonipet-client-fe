@@ -138,4 +138,17 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets('위치 아이콘은 Fill 16(icon-brand), 화살표는 16이다', (tester) async {
+    await tester.pumpWidget(_wrap());
+
+    final pin = tester.widget<AppIcon>(_icon(AppIcons.mapPin));
+    expect(pin.size, AppIconSize.s);
+    expect(pin.isFilled, isTrue);
+    expect(pin.color, AppColors.iconBrand);
+    expect(
+      tester.widget<AppIcon>(_icon(AppIcons.chevronDown)).size,
+      AppIconSize.s,
+    );
+  });
 }

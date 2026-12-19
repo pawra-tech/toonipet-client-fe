@@ -96,6 +96,15 @@ void main() {
     expect(box.right - remove.right, 12);
     expect(remove.top - box.top, 12);
     expect(reselect.height, 30);
+    // 높이 30에 아이콘 위아래 7을 두려면 아이콘은 16이다.
+    expect(
+      tester.widget<AppIcon>(_icon(AppIcons.reload)).size,
+      AppIconSize.s,
+    );
+    expect(
+      tester.widget<AppIcon>(_icon(AppIcons.x)).size,
+      AppIconSize.m,
+    );
     expect(box.right - reselect.right, 12);
     expect(box.bottom - reselect.bottom, 12);
   });

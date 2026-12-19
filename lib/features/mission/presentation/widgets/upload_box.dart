@@ -162,7 +162,7 @@ class _ReselectButton extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          // Figma 높이 30에 아이콘·글자를 가운데 맞춘다 (글자 기준 위아래 6).
+          // Figma 높이 30에 아이콘·글자를 가운데 맞춘다 (아이콘 기준 위아래 7, 글자 기준 위아래 6).
           // 큰 글씨에서는 글자 높이만큼 늘어나도록 최소 높이로 둔다.
           constraints: const BoxConstraints(minHeight: _height),
           alignment: Alignment.center,
@@ -179,6 +179,7 @@ class _ReselectButton extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              // TODO(#26): Figma 수치는 아이콘 20이지만 높이 30·아이콘 기준 위아래 7과 맞추려면 16이어야 해 16 사용. 디자이너 확인
               const AppIcon(
                 AppIcons.reload,
                 size: AppIconSize.s,
