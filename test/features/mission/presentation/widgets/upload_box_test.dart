@@ -45,6 +45,17 @@ void main() {
     expect(tester.getSize(find.byType(UploadBox)), const Size(358, 372));
   });
 
+  testWidgets('기기 폭이 넓어지면 358:372 비율을 유지한 채 커진다', (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_wrap());
+
+    final size = tester.getSize(find.byType(UploadBox));
+    expect(size.width, 398);
+    expect(size.height, closeTo(398 * 372 / 358, 0.01));
+  });
+
   testWidgets('빈 상태에서는 + 버튼만 있고 누르면 onAdd가 불린다', (tester) async {
     var adds = 0;
     await tester.pumpWidget(_wrap(onAdd: () => adds++));

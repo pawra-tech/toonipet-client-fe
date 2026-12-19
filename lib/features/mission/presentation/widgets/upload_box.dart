@@ -23,7 +23,7 @@ class UploadBox extends StatelessWidget {
   /// 닫기(X)로 선택한 사진을 지운다.
   final VoidCallback onRemove;
 
-  // TODO(#26): Figma 358×372. 기기 폭에 따라 비율로 늘릴지 높이를 고정할지 디자이너 확인
+  /// Figma 기준 기기(390)에서 358×372. 기기 폭이 달라도 사진 영역 모양이 유지되도록 높이를 고정하지 않고 비율로 늘린다.
   static const aspectRatio = 358 / 372;
 
   // 사진 위 버튼들이 박스 모서리에서 떨어진 거리
