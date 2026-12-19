@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/upload_box.dart';
 
@@ -35,6 +36,11 @@ void _useFigmaScreen(WidgetTester tester) {
 
 Finder _icon(AppIcons icon) => find.byWidgetPredicate(
   (widget) => widget is AppIcon && widget.icon == icon,
+);
+
+/// [label]을 단 Semantics 위젯 (Image의 semanticLabel도 안에서 Semantics 위젯으로 만들어진다).
+Finder _semanticsLabeled(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
 );
 
 void main() {
@@ -126,6 +132,55 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await tester.pumpWidget(_wrap(image: testImage));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('빈 상태는 스크린 리더에 "인증 사진 추가" 버튼으로 알린다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap());
+
+    expect(
+      tester.getSemantics(_semanticsLabeled('인증 사진 추가')),
+      matchesSemantics(
+        label: '인증 사진 추가',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('사진이 있으면 사진·지우기·다시 선택을 각각 알린다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap(image: testImage));
+
+    // 사진 라벨은 이미지 디코딩이 끝나야 의미 트리에 올라오므로(테스트에선 시점이 불확실) 위젯 속성으로 확인한다.
+    expect(
+      tester.widget<Image>(find.byType(Image)).semanticLabel,
+      '선택한 인증 사진',
+    );
+    for (final label in ['사진 지우기', '사진 다시 선택']) {
+      expect(
+        tester.getSemantics(_semanticsLabeled(label)),
+        matchesSemantics(label: label, isButton: true, hasTapAction: true),
+        reason: label,
+      );
+    }
+    handle.dispose();
+  });
+
+  testWidgets('사진을 불러오지 못하면 회색 칸을 그리고 버튼은 그대로 둔다', (tester) async {
+    await tester.pumpWidget(_wrap(image: const FailingImage()));
+    await tester.pump();
+
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is ColoredBox && widget.color == AppColors.surfaceTertiary,
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('다시 선택'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

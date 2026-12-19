@@ -151,4 +151,17 @@ void main() {
       AppIconSize.s,
     );
   });
+
+  testWidgets('글자 2배에서도 열림·닫힘 모두 넘치지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    for (final isOpen in [false, true]) {
+      await tester.pumpWidget(_wrap(isOpen: isOpen));
+      expect(tester.takeException(), isNull, reason: 'isOpen=$isOpen');
+    }
+  });
 }

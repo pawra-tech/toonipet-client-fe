@@ -1,5 +1,4 @@
-import 'dart:typed_data';
-
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// 1×1 투명 PNG. 위젯 테스트에서 이미지 로딩을 기다리지 않도록 메모리 이미지로 쓴다.
@@ -13,3 +12,20 @@ final testImage = MemoryImage(
     0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
   ]),
 );
+
+/// 항상 로드에 실패하는 이미지. 위젯의 errorBuilder 대체 화면을 확인할 때 쓴다.
+class FailingImage extends ImageProvider<FailingImage> {
+  const FailingImage();
+
+  @override
+  Future<FailingImage> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    FailingImage key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    Future<ImageInfo>.error(StateError('이미지 로드 실패')),
+  );
+}

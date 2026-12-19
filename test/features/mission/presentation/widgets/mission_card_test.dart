@@ -11,6 +11,7 @@ Widget _wrap({
   MissionCardStatus status = MissionCardStatus.available,
   String title = '산책하러 나가기',
   VoidCallback? onTap,
+  ImageProvider? thumbnail,
 }) => MaterialApp(
   theme: AppTheme.light,
   home: Scaffold(
@@ -22,7 +23,7 @@ Widget _wrap({
           title: title,
           description: '간단하게 산책하러 가볼까요?',
           rewardPoint: 160,
-          thumbnail: testImage,
+          thumbnail: thumbnail ?? testImage,
           status: status,
           onTap: onTap,
         ),
@@ -139,5 +140,35 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  testWidgets('onTap이 없으면 버튼으로 알리지 않는다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(_wrap());
+
+    expect(
+      tester.getSemantics(find.byType(MissionCard)),
+      matchesSemantics(
+        label: '산책하러 나가기, 간단하게 산책하러 가볼까요?, 보상 뼈다귀 160개',
+      ),
+    );
+    handle.dispose();
+  });
+
+  testWidgets('썸네일을 불러오지 못하면 회색 칸을 그린다', (tester) async {
+    await tester.pumpWidget(_wrap(thumbnail: const FailingImage()));
+    await tester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byType(MissionCard),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is ColoredBox && widget.color == AppColors.surfaceTertiary,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
   });
 }
