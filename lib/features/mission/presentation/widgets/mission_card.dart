@@ -23,7 +23,7 @@ class MissionCard extends StatelessWidget {
   const MissionCard({
     super.key,
     required this.title,
-    required this.description,
+    required this.summary,
     required this.rewardPoint,
     required this.thumbnail,
     this.status = MissionCardStatus.available,
@@ -31,7 +31,9 @@ class MissionCard extends StatelessWidget {
   });
 
   final String title;
-  final String description;
+
+  /// 미션 내용 한 줄 요약 (`Mission.summary`)
+  final String summary;
 
   /// 완료 시 받는(받은) 뼈다귀 포인트.
   final int rewardPoint;
@@ -60,7 +62,7 @@ class MissionCard extends StatelessWidget {
       onTap: onTap,
       label: [
         title,
-        description,
+        summary,
         ?statusLabel,
         isCompleted ? '뼈다귀 $rewardPoint개 획득' : '보상 뼈다귀 $rewardPoint개',
       ].join(', '),
@@ -94,7 +96,7 @@ class MissionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: AppSpacing.s2),
                     Text(
-                      description,
+                      summary,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.body4Regular.copyWith(

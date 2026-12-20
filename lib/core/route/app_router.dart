@@ -5,6 +5,7 @@ import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dar
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 
 /// 앱 라우트 경로. 화면 이동은 문자열을 직접 쓰지 않고 이 상수로 한다.
 abstract final class AppRoutes {
@@ -45,7 +46,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       routes: [
         GoRoute(
           path: AppRoutes.mission,
-          builder: (context, state) => const PlaceholderPage(title: '미션'),
+          builder: (context, state) => const MissionPage(),
         ),
       ],
     ),

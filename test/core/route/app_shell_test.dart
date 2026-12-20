@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
-import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -13,6 +12,10 @@ import 'package:toonipet_client_fe/features/home/domain/growth.dart';
 import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status_card.dart';
+import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
+import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
+import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 import 'package:toonipet_client_fe/main.dart';
 
 /// 호출 횟수를 세는 성장 레포지토리. 탭을 오가도 홈을 다시 불러오지 않는지 확인한다.
@@ -48,12 +51,24 @@ Future<void> _pumpApp(
         pointRepositoryProvider.overrideWithValue(
           const FakePointRepository(delay: Duration.zero),
         ),
+        missionRepositoryProvider.overrideWithValue(
+          const FakeMissionRepository(delay: Duration.zero),
+        ),
+        regionRepositoryProvider.overrideWithValue(
+          const FakeRegionRepository(delay: Duration.zero),
+        ),
       ],
       child: const MyApp(),
     ),
   );
   await tester.pumpAndSettle();
 }
+
+/// 바텀내비의 탭 이름. 미션 화면 제목도 "미션"이라 바텀내비 안으로 한정한다.
+Finder _navLabel(String label) => find.descendant(
+  of: find.byType(AppBottomNav),
+  matching: find.text(label),
+);
 
 AppBottomNav _bottomNav(WidgetTester tester) =>
     tester.widget<AppBottomNav>(find.byType(AppBottomNav));
@@ -69,8 +84,13 @@ void main() {
   testWidgets('탭을 누르면 해당 탭 화면으로 바뀌고 선택 상태가 따라간다', (tester) async {
     await _pumpApp(tester);
 
-    for (final (index, label) in [(1, '미션'), (2, '상점'), (3, '마이')]) {
-      await tester.tap(find.text(label));
+    await tester.tap(_navLabel('미션'));
+    await tester.pumpAndSettle();
+    expect(_bottomNav(tester).currentIndex, 1);
+    expect(find.byType(MissionPage), findsOneWidget);
+
+    for (final (index, label) in [(2, '상점'), (3, '마이')]) {
+      await tester.tap(_navLabel(label));
       await tester.pumpAndSettle();
 
       expect(_bottomNav(tester).currentIndex, index);
@@ -82,7 +102,7 @@ void main() {
     final growth = _CountingGrowthRepository();
     await _pumpApp(tester, growth: growth);
 
-    await tester.tap(find.text('홈'));
+    await tester.tap(_navLabel('홈'));
     await tester.pumpAndSettle();
 
     expect(_bottomNav(tester).currentIndex, 0);
@@ -96,18 +116,18 @@ void main() {
     await _pumpApp(tester, growth: growth);
     expect(growth.calls, 1);
 
-    await tester.tap(find.text('미션'));
+    await tester.tap(_navLabel('미션'));
     await tester.pumpAndSettle();
     // 조회 횟수만으로는 부족하다(데이터는 provider가 캐시). 다른 탭에 있는 동안 홈 화면 자체가 살아 있어야 한다.
     expect(find.byType(HomePage, skipOffstage: false), findsOneWidget);
     expect(find.byType(HomePage), findsNothing);
-    await tester.tap(find.text('홈'));
+    await tester.tap(_navLabel('홈'));
     await tester.pumpAndSettle();
 
     expect(_bottomNav(tester).currentIndex, 0);
     expect(find.byType(HomePage), findsOneWidget);
     expect(growth.calls, 1);
-    expect(find.byType(PlaceholderPage, skipOffstage: false), findsOneWidget);
+    expect(find.byType(MissionPage, skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('홈 상태 카드는 바텀내비 위 14에 놓여 바에 가리지 않는다', (tester) async {
