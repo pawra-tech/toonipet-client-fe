@@ -10,9 +10,11 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 
 /// [failStart]면 시작이 실패하고, [failFirstDetail]이면 첫 상세 조회만 실패한다.
-class _FakeRepository extends FakeMissionRepository {
-  _FakeRepository({this.failStart = false, this.failFirstDetail = false})
-    : super(delay: Duration.zero);
+class _StartableMissionRepository extends FakeMissionRepository {
+  _StartableMissionRepository({
+    this.failStart = false,
+    this.failFirstDetail = false,
+  }) : super(delay: Duration.zero);
 
   final bool failStart;
   final bool failFirstDetail;
@@ -38,7 +40,7 @@ class _FakeRepository extends FakeMissionRepository {
 Future<void> _pumpDetail(
   WidgetTester tester, {
   int missionId = 2,
-  _FakeRepository? repository,
+  _StartableMissionRepository? repository,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -76,7 +78,7 @@ Future<void> _pumpDetail(
       retry: appProviderRetry,
       overrides: [
         missionRepositoryProvider.overrideWithValue(
-          repository ?? _FakeRepository(),
+          repository ?? _StartableMissionRepository(),
         ),
       ],
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
@@ -143,7 +145,10 @@ void main() {
   });
 
   testWidgets('시작이 실패하면 안내 모달을 띄우고 상세에 머문다', (tester) async {
-    await _pumpDetail(tester, repository: _FakeRepository(failStart: true));
+    await _pumpDetail(
+      tester,
+      repository: _StartableMissionRepository(failStart: true),
+    );
 
     await tester.tap(find.text('미션 시작하기'));
     await tester.pumpAndSettle();
@@ -166,6 +171,17 @@ void main() {
       await tester.tap(_handle('미션 설명 접기'));
       await tester.pumpAndSettle();
       expect(_sheetTop(tester), MissionDetailPage.collapsedSheetTop);
+    });
+
+    testWidgets('보이는 손잡이(위 20)보다 아래, 시트 위 40을 눌러도 펼친다', (tester) async {
+      await _pumpDetail(tester);
+
+      await tester.tapAt(
+        const Offset(195, MissionDetailPage.collapsedSheetTop + 40),
+      );
+      await tester.pumpAndSettle();
+
+      expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
     });
 
     testWidgets('펼치는 데 350ms가 걸린다', (tester) async {
@@ -255,7 +271,7 @@ void main() {
   });
 
   testWidgets('상세를 못 불러오면 다시 시도로 다시 받는다', (tester) async {
-    final repository = _FakeRepository(failFirstDetail: true);
+    final repository = _StartableMissionRepository(failFirstDetail: true);
     await _pumpDetail(tester, repository: repository);
     expect(find.text('미션을 불러오지 못했어요'), findsOneWidget);
 

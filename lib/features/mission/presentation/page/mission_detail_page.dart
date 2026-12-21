@@ -230,24 +230,34 @@ class _DetailContentState extends ConsumerState<_DetailContent>
                 top: Radius.circular(MissionDetailPage._sheetRadius),
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+            child: Stack(
               children: [
-                AnimatedBuilder(
-                  animation: _sheet,
-                  builder: (context, _) => _SheetHandle(
-                    isExpanded: _isExpanded,
-                    onTap: () => _animateTo(isExpanded: !_isExpanded),
-                    onDragUpdate: _onDragUpdate,
-                    onDragEnd: _onDragEnd,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: _SheetBody(detail: widget.detail)),
+                    // TODO(#28): 대기중·완료 미션의 상세 하단 버튼(사진 올리기·완료 표시 등) 디자인 없음. 그 전까지 버튼 없이 둔다
+                    if (state.canStart || state.isStarting)
+                      _StartButton(
+                        onPressed: state.isStarting ? null : _start,
+                      ),
+                  ],
+                ),
+                // 손잡이는 본문 위에 겹쳐 두어, 보이는 크기(시트 위 20 영역)보다 넓게(높이 48) 누르고 끌 수 있게 한다.
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: AnimatedBuilder(
+                    animation: _sheet,
+                    builder: (context, _) => _SheetHandle(
+                      isExpanded: _isExpanded,
+                      onTap: () => _animateTo(isExpanded: !_isExpanded),
+                      onDragUpdate: _onDragUpdate,
+                      onDragEnd: _onDragEnd,
+                    ),
                   ),
                 ),
-                Expanded(child: _SheetBody(detail: widget.detail)),
-                // TODO(#28): 대기중·완료 미션의 상세 하단 버튼(사진 올리기·완료 표시 등) 디자인 없음. 그 전까지 버튼 없이 둔다
-                if (state.canStart)
-                  _StartButton(
-                    onPressed: state.isStarting ? null : _start,
-                  ),
               ],
             ),
           ),
@@ -271,10 +281,13 @@ class _SheetHandle extends StatelessWidget {
   final GestureDragUpdateCallback onDragUpdate;
   final GestureDragEndCallback onDragEnd;
 
-  // Figma 실측: 시트 위 20 높이 영역 가운데 48×6
-  static const _areaHeight = AppSpacing.s10;
+  /// Figma 실측: 손잡이(48×6)는 시트 위 20 높이 영역 가운데에 보인다.
+  static const visibleAreaHeight = AppSpacing.s10;
   static const _width = 48.0;
   static const _height = 6.0;
+
+  // 누르고 끄는 영역은 최소 터치 크기(48)로 넓힌다. 보이는 손잡이 위치는 그대로다.
+  static const _hitHeight = 48.0;
 
   @override
   Widget build(BuildContext context) {
@@ -289,14 +302,20 @@ class _SheetHandle extends StatelessWidget {
         onVerticalDragUpdate: onDragUpdate,
         onVerticalDragEnd: onDragEnd,
         child: SizedBox(
-          height: _areaHeight,
-          child: Center(
-            child: Container(
-              width: _width,
-              height: _height,
-              decoration: BoxDecoration(
-                color: AppColors.borderTertiary,
-                borderRadius: BorderRadius.circular(AppRadius.full),
+          height: _hitHeight,
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(
+                top: (visibleAreaHeight - _height) / 2,
+              ),
+              child: Container(
+                width: _width,
+                height: _height,
+                decoration: BoxDecoration(
+                  color: AppColors.borderTertiary,
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
               ),
             ),
           ),
@@ -315,9 +334,10 @@ class _SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
+      // 위: 손잡이가 보이는 영역(20) 아래로 16
       padding: const EdgeInsets.fromLTRB(
         AppLayout.screenHorizontal,
-        AppPadding.p8,
+        _SheetHandle.visibleAreaHeight + AppPadding.p8,
         AppLayout.screenHorizontal,
         AppPadding.p8,
       ),

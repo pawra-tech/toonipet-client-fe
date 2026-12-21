@@ -19,8 +19,12 @@ abstract class MissionDetailUiState with _$MissionDetailUiState {
     @Default(false) bool isStarting,
   }) = _MissionDetailUiState;
 
-  /// 수락 전 미션만 시작할 수 있다.
-  bool get canStart => detail.value?.status == MissionStatus.available;
+  /// 수락 전 미션만 시작할 수 있다. 상세를 다시 받는 중이거나 다시 받기가 실패해 화면이 이전 값을
+  /// 보여 주는 동안에는(예: 시작 직후 재조회) 상태가 오래됐을 수 있어 시작하지 않는다.
+  bool get canStart =>
+      !detail.isLoading &&
+      !detail.hasError &&
+      detail.value?.status == MissionStatus.available;
 }
 
 final missionDetailViewModelProvider = NotifierProvider.autoDispose
@@ -47,9 +51,11 @@ class MissionDetailViewModel extends Notifier<MissionDetailUiState> {
   Future<bool> start() async {
     if (_isStarting || !state.canStart) return false;
     _setStarting(true);
+    // 응답 전에 상세를 떠나도 이 뷰모델(autoDispose)이 버려지지 않게 붙잡아, 시작이 끝나면 목록을 꼭 갱신한다.
+    // 붙잡지 않으면 서버는 시작됐는데 목록은 "수락 전"으로 남는다.
+    final keepAlive = ref.keepAlive();
     try {
       await ref.read(missionRepositoryProvider).startMission(missionId);
-      if (!ref.mounted) return true;
       // 목록은 탭·칩별로 캐시돼 있어 전체를 버린다.
       ref
         ..invalidate(missionsProvider)
@@ -58,7 +64,8 @@ class MissionDetailViewModel extends Notifier<MissionDetailUiState> {
     } on Object {
       return false;
     } finally {
-      if (ref.mounted) _setStarting(false);
+      _setStarting(false);
+      keepAlive.close();
     }
   }
 

@@ -10,13 +10,20 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
 
-/// 시작 요청을 세고, [failStart]면 시작이 실패하며, [failFirstDetail]이면 첫 상세 조회만 실패한다.
-class _FakeRepository extends FakeMissionRepository {
-  _FakeRepository({this.failStart = false, this.failFirstDetail = false})
-    : super(delay: Duration.zero);
+/// 시작·상세 요청을 세고, [failStart]면 시작이 실패하며, [failFirstDetail]이면 첫 상세 조회만,
+/// [failDetailAfterFirst]면 두 번째 상세 조회부터 실패한다. [startDelay]만큼 시작 응답을 늦춘다.
+class _CountingMissionRepository extends FakeMissionRepository {
+  _CountingMissionRepository({
+    this.failStart = false,
+    this.failFirstDetail = false,
+    this.failDetailAfterFirst = false,
+    this.startDelay = Duration.zero,
+  }) : super(delay: Duration.zero);
 
   final bool failStart;
   final bool failFirstDetail;
+  final bool failDetailAfterFirst;
+  final Duration startDelay;
   int startCalls = 0;
   int detailCalls = 0;
 
@@ -26,18 +33,25 @@ class _FakeRepository extends FakeMissionRepository {
     if (failFirstDetail && detailCalls == 1) {
       return Future.error(Exception('first detail fails'));
     }
+    if (failDetailAfterFirst && detailCalls > 1) {
+      return Future.error(Exception('refetch fails'));
+    }
     return super.fetchMissionDetail(missionId);
   }
 
   @override
-  Future<void> startMission(int missionId) {
+  Future<void> startMission(int missionId) async {
     startCalls++;
-    if (failStart) return Future.error(Exception('start fails'));
+    await Future<void>.delayed(startDelay);
+    if (failStart) throw Exception('start fails');
     return super.startMission(missionId);
   }
 }
 
-ProviderContainer _container(_FakeRepository repository, int missionId) {
+ProviderContainer _container(
+  _CountingMissionRepository repository,
+  int missionId,
+) {
   final container = ProviderContainer(
     retry: appProviderRetry,
     overrides: [
@@ -63,7 +77,7 @@ Future<void> _settle() async {
 
 void main() {
   test('상세를 불러오고, 수락 전 미션이면 시작할 수 있다', () async {
-    final container = _container(_FakeRepository(), 2);
+    final container = _container(_CountingMissionRepository(), 2);
     expect(
       container.read(missionDetailViewModelProvider(2)).detail,
       isA<AsyncLoading<MissionDetail>>(),
@@ -77,14 +91,14 @@ void main() {
   });
 
   test('진행 중·완료 미션은 시작할 수 없다', () async {
-    final container = _container(_FakeRepository(), 1);
+    final container = _container(_CountingMissionRepository(), 1);
     await _settle();
 
     expect(container.read(missionDetailViewModelProvider(1)).canStart, isFalse);
   });
 
   test('시작하면 상세와 목록이 대기중(진행 중)으로 바뀐다', () async {
-    final repository = _FakeRepository();
+    final repository = _CountingMissionRepository();
     final container = _container(repository, 2);
     await _settle();
 
@@ -106,7 +120,7 @@ void main() {
   });
 
   test('시작 중에는 시작 중 표시가 켜지고, 다시 눌러도 요청을 한 번만 보낸다', () async {
-    final repository = _FakeRepository();
+    final repository = _CountingMissionRepository();
     final container = _container(repository, 2);
     await _settle();
     final viewModel = container.read(
@@ -126,7 +140,7 @@ void main() {
   });
 
   test('시작이 실패하면 false를 돌려주고 다시 누를 수 있게 된다', () async {
-    final repository = _FakeRepository(failStart: true);
+    final repository = _CountingMissionRepository(failStart: true);
     final container = _container(repository, 2);
     await _settle();
 
@@ -141,7 +155,7 @@ void main() {
   });
 
   test('상세 조회가 실패하면 다시 시도로 다시 받는다', () async {
-    final repository = _FakeRepository(failFirstDetail: true);
+    final repository = _CountingMissionRepository(failFirstDetail: true);
     final container = _container(repository, 2);
     await _settle();
     expect(
@@ -157,5 +171,63 @@ void main() {
       container.read(missionDetailViewModelProvider(2)).detail.value?.id,
       2,
     );
+  });
+
+  // 회귀: autoDispose 뷰모델이 응답 전에 버려지면 목록 갱신을 건너뛰어 "수락 전"으로 남았다.
+  test('시작 응답 전에 상세를 떠나도 끝나면 목록이 대기중으로 바뀐다', () async {
+    final repository = _CountingMissionRepository(
+      startDelay: const Duration(milliseconds: 50),
+    );
+    final container = ProviderContainer(
+      retry: appProviderRetry,
+      overrides: [
+        missionRepositoryProvider.overrideWithValue(repository),
+        regionRepositoryProvider.overrideWithValue(
+          const FakeRegionRepository(delay: Duration.zero),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    container.listen(missionViewModelProvider, (_, _) {});
+    final detail = container.listen(
+      missionDetailViewModelProvider(2),
+      (_, _) {},
+    );
+    await _settle();
+
+    final started = container
+        .read(missionDetailViewModelProvider(2).notifier)
+        .start();
+    // 상세 화면을 떠난다 (구독 해제 → autoDispose 대상)
+    detail.close();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+
+    expect(await started, isTrue);
+    await _settle();
+    final missions = container.read(missionViewModelProvider).missions.value;
+    expect(
+      missions?.firstWhere((Mission m) => m.id == 2).status,
+      MissionStatus.inProgress,
+    );
+  });
+
+  test('시작 뒤 상세를 다시 받다 실패하면 이전 값이 남아도 다시 시작할 수 없다', () async {
+    final container = _container(
+      _CountingMissionRepository(failDetailAfterFirst: true),
+      2,
+    );
+    await _settle();
+    final viewModel = container.read(
+      missionDetailViewModelProvider(2).notifier,
+    );
+
+    await viewModel.start();
+    expect(container.read(missionDetailViewModelProvider(2)).canStart, isFalse);
+    await _settle();
+
+    final state = container.read(missionDetailViewModelProvider(2));
+    expect(state.detail.hasError, isTrue);
+    expect(state.detail.value?.status, MissionStatus.available);
+    expect(state.canStart, isFalse);
   });
 }
