@@ -232,6 +232,15 @@ void main() {
       );
       await tester.drag(scroll, const Offset(0, -300));
       await tester.pumpAndSettle();
+      // 본문은 스크롤됐고(제목이 위로 올라감), 스크롤 영역은 그대로 손잡이 띠 아래에 있어 그 위는 잘려 보이지 않는다.
+      expect(
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels,
+        greaterThan(0),
+      );
+      expect(
+        tester.getTopLeft(find.text('기본 훈련하기')).dy,
+        lessThan(MissionDetailPage.collapsedSheetTop + 20),
+      );
       expect(
         tester.getTopLeft(scroll).dy,
         MissionDetailPage.collapsedSheetTop + 20,

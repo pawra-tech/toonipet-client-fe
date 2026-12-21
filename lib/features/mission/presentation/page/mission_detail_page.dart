@@ -209,7 +209,7 @@ class _DetailContentState extends ConsumerState<_DetailContent>
                 Image(
                   image: imageProviderFromUrl(widget.detail.imageUrl),
                   fit: BoxFit.cover,
-                  // TODO(#28): 이미지 로드 실패 시 대체 화면 디자이너 확인. 그 전까지는 빈 회색 칸
+                  // TODO(#28): 이미지 로드 실패 시 대체 화면 디자이너 확인. 그 전까지는 빈 회색 칸(위에 딤도 그대로 덮임)
                   errorBuilder: (context, error, stackTrace) =>
                       const ColoredBox(color: AppColors.surfaceTertiary),
                 ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
@@ -230,4 +232,39 @@ void main() {
     expect(state.detail.value?.status, MissionStatus.available);
     expect(state.canStart, isFalse);
   });
+
+  // 회귀: 응답을 기다리는 중에 컨테이너가 버려지면(앱 종료 등) finally에서 상태를 바꾸다 예외가 났다.
+  test('시작 응답 전에 컨테이너가 버려져도 예외 없이 false로 끝난다', () async {
+    final response = Completer<void>();
+    final repository = _BlockingStartRepository(response.future);
+    final container = ProviderContainer(
+      retry: appProviderRetry,
+      overrides: [
+        missionRepositoryProvider.overrideWithValue(repository),
+        regionRepositoryProvider.overrideWithValue(
+          const FakeRegionRepository(delay: Duration.zero),
+        ),
+      ],
+    );
+    container.listen(missionDetailViewModelProvider(2), (_, _) {});
+    await _settle();
+
+    final started = container
+        .read(missionDetailViewModelProvider(2).notifier)
+        .start();
+    container.dispose();
+    response.complete();
+
+    expect(await started, isFalse);
+  });
+}
+
+/// 시작 응답을 [response]가 끝날 때까지 붙잡아 두는 레포지토리
+class _BlockingStartRepository extends FakeMissionRepository {
+  _BlockingStartRepository(this.response) : super(delay: Duration.zero);
+
+  final Future<void> response;
+
+  @override
+  Future<void> startMission(int missionId) => response;
 }
