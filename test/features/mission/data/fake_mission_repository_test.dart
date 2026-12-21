@@ -166,4 +166,76 @@ void main() {
       await expectLater(repository.startMission(12), throwsException);
     });
   });
+
+  group('제출·포기', () {
+    test('진행 중 미션을 제출하면 검토 전이라 진행 중·보상 0을 돌려주고 상태도 그대로다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      final submission = await repository.submitMission(1, '/tmp/a.jpg');
+
+      expect(submission.status, MissionStatus.inProgress);
+      expect(submission.earnedXp, 0);
+      expect(
+        (await repository.fetchMissionDetail(1)).status,
+        MissionStatus.inProgress,
+      );
+    });
+
+    test('진행 중이 아닌 미션은 제출할 수 없다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await expectLater(
+        repository.submitMission(2, '/tmp/a.jpg'),
+        throwsStateError,
+      );
+      await expectLater(
+        repository.submitMission(3, '/tmp/a.jpg'),
+        throwsStateError,
+      );
+    });
+
+    test('포기하면 수락 전으로 돌아가 목록에서도 수락 전이다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await repository.giveUpMission(1);
+
+      final available = await repository.fetchMissions(
+        type: MissionType.activity,
+        status: MissionStatus.available,
+      );
+      expect(available.map((m) => m.id), contains(1));
+    });
+
+    test('시작했다가 포기하면 다시 시작할 수 있다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await repository.startMission(2);
+      await repository.giveUpMission(2);
+      await repository.startMission(2);
+
+      expect(
+        (await repository.fetchMissionDetail(2)).status,
+        MissionStatus.inProgress,
+      );
+    });
+
+    test('진행 중이 아닌 미션은 포기할 수 없다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await expectLater(repository.giveUpMission(2), throwsStateError);
+    });
+
+    test('shouldFail이면 제출·포기 모두 예외를 던진다', () async {
+      final repository = FakeMissionRepository(
+        shouldFail: true,
+        delay: Duration.zero,
+      );
+
+      await expectLater(
+        repository.submitMission(1, '/tmp/a.jpg'),
+        throwsException,
+      );
+      await expectLater(repository.giveUpMission(1), throwsException);
+    });
+  });
 }

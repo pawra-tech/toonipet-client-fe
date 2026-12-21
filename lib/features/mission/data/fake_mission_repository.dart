@@ -2,6 +2,7 @@ import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
+import 'package:toonipet_client_fe/features/mission/domain/mission_submission.dart';
 
 /// 미션 API가 정해지기 전까지 쓰는 가짜 구현. Figma 목록 시안의 미션을 돌려준다.
 ///
@@ -281,6 +282,33 @@ class FakeMissionRepository implements MissionRepository {
       throw StateError('FakeMissionRepository: 수락 전 미션만 시작할 수 있음');
     }
     _changedStatuses[missionId] = MissionStatus.inProgress;
+  }
+
+  @override
+  Future<MissionSubmission> submitMission(
+    int missionId,
+    String photoPath,
+  ) async {
+    await _respond();
+    final mission = _find(missionId);
+    if (mission.status != MissionStatus.inProgress) {
+      throw StateError('FakeMissionRepository: 진행 중 미션만 제출할 수 있음');
+    }
+    // 실제 서버에서는 제출 뒤 검토가 끝나야 완료·보상이 정해지므로 진행 중 그대로, 보상 0을 돌려준다.
+    return const MissionSubmission(
+      status: MissionStatus.inProgress,
+      earnedXp: 0,
+    );
+  }
+
+  @override
+  Future<void> giveUpMission(int missionId) async {
+    await _respond();
+    final mission = _find(missionId);
+    if (mission.status != MissionStatus.inProgress) {
+      throw StateError('FakeMissionRepository: 진행 중 미션만 포기할 수 있음');
+    }
+    _changedStatuses[missionId] = MissionStatus.available;
   }
 
   @override

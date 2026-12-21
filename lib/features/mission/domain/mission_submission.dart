@@ -3,7 +3,7 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 
 part 'mission_submission.freezed.dart';
 
-/// 인증 사진 제출 결과. 제출 후 바뀐 미션 상태와 받은 보상.
+/// 인증 사진 제출 결과. 제출 후 바뀐 미션 상태와 받은 보상(검토 전이면 0).
 @freezed
 abstract class MissionSubmission with _$MissionSubmission {
   const MissionSubmission._();

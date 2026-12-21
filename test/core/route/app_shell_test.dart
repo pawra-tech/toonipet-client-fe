@@ -381,9 +381,9 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('미션 시작하기'));
       await tester.pumpAndSettle();
-      expect(find.text('사진 업로드 화면 준비 중'), findsOneWidget);
+      expect(find.text('사진을 업로드해주세요'), findsOneWidget);
 
-      // 업로드 자리 → 상세 → 목록
+      // 사진 업로드 → 상세 → 목록
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
