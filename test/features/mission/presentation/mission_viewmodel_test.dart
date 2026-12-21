@@ -11,8 +11,9 @@ import 'package:toonipet_client_fe/features/mission/domain/region.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
 
 /// 호출을 기록하고, [failFirst]면 첫 호출만 실패하는 미션 레포지토리
-class _RecordingMissionRepository implements MissionRepository {
-  _RecordingMissionRepository({this.failFirst = false});
+class _RecordingMissionRepository extends FakeMissionRepository {
+  _RecordingMissionRepository({this.failFirst = false})
+    : super(delay: Duration.zero);
 
   final bool failFirst;
   final calls =
@@ -26,7 +27,7 @@ class _RecordingMissionRepository implements MissionRepository {
   }) async {
     calls.add((type: type, status: status, regionCode: regionCode));
     if (failFirst && calls.length == 1) throw Exception('first call fails');
-    return const FakeMissionRepository(delay: Duration.zero).fetchMissions(
+    return super.fetchMissions(
       type: type,
       status: status,
       regionCode: regionCode,
@@ -49,7 +50,7 @@ ProviderContainer _container({
     retry: appProviderRetry,
     overrides: [
       missionRepositoryProvider.overrideWithValue(
-        missions ?? const FakeMissionRepository(delay: Duration.zero),
+        missions ?? FakeMissionRepository(delay: Duration.zero),
       ),
       regionRepositoryProvider.overrideWithValue(
         FakeRegionRepository(shouldFail: regionsFail, delay: Duration.zero),
@@ -224,7 +225,7 @@ void main() {
     await _settle();
     container.updateOverrides([
       missionRepositoryProvider.overrideWithValue(
-        const FakeMissionRepository(shouldFail: true, delay: Duration.zero),
+        FakeMissionRepository(shouldFail: true, delay: Duration.zero),
       ),
       regionRepositoryProvider.overrideWithValue(
         const FakeRegionRepository(delay: Duration.zero),

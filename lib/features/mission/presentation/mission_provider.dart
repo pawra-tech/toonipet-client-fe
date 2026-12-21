@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
+import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
 
@@ -27,3 +28,10 @@ final missionsProvider = FutureProvider.family<List<Mission>, MissionQuery>(
 final regionsProvider = FutureProvider<List<Region>>(
   (ref) => ref.watch(regionRepositoryProvider).fetchRegions(),
 );
+
+/// 미션 상세. 상세 화면을 떠나면 버려 다시 열 때 최신 상태(시작 여부 등)를 받는다.
+final missionDetailProvider = FutureProvider.autoDispose
+    .family<MissionDetail, int>(
+      (ref, missionId) =>
+          ref.watch(missionRepositoryProvider).fetchMissionDetail(missionId),
+    );

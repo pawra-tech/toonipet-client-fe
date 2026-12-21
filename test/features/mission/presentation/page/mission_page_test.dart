@@ -23,12 +23,12 @@ import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
 
 /// 호출 수를 세고, [failFirst]면 첫 호출만 실패하고, [isEmpty]면 빈 목록을 돌려주는 레포지토리
-class _CountingMissionRepository implements MissionRepository {
+class _CountingMissionRepository extends FakeMissionRepository {
   _CountingMissionRepository({
     this.failFirst = false,
     this.failAfterFirst = false,
     this.isEmpty = false,
-  });
+  }) : super(delay: Duration.zero);
 
   final bool failFirst;
 
@@ -47,7 +47,7 @@ class _CountingMissionRepository implements MissionRepository {
     if (failFirst && calls == 1) throw Exception('first call fails');
     if (failAfterFirst && calls > 1) throw Exception('refresh fails');
     if (isEmpty) return const [];
-    return const FakeMissionRepository(delay: Duration.zero).fetchMissions(
+    return super.fetchMissions(
       type: type,
       status: status,
       regionCode: regionCode,
@@ -56,8 +56,8 @@ class _CountingMissionRepository implements MissionRepository {
 }
 
 /// 항상 빈 목록을 돌려주는 레포지토리
-class _EmptyMissionRepository implements MissionRepository {
-  const _EmptyMissionRepository();
+class _EmptyMissionRepository extends FakeMissionRepository {
+  _EmptyMissionRepository() : super(delay: Duration.zero);
 
   @override
   Future<List<Mission>> fetchMissions({
@@ -69,16 +69,16 @@ class _EmptyMissionRepository implements MissionRepository {
 
 Future<void> _pumpPage(
   WidgetTester tester, {
-  MissionRepository missions = const FakeMissionRepository(
-    delay: Duration.zero,
-  ),
+  MissionRepository? missions,
   RegionRepository regions = const FakeRegionRepository(delay: Duration.zero),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       retry: appProviderRetry,
       overrides: [
-        missionRepositoryProvider.overrideWithValue(missions),
+        missionRepositoryProvider.overrideWithValue(
+          missions ?? FakeMissionRepository(delay: Duration.zero),
+        ),
         regionRepositoryProvider.overrideWithValue(regions),
       ],
       child: MaterialApp(
@@ -145,8 +145,8 @@ void main() {
         .widgetList<MissionCard>(find.byType(MissionCard))
         .toList();
     expect(cards.first.summary, '간단하게 산책하러 가볼까요?');
-    // 상세(#28)가 생기기 전까지는 누를 수 없는 카드로 둔다 (스크린 리더가 동작 없는 버튼으로 읽지 않게).
-    expect(cards.every((card) => card.onTap == null), isTrue);
+    // 카드를 누르면 상세로 간다 (이동 자체는 app_shell_test에서 앱 라우터로 확인).
+    expect(cards.every((card) => card.onTap != null), isTrue);
     expect(cards.first.rewardPoint, 160);
     expect(cards.map((card) => card.status), [
       MissionCardStatus.waiting,
@@ -263,14 +263,14 @@ void main() {
 
   group('빈 목록', () {
     testWidgets('활동 탭 · 전체: 활동 미션 안내 (버튼 없음)', (tester) async {
-      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await _pumpPage(tester, missions: _EmptyMissionRepository());
 
       expect(find.text('아직 활동 미션이 없어요'), findsOneWidget);
       expect(find.byType(FilledButton), findsNothing);
     });
 
     testWidgets('장소 탭 · 전체: 지역 안내와 다른 지역 보기', (tester) async {
-      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await _pumpPage(tester, missions: _EmptyMissionRepository());
       await tester.tap(find.text('장소 미션'));
       await tester.pumpAndSettle();
 
@@ -279,7 +279,7 @@ void main() {
     });
 
     testWidgets('대기중 칩: 전체 미션 보기를 누르면 전체 칩으로 돌아간다', (tester) async {
-      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await _pumpPage(tester, missions: _EmptyMissionRepository());
       await tester.tap(_chip('대기중'));
       await tester.pumpAndSettle();
       expect(find.text('대기중인 미션이 없어요'), findsOneWidget);
@@ -290,7 +290,7 @@ void main() {
     });
 
     testWidgets('완료 칩: 미션 하러 가기를 누르면 전체 칩으로 돌아간다', (tester) async {
-      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await _pumpPage(tester, missions: _EmptyMissionRepository());
       await tester.tap(_chip('완료'));
       await tester.pumpAndSettle();
       expect(find.text('아직 완료한 미션이 없어요'), findsOneWidget);
@@ -307,7 +307,7 @@ void main() {
         retry: appProviderRetry,
         overrides: [
           missionRepositoryProvider.overrideWithValue(
-            const FakeMissionRepository(delay: Duration(seconds: 1)),
+            FakeMissionRepository(delay: const Duration(seconds: 1)),
           ),
           regionRepositoryProvider.overrideWithValue(
             const FakeRegionRepository(delay: Duration.zero),
@@ -595,7 +595,7 @@ void main() {
     });
 
     testWidgets('장소 미션 빈 상태의 다른 지역 보기로도 연다', (tester) async {
-      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await _pumpPage(tester, missions: _EmptyMissionRepository());
       await tester.tap(find.text('장소 미션'));
       await tester.pumpAndSettle();
 
@@ -619,9 +619,9 @@ void main() {
       expect(list.padding?.resolve(TextDirection.ltr).bottom, 16 + 120);
     }
 
-    await expectBottomPadding(const _EmptyMissionRepository());
+    await expectBottomPadding(_EmptyMissionRepository());
     await expectBottomPadding(
-      const FakeMissionRepository(shouldFail: true, delay: Duration.zero),
+      FakeMissionRepository(shouldFail: true, delay: Duration.zero),
     );
   });
 
