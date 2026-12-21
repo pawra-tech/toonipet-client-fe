@@ -4,6 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/route/app_router.dart';
+import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -215,6 +217,63 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(exits, hasLength(1));
+    });
+  });
+
+  group('overlayNavigatorOf', () {
+    testWidgets('Shell이 더 큰 앱 안에 있어도 Shell을 감싸는 Navigator를 돌려준다', (
+      tester,
+    ) async {
+      final innerKey = GlobalKey<NavigatorState>();
+      late BuildContext tabContext;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Navigator(
+            key: innerKey,
+            onGenerateRoute: (_) => PageRouteBuilder<void>(
+              pageBuilder: (_, _, _) => AppShellScaffold(
+                destinations: navDestinations,
+                currentIndex: 0,
+                onTap: (_) {},
+                body: Builder(
+                  builder: (context) {
+                    tabContext = context;
+                    return const SizedBox.expand();
+                  },
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        AppShellScaffold.overlayNavigatorOf(tabContext),
+        same(innerKey.currentState),
+      );
+      expect(
+        Navigator.of(tabContext, rootNavigator: true),
+        isNot(same(innerKey.currentState)),
+      );
+    });
+
+    testWidgets('Shell 밖에서는 최상위 Navigator를 돌려준다', (tester) async {
+      late BuildContext context;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (c) {
+              context = c;
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+
+      expect(
+        AppShellScaffold.overlayNavigatorOf(context),
+        same(Navigator.of(context, rootNavigator: true)),
+      );
     });
   });
 }
