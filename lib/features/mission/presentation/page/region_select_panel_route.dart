@@ -11,27 +11,35 @@ import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
 
-/// 지역 선택 패널의 결과. 닫기만 하면(딤·헤더 탭, 뒤로가기, 손잡이) 패널이 null을 돌려주고,
-/// "적용하기"를 누르면 이 값을 돌려준다.
-typedef RegionPanelResult = ({RegionSelection? region});
+/// 지역 선택 패널 route의 결과. 닫기만 하면(딤·헤더 탭, 뒤로가기, 손잡이) null이고,
+/// "적용하기"를 누르면 고른 지역을 담는다.
+typedef _RegionPanelResult = ({RegionSelection? region});
 
 /// 미션 헤더 바로 아래에서 지역 선택 패널을 내린다 (Figma Motion: 상단 패널, 슬라이드 다운 + 딤).
 ///
 /// 딤이 바텀내비까지 덮어야 해서 Shell을 감싸는 Navigator에 띄우고, 헤더는 딤 없이 그대로 보이게 둔다.
 ///
-/// 결과는 닫힘 애니메이션이 끝난 뒤 돌려준다. 닫히는 동안에는 패널이 입력을 아래 화면으로 흘려보내므로,
-/// 그 전에 돌려주면 지역 버튼을 다시 눌러 패널이 겹쳐 열릴 수 있다.
-Future<RegionPanelResult?> showRegionSelectPanel(BuildContext context) {
+/// "적용하기"를 누르면 패널이 닫히기 시작할 때 [onApply]를 부른다(닫기만 하면 부르지 않는다).
+/// 돌려주는 Future는 닫힘 애니메이션이 끝난 뒤 완료된다. 닫히는 동안에는 패널이 입력을 아래 화면으로
+/// 흘려보내므로, 그때까지 다시 열지 않아야 패널이 겹쳐 열리지 않는다.
+Future<void> showRegionSelectPanel(
+  BuildContext context, {
+  required ValueChanged<RegionSelection?> onApply,
+}) async {
   final route = _RegionPanelRoute(
     // 그 Navigator는 화면이 쓰는 ProviderScope 바깥일 수 있어(Widgetbook·테스트), 같은 container를 넘긴다.
     container: ProviderScope.containerOf(context),
     panelTop: MediaQuery.paddingOf(context).top + AppHeader.height,
   );
-  unawaited(AppShellScaffold.overlayNavigatorOf(context).push(route));
-  return route.completed;
+  unawaited(
+    AppShellScaffold.overlayNavigatorOf(context).push(route).then((result) {
+      if (result != null) onApply(result.region);
+    }),
+  );
+  await route.completed;
 }
 
-class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
+class _RegionPanelRoute extends PopupRoute<_RegionPanelResult> {
   _RegionPanelRoute({required this.container, required this.panelTop});
 
   final ProviderContainer container;
@@ -66,7 +74,7 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
   }
 
   // 닫히는 중(이미 pop된 뒤)에 들어온 입력이 아래 화면까지 닫지 않도록 이 패널이 맨 위일 때만 닫는다.
-  void _close([RegionPanelResult? result]) {
+  void _close([_RegionPanelResult? result]) {
     if (isCurrent) navigator?.pop(result);
   }
 
@@ -148,7 +156,7 @@ class _PanelSurface extends ConsumerWidget {
   const _PanelSurface({required this.onClose, required this.onApply});
 
   final VoidCallback onClose;
-  final ValueChanged<RegionPanelResult> onApply;
+  final ValueChanged<_RegionPanelResult> onApply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

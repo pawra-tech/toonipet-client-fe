@@ -146,7 +146,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   static const _logoPlaceholderWidth = 74.0;
 
   // 커스텀 액션은 내용 크기만큼만 차지하고(짧은 제목 옆 빈 공간을 쓰도록) 헤더 폭의 70%까지 늘어난다.
-  // 나머지 30%는 제목 몫으로 남기고, 둘 사이는 최소 8을 띄운다.
+  // 제목은 남은 폭(30%에서 좌우 여백 16씩과 간격 8을 뺀 만큼, 390 기준 약 77)을 쓰고, 둘 사이는 최소 8을 띄운다.
   static const _customActionMaxWidthFactor = 0.7;
   static const _customActionGap = AppSpacing.s4;
 
@@ -287,7 +287,8 @@ sealed class AppHeaderAction {
     required VoidCallback onTap,
   }) = AppHeaderTextAction;
 
-  /// 아이콘·텍스트 버튼으로 표현할 수 없는 요소(예: 미션 화면의 지역 선택 버튼). 오른쪽 여백 16 안쪽에 그대로 놓고,
+  /// 아이콘·텍스트 버튼으로 표현할 수 없는 요소(예: 미션 화면의 지역 선택 버튼). 오른쪽 여백 16 안쪽에 놓고,
+  /// 내용 크기만큼(헤더 폭의 70%까지) 차지하며 제목과는 최소 8을 띄운다. 더 좁아지면 [child]가 말줄임 등으로 줄인다.
   /// 탭 처리·스크린 리더 문구는 [child]가 직접 갖는다. Figma Header 컴포넌트에 없는 확장이라 꼭 필요할 때만 쓴다.
   const factory AppHeaderAction.custom({required Widget child}) =
       AppHeaderCustomAction;

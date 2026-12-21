@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
@@ -214,6 +215,23 @@ void main() {
       expect(_cardTitles(tester), ['온라인 매장 구매하기', '간식 만들어주기']);
     });
 
+    // 회귀: 조건을 전환 키로 쓰면 A→B→A를 120ms 안에 바꿀 때 사라지는 A와 새 A가 같은 키로 겹쳐 오류가 났다.
+    testWidgets('칩을 빠르게 오가도 키 중복 오류 없이 마지막 조건의 목록을 보여 준다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpPage(tester);
+
+      for (final label in ['완료', '전체', '완료', '전체', '대기중', '완료']) {
+        await tester.tap(_chip(label));
+        await tester.pump(const Duration(milliseconds: 20));
+      }
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(_cardTitles(tester), ['온라인 매장 구매하기', '간식 만들어주기']);
+    });
+
     testWidgets('같은 조건을 새로고침할 때는 전환하지 않는다', (tester) async {
       await _pumpPage(tester);
       final before = tester.element(find.byType(RefreshIndicator));
@@ -411,6 +429,47 @@ void main() {
         '펫 미용실 방문하기',
         '펫 동반 식당 방문하기',
       ]);
+    });
+
+    testWidgets('적용하면 패널이 다 닫히기 전에 헤더 지역명이 바로 바뀐다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+      await tester.tap(find.text('종로구'));
+      await tester.pump();
+
+      await tester.tap(find.text('적용하기'));
+      await tester.pump();
+
+      expect(regionButton(tester).label, '서울 종로구');
+      // 열림 표시는 닫힘 애니메이션이 끝난 뒤에 푼다 (그동안 다시 열리지 않게).
+      expect(regionButton(tester).isOpen, isTrue);
+      await tester.pumpAndSettle();
+      expect(regionButton(tester).isOpen, isFalse);
+    });
+
+    testWidgets('긴 지역명도 글자 1.3배에서 말줄임 없이 헤더에 들어간다', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpPage(tester);
+      await openPanel(tester);
+      await tester.tap(find.text('경기'));
+      await tester.pump();
+      await tester.tap(find.text('성남시 분당구'));
+      await tester.pump();
+      await tester.tap(find.text('적용하기'));
+      await tester.pumpAndSettle();
+
+      final label = find.descendant(
+        of: find.byType(RegionSelectButton),
+        matching: find.text('경기 성남시 분당구'),
+      );
+      expect(
+        tester.renderObject<RenderParagraph>(label).didExceedMaxLines,
+        isFalse,
+      );
     });
 
     testWidgets('딤을 누르면 적용하지 않고 닫는다', (tester) async {

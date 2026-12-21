@@ -10,6 +10,7 @@ import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/mission_provider.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/region_select_panel_route.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
@@ -31,15 +32,19 @@ class _MissionPageState extends ConsumerState<MissionPage> {
   bool _isRegionPanelOpen = false;
 
   /// 헤더 지역 버튼과 장소 미션 빈 상태의 "다른 지역 보기"가 함께 쓴다.
+  /// 적용한 지역은 패널이 닫히기 시작할 때 바로 반영하고, 열림 표시는 닫힘 애니메이션이 끝난 뒤 푼다.
   Future<void> _openRegionPanel() async {
     if (_isRegionPanelOpen) return;
     setState(() => _isRegionPanelOpen = true);
-    final result = await showRegionSelectPanel(context);
-    if (!mounted) return;
-    setState(() => _isRegionPanelOpen = false);
-    if (result != null) {
-      ref.read(missionViewModelProvider.notifier).selectRegion(result.region);
-    }
+    await showRegionSelectPanel(
+      context,
+      onApply: (region) {
+        if (mounted) {
+          ref.read(missionViewModelProvider.notifier).selectRegion(region);
+        }
+      },
+    );
+    if (mounted) setState(() => _isRegionPanelOpen = false);
   }
 
   @override
@@ -154,20 +159,34 @@ class _StatusChips extends ConsumerWidget {
   }
 }
 
-class _MissionList extends ConsumerWidget {
+class _MissionList extends ConsumerStatefulWidget {
   const _MissionList({required this.onOpenRegionPanel});
 
   final VoidCallback onOpenRegionPanel;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_MissionList> createState() => _MissionListState();
+}
+
+class _MissionListState extends ConsumerState<_MissionList> {
+  // 전환 키는 화면(조회 조건·상태)이 바뀔 때마다 새 번호를 쓴다. 조건 자체를 키로 쓰면 칩을 A→B→A로
+  // 빠르게 바꿀 때 사라지는 중인 A와 새 A의 키가 같아 겹친 두 목록이 키 중복 오류를 낸다.
+  (MissionQuery, _ListKind)? _shown;
+  int _transition = 0;
+
+  @override
+  Widget build(BuildContext context) {
     final missions = ref.watch(
       missionViewModelProvider.select((state) => state.missions),
     );
     final query = ref.watch(
       missionViewModelProvider.select((state) => state.filter.query),
     );
-    final (kind, content) = _content(context, ref, missions);
+    final (kind, content) = _content(context, missions);
+    if (_shown != (query, kind)) {
+      _shown = (query, kind);
+      _transition++;
+    }
 
     // Figma Motion `콘텐츠 전환`: 탭·칩으로 목록만 바뀔 때 120ms Dissolve(크로스페이드, 위치 이동 없음).
     // 조회 조건이나 로딩·데이터·에러 상태가 바뀔 때만 전환하고, 같은 조건의 새로고침은 그대로 둔다.
@@ -186,7 +205,7 @@ class _MissionList extends ConsumerWidget {
           if (current != null) _inert(current, isInert: false),
         ],
       ),
-      child: KeyedSubtree(key: ValueKey((query, kind)), child: content),
+      child: KeyedSubtree(key: ValueKey(_transition), child: content),
     );
   }
 
@@ -199,7 +218,6 @@ class _MissionList extends ConsumerWidget {
 
   (_ListKind, Widget) _content(
     BuildContext context,
-    WidgetRef ref,
     AsyncValue<List<Mission>> missions,
   ) {
     final viewModel = ref.read(missionViewModelProvider.notifier);
@@ -212,7 +230,7 @@ class _MissionList extends ConsumerWidget {
           color: AppColors.iconBrand,
           onRefresh: viewModel.refresh,
           child: missions.isEmpty
-              ? _EmptyList(onOpenRegionPanel: onOpenRegionPanel)
+              ? _EmptyList(onOpenRegionPanel: widget.onOpenRegionPanel)
               : _MissionCards(missions: missions),
         ),
       );
