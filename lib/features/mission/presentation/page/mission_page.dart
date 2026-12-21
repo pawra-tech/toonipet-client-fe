@@ -7,7 +7,6 @@ import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
-import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
@@ -28,13 +27,10 @@ class MissionPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ColoredBox(
-            color: AppColors.surfacePrimary,
-            child: SafeArea(
-              bottom: false,
-              child: Column(children: [_Header(), _Tabs()]),
-            ),
-          ),
+          // 탭 화면에는 Scaffold가 없어(Shell이 하나만 둠) appBar 자리 대신 맨 위에 헤더를 놓는다.
+          // 헤더(AppBar)가 상태바 여백을 직접 채우므로 SafeArea로 감싸지 않는다.
+          _Header(),
+          ColoredBox(color: AppColors.surfacePrimary, child: _Tabs()),
           SizedBox(height: AppLayout.groupGap),
           _StatusChips(),
           Expanded(child: _MissionList()),
@@ -44,12 +40,9 @@ class MissionPage extends StatelessWidget {
   }
 }
 
-/// "미션" 제목과 지역 선택 버튼. 공통 `AppHeader`의 액션은 아이콘·텍스트만 받아 같은 치수로 직접 그린다.
+/// "미션" 제목과 지역 선택 버튼
 class _Header extends ConsumerWidget {
   const _Header();
-
-  // 제목은 높이가 고정된 헤더 안에 있어 큰 글씨 설정에서도 잘리지 않게 배율 상한을 둔다 (AppHeader와 같음).
-  static const _maxTitleTextScale = 1.3;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,45 +50,19 @@ class _Header extends ConsumerWidget {
       missionViewModelProvider.select((state) => state.filter.region),
     );
 
-    return SizedBox(
-      height: AppHeader.height,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppLayout.screenHorizontal,
+    // TODO(#27): 시안 제목은 20pt로 공통 헤더(18)와 다름. 디자이너 실수로 보고 공통 헤더를 따름, 확인 필요
+    return AppHeader(
+      title: '미션',
+      actions: [
+        AppHeaderAction.custom(
+          child: RegionSelectButton(
+            // TODO(#27): 지역을 고르기 전 문구와 처음 기본 지역은 전체 회의 후 결정
+            label: region?.label ?? '지역 선택',
+            // TODO(#27): 지역 선택 시트 연결
+            onTap: () {},
+          ),
         ),
-        child: Row(
-          children: [
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxTitleTextScale,
-              child: Semantics(
-                header: true,
-                child: Text(
-                  '미션',
-                  // Figma 실측 20pt. 하위 화면 AppHeader 제목(heading2, 18)보다 큰 탭 화면 제목이다.
-                  style: AppTypography.heading1Bold.copyWith(
-                    color: AppColors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.s4),
-            Expanded(
-              child: Align(
-                alignment: Alignment.centerRight,
-                child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: _maxTitleTextScale,
-                  child: RegionSelectButton(
-                    // TODO(#27): 지역을 고르기 전 문구와 처음 기본 지역은 전체 회의 후 결정
-                    label: region?.label ?? '지역 선택',
-                    // TODO(#27): 지역 선택 시트 연결
-                    onTap: () {},
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      ],
     );
   }
 }
@@ -209,31 +176,63 @@ class _MissionCards extends ConsumerWidget {
     // Shell이 바텀내비를 붙이면 extendBody 때문에 이 값에 바텀내비 높이까지 포함된다.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
-    return ListView.separated(
-      // 목록이 짧아도 당겨서 새로고침이 되도록 항상 스크롤할 수 있게 한다.
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(
-        AppLayout.screenHorizontal,
-        AppLayout.groupGap,
-        AppLayout.screenHorizontal,
-        AppLayout.groupGap + bottomInset,
+    // 칩 아래 16 구간과 목록 영역 맨 아래 8%에서 카드가 서서히 사라지게 해, 경계가 일자로 잘려 보이지 않게 한다.
+    // 위 페이드는 목록 위 패딩(16)과 같은 길이라 스크롤하지 않은 상태의 첫 카드는 흐려지지 않는다.
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: _edgeFade,
+      child: ListView.separated(
+        // 목록이 짧아도 당겨서 새로고침이 되도록 항상 스크롤할 수 있게 한다.
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          AppLayout.screenHorizontal,
+          AppLayout.groupGap,
+          AppLayout.screenHorizontal,
+          AppLayout.groupGap + bottomInset,
+        ),
+        itemCount: missions.length,
+        separatorBuilder: (context, index) =>
+            const SizedBox(height: AppSpacing.s6),
+        itemBuilder: (context, index) {
+          final mission = missions[index];
+          return MissionCard(
+            title: mission.title,
+            summary: mission.summary,
+            rewardPoint: mission.rewardXp,
+            thumbnail: imageProviderFromUrl(mission.imageUrl),
+            status: cardStatusOf(mission.status),
+            // TODO(#28): 미션 상세 바텀시트 연결
+            onTap: () {},
+          );
+        },
       ),
-      itemCount: missions.length,
-      separatorBuilder: (context, index) =>
-          const SizedBox(height: AppSpacing.s6),
-      itemBuilder: (context, index) {
-        final mission = missions[index];
-        return MissionCard(
-          title: mission.title,
-          summary: mission.summary,
-          rewardPoint: mission.rewardXp,
-          thumbnail: imageProviderFromUrl(mission.imageUrl),
-          status: cardStatusOf(mission.status),
-          // TODO(#28): 미션 상세 바텀시트 연결
-          onTap: () {},
-        );
-      },
     );
+  }
+
+  /// 목록 영역 맨 아래에서 페이드가 시작되는 위치 (영역 높이 대비)
+  static const _bottomFadeStart = 0.92;
+
+  /// 목록 영역 [rect]에 씌울 마스크. 그라데이션의 투명도만 쓰므로(dstIn) 색은 검정·투명으로 둔다.
+  static Shader _edgeFade(Rect rect) {
+    final height = rect.height;
+    const fade = AppLayout.groupGap;
+    if (height <= 0) {
+      return const LinearGradient(
+        colors: [Colors.black, Colors.black],
+      ).createShader(rect);
+    }
+    final topEnd = (fade / height).clamp(0.0, _bottomFadeStart);
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: const [
+        Colors.transparent,
+        Colors.black,
+        Colors.black,
+        Colors.transparent,
+      ],
+      stops: [0, topEnd, _bottomFadeStart, 1],
+    ).createShader(rect);
   }
 }
 
