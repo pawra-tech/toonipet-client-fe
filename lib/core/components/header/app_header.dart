@@ -8,6 +8,7 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 
 /// Figma `공통 컴포넌트 › Header`. 화면마다 `Scaffold.appBar`에 넣어 쓴다.
+/// 바텀내비 탭 화면처럼 Scaffold가 없는 곳에서는 appBar 대신 화면 맨 위에 그대로 놓는다(상태바 여백을 직접 채움).
 ///
 /// AppBar는 상태바 여백·상태바 아이콘 색 처리용 껍데기로만 쓰고, 내용 배치는 직접 그린다.
 /// - 기본: 뒤로가기(선택) + 제목 + 오른쪽 액션 (Figma Type=Icon / Button)
@@ -71,12 +72,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       title: SizedBox(
         height: height,
-        child: Row(
-          children: [
-            ..._buildLeading(),
-            Expanded(child: title == null ? _buildLogo() : _buildTitle()),
-            ..._buildActions(),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              ..._buildLeading(),
+              Expanded(child: title == null ? _buildLogo() : _buildTitle()),
+              ..._buildActions(headerWidth: constraints.maxWidth),
+            ],
+          ),
         ),
       ),
     );
@@ -142,21 +145,27 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   static const _logoHeight = 24.0;
   static const _logoPlaceholderWidth = 74.0;
 
-  List<Widget> _buildActions() {
+  // 커스텀 액션은 내용 크기만큼만 차지하고(짧은 제목 옆 빈 공간을 쓰도록) 헤더 폭의 70%까지 늘어난다.
+  // 나머지 30%는 제목 몫으로 남기고, 둘 사이는 최소 8을 띄운다.
+  static const _customActionMaxWidthFactor = 0.7;
+  static const _customActionGap = AppSpacing.s4;
+
+  List<Widget> _buildActions({required double headerWidth}) {
     if (actions.isEmpty) {
       return const [SizedBox(width: AppLayout.screenHorizontal)];
     }
 
     if (actions case [final AppHeaderCustomAction action]) {
       return [
-        // 제목과 폭을 반씩 나눠 쓰고(넘치면 자식이 말줄임 등으로 줄임), 그 안에서 오른쪽에 붙인다.
-        Flexible(
-          child: Align(
-            alignment: Alignment.centerRight,
-            child: MediaQuery.withClampedTextScaling(
-              maxScaleFactor: _maxTitleTextScale,
-              child: action.child,
-            ),
+        const SizedBox(width: _customActionGap),
+        // 상한 안에서 넘치면 자식이 말줄임 등으로 줄인다.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: headerWidth * _customActionMaxWidthFactor,
+          ),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: _maxTitleTextScale,
+            child: action.child,
           ),
         ),
         const SizedBox(width: AppLayout.screenHorizontal),

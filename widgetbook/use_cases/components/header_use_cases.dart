@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
+import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final headerComponent = WidgetbookComponent(
@@ -28,7 +28,7 @@ Widget _playground(BuildContext context) {
       _ActionType.none => '없음',
       _ActionType.icons => '아이콘',
       _ActionType.text => '텍스트 버튼',
-      _ActionType.custom => '커스텀 (예: 지역 선택 버튼)',
+      _ActionType.custom => '커스텀 (예: 미션 지역 선택 버튼)',
     },
   );
   final iconCount = context.knobs.int.slider(
@@ -65,7 +65,15 @@ Widget _playground(BuildContext context) {
         ],
         _ActionType.custom => [
           AppHeaderAction.custom(
-            child: RegionSelectButton(label: '인천광역시 연수구', onTap: () {}),
+            // 공통 컴포넌트 카탈로그라 기능 위젯 대신 공통 칩으로 예시를 든다 (실사용: 미션 지역 선택 버튼).
+            child: AppChip(
+              label: context.knobs.string(
+                label: '커스텀 액션 예시 label',
+                initialValue: '인천광역시 연수구',
+              ),
+              size: AppChipSize.s,
+              onTap: () {},
+            ),
           ),
         ],
       },
