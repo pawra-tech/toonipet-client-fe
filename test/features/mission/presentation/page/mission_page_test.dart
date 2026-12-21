@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +14,8 @@ import 'package:toonipet_client_fe/features/mission/data/mission_repository_prov
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
+import 'package:toonipet_client_fe/features/mission/domain/region.dart';
+import 'package:toonipet_client_fe/features/mission/domain/region_repository.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
@@ -19,9 +23,16 @@ import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_
 
 /// 호출 수를 세고, [failFirst]면 첫 호출만 실패하고, [isEmpty]면 빈 목록을 돌려주는 레포지토리
 class _CountingMissionRepository implements MissionRepository {
-  _CountingMissionRepository({this.failFirst = false, this.isEmpty = false});
+  _CountingMissionRepository({
+    this.failFirst = false,
+    this.failAfterFirst = false,
+    this.isEmpty = false,
+  });
 
   final bool failFirst;
+
+  /// 첫 호출만 성공하고 그 뒤로는 실패한다 (새로고침 실패 확인용).
+  final bool failAfterFirst;
   final bool isEmpty;
   int calls = 0;
 
@@ -33,6 +44,7 @@ class _CountingMissionRepository implements MissionRepository {
   }) async {
     calls++;
     if (failFirst && calls == 1) throw Exception('first call fails');
+    if (failAfterFirst && calls > 1) throw Exception('refresh fails');
     if (isEmpty) return const [];
     return const FakeMissionRepository(delay: Duration.zero).fetchMissions(
       type: type,
@@ -59,15 +71,14 @@ Future<void> _pumpPage(
   MissionRepository missions = const FakeMissionRepository(
     delay: Duration.zero,
   ),
+  RegionRepository regions = const FakeRegionRepository(delay: Duration.zero),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       retry: appProviderRetry,
       overrides: [
         missionRepositoryProvider.overrideWithValue(missions),
-        regionRepositoryProvider.overrideWithValue(
-          const FakeRegionRepository(delay: Duration.zero),
-        ),
+        regionRepositoryProvider.overrideWithValue(regions),
       ],
       child: MaterialApp(
         theme: AppTheme.light,
@@ -76,6 +87,26 @@ Future<void> _pumpPage(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// 응답을 끝내 주지 않는 지역 레포지토리 (로딩 상태 확인용. 타이머를 남기지 않는다)
+class _PendingRegionRepository implements RegionRepository {
+  final _response = Completer<List<Region>>();
+
+  @override
+  Future<List<Region>> fetchRegions() => _response.future;
+}
+
+/// 첫 호출만 실패하는 지역 레포지토리 (지역 패널의 다시 시도 확인용)
+class _FlakyRegionRepository implements RegionRepository {
+  int calls = 0;
+
+  @override
+  Future<List<Region>> fetchRegions() async {
+    calls++;
+    if (calls == 1) throw Exception('first call fails');
+    return FakeRegionRepository.regions;
+  }
 }
 
 /// 카드 뱃지에도 같은 글자(대기중·완료)가 있어 칩으로 한정한다.
@@ -166,8 +197,17 @@ void main() {
       await tester.tap(_chip('완료'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
-      // 전환 중에는 사라지는 이전 목록(대기중 미션)이 아직 남아 있다.
+      // 전환 중에는 사라지는 이전 목록(대기중 미션)이 아직 남아 있고, 터치는 받지 않는다.
       expect(find.text('산책하러 나가기'), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.text('산책하러 나가기'),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is IgnorePointer && widget.ignoring,
+          ),
+        ),
+        findsOneWidget,
+      );
 
       await tester.pumpAndSettle();
       expect(find.text('산책하러 나가기'), findsNothing);
@@ -296,6 +336,22 @@ void main() {
     expect(repository.calls, 2);
   });
 
+  testWidgets('새로고침이 실패해도 이전 목록을 그대로 보여 준다', (tester) async {
+    final repository = _CountingMissionRepository(failAfterFirst: true);
+    await _pumpPage(tester, missions: repository);
+
+    await tester.fling(
+      find.byType(MissionCard).first,
+      const Offset(0, 400),
+      1000,
+    );
+    await tester.pumpAndSettle();
+
+    expect(repository.calls, 2);
+    expect(find.text('미션을 불러오지 못했어요'), findsNothing);
+    expect(find.byType(MissionCard), findsWidgets);
+  });
+
   testWidgets('빈 목록도 당기면 다시 불러온다', (tester) async {
     final repository = _CountingMissionRepository(isEmpty: true);
     await _pumpPage(tester, missions: repository);
@@ -404,6 +460,68 @@ void main() {
 
       expect(find.byType(RegionSelectPanel), findsNothing);
       expect(find.byType(MissionPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('닫히는 동안 지역 버튼을 다시 눌러도 패널이 겹쳐 열리지 않는다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+      final screen = tester.getSize(find.byType(MaterialApp));
+
+      await tester.tapAt(Offset(screen.width / 2, screen.height - 4));
+      await tester.pump(const Duration(milliseconds: 100));
+      // 닫힘 애니메이션 중에는 패널이 입력을 아래로 흘려보내 지역 버튼에 닿는다.
+      await tester.tap(find.byType(RegionSelectButton), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(regionButton(tester).isOpen, isFalse);
+    });
+
+    testWidgets('헤더 자리는 스크린 리더에 닫기 버튼으로 알린다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpPage(tester);
+      await openPanel(tester);
+
+      // 딤·헤더 자리·손잡이가 모두 같은 닫기 동작이다.
+      expect(find.bySemanticsLabel('지역 선택 닫기'), findsNWidgets(3));
+      semantics.dispose();
+    });
+
+    testWidgets('지역 목록을 불러오는 중이면 패널에 로딩을 보여 준다', (tester) async {
+      await _pumpPage(tester, regions: _PendingRegionRepository());
+      await tester.tap(find.byType(RegionSelectButton));
+      await tester.pump(const Duration(seconds: 1));
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    });
+
+    testWidgets('지역 목록을 못 불러오면 다시 시도로 다시 받아 패널을 보여 준다', (tester) async {
+      final regions = _FlakyRegionRepository();
+      await _pumpPage(tester, regions: regions);
+      await openPanel(tester);
+      expect(find.text('지역 목록을 불러오지 못했어요'), findsOneWidget);
+
+      await tester.tap(find.text('다시 시도'));
+      await tester.pumpAndSettle();
+
+      expect(regions.calls, 2);
+      expect(find.byType(RegionSelectPanel), findsOneWidget);
+    });
+
+    testWidgets('작은 화면(375×667)·글자 2배에서 패널을 열어도 넘치지 않는다', (tester) async {
+      tester.view.physicalSize = const Size(375, 667);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(top: 20);
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpPage(tester);
+
+      await openPanel(tester);
+
+      expect(find.byType(RegionSelectPanel), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

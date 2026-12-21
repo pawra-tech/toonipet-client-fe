@@ -178,13 +178,24 @@ class _MissionList extends ConsumerWidget {
       switchInCurve: AppMotion.curve,
       switchOutCurve: AppMotion.curve,
       // 기본값(가운데 정렬)이면 짧은 목록이 화면 가운데로 몰리므로 영역을 가득 채운 채 겹친다.
+      // 사라지는 이전 목록은 터치·스크린 리더에서 빼 새 목록만 반응하게 한다.
       layoutBuilder: (current, previous) => Stack(
         fit: StackFit.expand,
-        children: [...previous, ?current],
+        children: [
+          for (final child in previous) _inert(child, isInert: true),
+          if (current != null) _inert(current, isInert: false),
+        ],
       ),
       child: KeyedSubtree(key: ValueKey((query, kind)), child: content),
     );
   }
+
+  // 같은 key로 감싸야 현재 목록이 이전 목록이 될 때 위젯이 새로 만들어지지 않는다(스크롤 위치 유지).
+  static Widget _inert(Widget child, {required bool isInert}) => IgnorePointer(
+    key: child.key,
+    ignoring: isInert,
+    child: ExcludeSemantics(excluding: isInert, child: child),
+  );
 
   (_ListKind, Widget) _content(
     BuildContext context,

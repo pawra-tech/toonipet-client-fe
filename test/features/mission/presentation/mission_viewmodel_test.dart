@@ -219,7 +219,7 @@ void main() {
     expect(repository.calls, hasLength(4));
   });
 
-  test('새로고침이 실패해도 예외를 밖으로 던지지 않고 에러 상태가 된다', () async {
+  test('새로고침이 실패해도 예외를 밖으로 던지지 않고, 이전 목록을 가진 에러 상태가 된다', () async {
     final container = _container();
     await _settle();
     container.updateOverrides([
@@ -237,6 +237,8 @@ void main() {
       container.read(missionViewModelProvider).missions,
       isA<AsyncError<List<Mission>>>(),
     );
+    // 화면은 이 이전 목록을 그대로 그린다 (mission_page의 값 우선 분기).
+    expect(_missionIds(container), [1, 2, 3, 4]);
   });
 
   group('emptyReason', () {
@@ -269,6 +271,33 @@ void main() {
           MissionEmptyReason.noCompletedMission,
         );
       }
+    });
+  });
+
+  group('MissionFilter.query', () {
+    const region = RegionSelection(province: _incheon, district: _yeonsu);
+
+    test('장소 탭은 고른 지역 코드로 조회한다', () {
+      expect(
+        const MissionFilter(
+          tab: MissionType.place,
+          status: MissionStatus.completed,
+          region: region,
+        ).query,
+        (
+          type: MissionType.place,
+          status: MissionStatus.completed,
+          regionCode: '28185',
+        ),
+      );
+    });
+
+    test('활동 탭은 지역이 있어도 지역 없이 조회해 지역을 바꿔도 조건이 같다', () {
+      const withRegion = MissionFilter(region: region);
+      const withoutRegion = MissionFilter();
+
+      expect(withRegion.query.regionCode, isNull);
+      expect(withRegion.query, withoutRegion.query);
     });
   });
 

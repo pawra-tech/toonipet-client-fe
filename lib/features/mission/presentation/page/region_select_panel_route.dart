@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
@@ -10,21 +12,23 @@ import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmod
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
 
 /// 지역 선택 패널의 결과. 닫기만 하면(딤·헤더 탭, 뒤로가기, 손잡이) 패널이 null을 돌려주고,
-/// "적용하기"를 누르면 이 값을 돌려준다. 초기화 후 적용하면 [region]이 null이다.
+/// "적용하기"를 누르면 이 값을 돌려준다.
 typedef RegionPanelResult = ({RegionSelection? region});
 
 /// 미션 헤더 바로 아래에서 지역 선택 패널을 내린다 (Figma Motion: 상단 패널, 슬라이드 다운 + 딤).
 ///
 /// 딤이 바텀내비까지 덮어야 해서 Shell을 감싸는 Navigator에 띄우고, 헤더는 딤 없이 그대로 보이게 둔다.
+///
+/// 결과는 닫힘 애니메이션이 끝난 뒤 돌려준다. 닫히는 동안에는 패널이 입력을 아래 화면으로 흘려보내므로,
+/// 그 전에 돌려주면 지역 버튼을 다시 눌러 패널이 겹쳐 열릴 수 있다.
 Future<RegionPanelResult?> showRegionSelectPanel(BuildContext context) {
-  final panelTop = MediaQuery.paddingOf(context).top + AppHeader.height;
-  return AppShellScaffold.overlayNavigatorOf(context).push(
-    _RegionPanelRoute(
-      // 그 Navigator는 화면이 쓰는 ProviderScope 바깥일 수 있어(Widgetbook·테스트), 같은 container를 넘긴다.
-      container: ProviderScope.containerOf(context),
-      panelTop: panelTop,
-    ),
+  final route = _RegionPanelRoute(
+    // 그 Navigator는 화면이 쓰는 ProviderScope 바깥일 수 있어(Widgetbook·테스트), 같은 container를 넘긴다.
+    container: ProviderScope.containerOf(context),
+    panelTop: MediaQuery.paddingOf(context).top + AppHeader.height,
   );
+  unawaited(AppShellScaffold.overlayNavigatorOf(context).push(route));
+  return route.completed;
 }
 
 class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
@@ -48,17 +52,32 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
   @override
   Duration get transitionDuration => AppMotion.topPanel;
 
+  // 닫을 때도 빠르게 시작해 천천히 끝나도록(ease-out) 역방향 곡선을 뒤집어 둔다.
+  late final CurvedAnimation _curved = CurvedAnimation(
+    parent: animation!,
+    curve: AppMotion.curve,
+    reverseCurve: AppMotion.curve.flipped,
+  );
+
+  @override
+  void dispose() {
+    _curved.dispose();
+    super.dispose();
+  }
+
+  // 닫히는 중(이미 pop된 뒤)에 들어온 입력이 아래 화면까지 닫지 않도록 이 패널이 맨 위일 때만 닫는다.
+  void _close([RegionPanelResult? result]) {
+    if (isCurrent) navigator?.pop(result);
+  }
+
   @override
   Widget buildPage(
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
   ) {
-    final curved = CurvedAnimation(parent: animation, curve: AppMotion.curve);
-    // 닫히는 중(이미 pop된 뒤)에 들어온 입력이 아래 화면까지 닫지 않도록 이 패널이 맨 위일 때만 닫는다.
-    void close() {
-      if (isCurrent) navigator?.pop();
-    }
+    final curved = _curved;
+    void close() => _close();
 
     return UncontrolledProviderScope(
       container: container,
@@ -70,9 +89,15 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
             left: 0,
             right: 0,
             height: panelTop,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
+            child: Semantics(
+              label: '지역 선택 닫기',
+              button: true,
               onTap: close,
+              excludeSemantics: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: close,
+              ),
             ),
           ),
           Positioned(
@@ -106,7 +131,7 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
                         begin: const Offset(0, -1),
                         end: Offset.zero,
                       ).animate(curved),
-                      child: _PanelSurface(onClose: close),
+                      child: _PanelSurface(onClose: close, onApply: _close),
                     ),
                   ),
                 ),
@@ -120,9 +145,10 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
 }
 
 class _PanelSurface extends ConsumerWidget {
-  const _PanelSurface({required this.onClose});
+  const _PanelSurface({required this.onClose, required this.onApply});
 
   final VoidCallback onClose;
+  final ValueChanged<RegionPanelResult> onApply;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -148,8 +174,7 @@ class _PanelSurface extends ConsumerWidget {
           AsyncValue(value: final regions?) => RegionSelectPanel(
             regions: regions,
             initialSelection: initialSelection,
-            onApply: (region) =>
-                Navigator.of(context).pop<RegionPanelResult>((region: region)),
+            onApply: (region) => onApply((region: region)),
             // TODO(#27): "현재 위치로 설정"은 위치 권한·좌표→지역 변환 방식이 전체 회의 안건. 정해지면 onCurrentLocation 연결
             onClose: onClose,
           ),

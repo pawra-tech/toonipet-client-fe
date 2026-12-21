@@ -41,7 +41,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ],
     ),
-    // TODO(#20): 미션·상점·마이 화면 구현 전까지 자리표시 화면으로 연결
     StatefulShellBranch(
       routes: [
         GoRoute(
@@ -50,6 +49,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         ),
       ],
     ),
+    // TODO(#20): 상점·마이 화면 구현 전까지 자리표시 화면으로 연결
     StatefulShellBranch(
       routes: [
         GoRoute(

@@ -1,7 +1,7 @@
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region_repository.dart';
 
-/// 지역 목록 API가 정해지기 전까지 쓰는 가짜 구현. Figma 지역 시트에 보이는 지역을 돌려준다.
+/// 지역 목록 API가 정해지기 전까지 쓰는 가짜 구현. Figma 지역 선택 패널에 보이는 지역을 돌려준다.
 // TODO(#27): 지역 목록 API 연동 시 삭제
 class FakeRegionRepository implements RegionRepository {
   const FakeRegionRepository({

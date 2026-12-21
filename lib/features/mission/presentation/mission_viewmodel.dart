@@ -143,7 +143,9 @@ class MissionViewModel extends Notifier<MissionUiState> {
     try {
       await ref.read(missionsProvider(state.filter.query).future);
     } on Object {
-      // 실패는 missions의 AsyncError로 화면에 그려지므로 새로고침 표시만 끝낸다.
+      // 실패하면 missions는 이전 목록을 가진 AsyncError가 되고, 화면은 이전 목록을 그대로 보여 준다.
+      // 여기서는 새로고침 표시만 끝낸다.
+      // TODO(#27): 새로고침 실패 안내(스낵바·토스트 등) 디자인 없음. 정해지면 실패를 화면에 알린다
     }
   }
 

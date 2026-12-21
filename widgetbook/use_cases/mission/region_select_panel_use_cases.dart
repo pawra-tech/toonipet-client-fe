@@ -17,6 +17,10 @@ Widget _playground(BuildContext context) {
     label: '적용된 지역 있음 (인천 연수구)',
     initialValue: true,
   );
+  // 앱에서는 위치 방식이 정해지기 전까지 동작 없이(누를 수 없게) 둔다.
+  final hasCurrentLocation = context.knobs.boolean(
+    label: '현재 위치로 설정 동작 연결',
+  );
   final incheon = FakeRegionRepository.regions[1];
 
   return ColoredBox(
@@ -40,7 +44,8 @@ Widget _playground(BuildContext context) {
                   )
                 : null,
             onApply: (_) {},
-            onCurrentLocation: () {},
+            onCurrentLocation: hasCurrentLocation ? () {} : null,
+            onClose: () {},
           ),
         ),
       ),
