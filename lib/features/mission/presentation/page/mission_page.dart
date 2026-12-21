@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
+import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';
@@ -303,7 +305,7 @@ class _MissionCards extends StatelessWidget {
             rewardPoint: mission.rewardXp,
             thumbnail: imageProviderFromUrl(mission.imageUrl),
             status: cardStatusOf(mission.status),
-            // TODO(#28): 미션 상세 바텀시트 연결 (그 전까지는 누를 수 없는 카드로 둔다)
+            onTap: () => context.push(AppRoutes.missionDetail(mission.id)),
           );
         },
       ),

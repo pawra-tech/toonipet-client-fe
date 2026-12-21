@@ -1,0 +1,276 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
+import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
+import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
+
+/// [failStart]면 시작이 실패하고, [failFirstDetail]이면 첫 상세 조회만 실패한다.
+class _FakeRepository extends FakeMissionRepository {
+  _FakeRepository({this.failStart = false, this.failFirstDetail = false})
+    : super(delay: Duration.zero);
+
+  final bool failStart;
+  final bool failFirstDetail;
+  int detailCalls = 0;
+
+  @override
+  Future<MissionDetail> fetchMissionDetail(int missionId) {
+    detailCalls++;
+    if (failFirstDetail && detailCalls == 1) {
+      return Future.error(Exception('first detail fails'));
+    }
+    return super.fetchMissionDetail(missionId);
+  }
+
+  @override
+  Future<void> startMission(int missionId) {
+    if (failStart) return Future.error(Exception('start fails'));
+    return super.startMission(missionId);
+  }
+}
+
+/// 목록 위에 상세를 띄운 상태로 시작한다 (뒤로가기 확인용). 시작 뒤 이동할 업로드 자리는 글자로 대신한다.
+Future<void> _pumpDetail(
+  WidgetTester tester, {
+  int missionId = 2,
+  _FakeRepository? repository,
+}) async {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+  addTearDown(tester.view.reset);
+
+  final router = GoRouter(
+    initialLocation: '/mission/$missionId',
+    routes: [
+      GoRoute(
+        path: '/mission',
+        builder: (context, state) => const Scaffold(body: Text('미션 목록')),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) => MissionDetailPage(
+              missionId: int.parse(state.pathParameters['id']!),
+            ),
+            routes: [
+              GoRoute(
+                path: 'upload',
+                builder: (context, state) =>
+                    const Scaffold(body: Text('사진 업로드 자리')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+  addTearDown(router.dispose);
+
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: appProviderRetry,
+      overrides: [
+        missionRepositoryProvider.overrideWithValue(
+          repository ?? _FakeRepository(),
+        ),
+      ],
+      child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Finder _handle(String label) => find.bySemanticsLabel(label);
+
+/// 시트 위 끝 = 손잡이 영역 위 끝
+double _sheetTop(WidgetTester tester) => tester
+    .getTopLeft(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            (widget.properties.label == '미션 설명 펼치기' ||
+                widget.properties.label == '미션 설명 접기'),
+      ),
+    )
+    .dy;
+
+void main() {
+  testWidgets('보상·제목·설명·미션 내용·달성 조건을 보여 준다', (tester) async {
+    await _pumpDetail(tester);
+    final (description, content, condition) = FakeMissionRepository.details[2]!;
+
+    expect(find.text('+100'), findsOneWidget);
+    expect(find.text('기본 훈련하기'), findsOneWidget);
+    expect(find.text(description), findsOneWidget);
+    expect(find.text('미션 내용'), findsOneWidget);
+    expect(find.text(content), findsOneWidget);
+    expect(find.text('달성 조건'), findsOneWidget);
+    expect(find.text(condition), findsOneWidget);
+  });
+
+  testWidgets('처음에는 시트가 접혀 위 326에 있다', (tester) async {
+    await _pumpDetail(tester);
+
+    expect(_sheetTop(tester), MissionDetailPage.collapsedSheetTop);
+  });
+
+  testWidgets('수락 전 미션에만 미션 시작하기 버튼이 있다', (tester) async {
+    await _pumpDetail(tester);
+    expect(find.text('미션 시작하기'), findsOneWidget);
+  });
+
+  testWidgets('진행 중 미션에는 시작 버튼이 없다', (tester) async {
+    await _pumpDetail(tester, missionId: 1);
+    expect(find.text('미션 시작하기'), findsNothing);
+  });
+
+  testWidgets('미션을 시작하면 사진 업로드로 이동하고, 돌아오면 시작 버튼이 없다', (tester) async {
+    await _pumpDetail(tester);
+
+    await tester.tap(find.text('미션 시작하기'));
+    await tester.pumpAndSettle();
+    expect(find.text('사진 업로드 자리'), findsOneWidget);
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('기본 훈련하기'), findsOneWidget);
+    expect(find.text('미션 시작하기'), findsNothing);
+  });
+
+  testWidgets('시작이 실패하면 안내 모달을 띄우고 상세에 머문다', (tester) async {
+    await _pumpDetail(tester, repository: _FakeRepository(failStart: true));
+
+    await tester.tap(find.text('미션 시작하기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('미션을 시작하지 못했어요'), findsOneWidget);
+    await tester.tap(find.text('확인'));
+    await tester.pumpAndSettle();
+    expect(find.text('미션 시작하기'), findsOneWidget);
+    expect(find.text('사진 업로드 자리'), findsNothing);
+  });
+
+  group('펼침 시트', () {
+    testWidgets('손잡이를 누르면 위 100으로 펼치고, 다시 누르면 접는다', (tester) async {
+      await _pumpDetail(tester);
+
+      await tester.tap(_handle('미션 설명 펼치기'));
+      await tester.pumpAndSettle();
+      expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
+
+      await tester.tap(_handle('미션 설명 접기'));
+      await tester.pumpAndSettle();
+      expect(_sheetTop(tester), MissionDetailPage.collapsedSheetTop);
+    });
+
+    testWidgets('펼치는 데 350ms가 걸린다', (tester) async {
+      await _pumpDetail(tester);
+
+      await tester.tap(_handle('미션 설명 펼치기'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      final midway = _sheetTop(tester);
+      expect(midway, lessThan(MissionDetailPage.collapsedSheetTop));
+      expect(midway, greaterThan(MissionDetailPage.expandedSheetTop));
+
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
+    });
+
+    testWidgets('위로 반 넘게 끌면 펼치고, 조금만 끌면 제자리로 돌아간다', (tester) async {
+      await _pumpDetail(tester);
+
+      await tester.timedDrag(
+        _handle('미션 설명 펼치기'),
+        const Offset(0, -40),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(_sheetTop(tester), MissionDetailPage.collapsedSheetTop);
+
+      await tester.timedDrag(
+        _handle('미션 설명 펼치기'),
+        const Offset(0, -150),
+        const Duration(seconds: 1),
+      );
+      await tester.pumpAndSettle();
+      expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
+    });
+
+    testWidgets('빠르게 아래로 쓸면 조금만 끌어도 접는다', (tester) async {
+      await _pumpDetail(tester);
+      await tester.tap(_handle('미션 설명 펼치기'));
+      await tester.pumpAndSettle();
+
+      // 반(113)도 안 끌었지만 빠르게 쓸어 내렸다.
+      await tester.fling(_handle('미션 설명 접기'), const Offset(0, 60), 1500);
+      await tester.pumpAndSettle();
+
+      expect(_sheetTop(tester), MissionDetailPage.collapsedSheetTop);
+    });
+
+    testWidgets('동작 줄이기가 켜져 있으면 바로 펼친다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpDetail(tester);
+
+      await tester.tap(_handle('미션 설명 펼치기'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
+    });
+
+    testWidgets('손잡이는 스크린 리더에 펼치기/접기 버튼으로 알린다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pumpDetail(tester);
+
+      expect(
+        tester.getSemantics(_handle('미션 설명 펼치기')),
+        matchesSemantics(
+          label: '미션 설명 펼치기',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+  });
+
+  testWidgets('뒤로가기를 누르면 목록으로 돌아간다', (tester) async {
+    await _pumpDetail(tester);
+
+    await tester.tap(find.bySemanticsLabel('뒤로가기'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('미션 목록'), findsOneWidget);
+  });
+
+  testWidgets('상세를 못 불러오면 다시 시도로 다시 받는다', (tester) async {
+    final repository = _FakeRepository(failFirstDetail: true);
+    await _pumpDetail(tester, repository: repository);
+    expect(find.text('미션을 불러오지 못했어요'), findsOneWidget);
+
+    await tester.tap(find.text('다시 시도'));
+    await tester.pumpAndSettle();
+
+    expect(repository.detailCalls, 2);
+    expect(find.text('기본 훈련하기'), findsOneWidget);
+  });
+
+  testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+    await _pumpDetail(tester);
+    expect(tester.takeException(), isNull);
+  });
+}

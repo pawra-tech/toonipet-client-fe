@@ -4,7 +4,7 @@ import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 
 void main() {
-  const repository = FakeMissionRepository(delay: Duration.zero);
+  final repository = FakeMissionRepository(delay: Duration.zero);
 
   Future<List<int>> fetchIds({
     required MissionType type,
@@ -91,7 +91,7 @@ void main() {
   });
 
   test('shouldFail이면 예외를 던진다', () async {
-    const failing = FakeMissionRepository(
+    final failing = FakeMissionRepository(
       shouldFail: true,
       delay: Duration.zero,
     );
@@ -100,5 +100,70 @@ void main() {
       failing.fetchMissions(type: MissionType.activity),
       throwsException,
     );
+  });
+
+  group('상세·시작', () {
+    test('상세는 목록의 제목·이미지·상태·보상과 상세 문구를 함께 돌려준다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      final detail = await repository.fetchMissionDetail(12);
+
+      expect(detail.id, 12);
+      expect(detail.title, '애견카페 방문하기');
+      expect(detail.status, MissionStatus.available);
+      expect(detail.rewardXp, 150);
+      expect(detail.content, isNotEmpty);
+      expect(detail.completionCondition, isNotEmpty);
+    });
+
+    test('모든 미션에 상세 문구가 있다', () {
+      final ids = [
+        for (final mission in FakeMissionRepository.activityMissions)
+          mission.id,
+        for (final (mission, _) in FakeMissionRepository.placeMissions)
+          mission.id,
+      ];
+      expect(FakeMissionRepository.details.keys, containsAll(ids));
+    });
+
+    test('시작하면 목록·상세 모두 진행 중이 된다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await repository.startMission(2);
+
+      expect(
+        (await repository.fetchMissionDetail(2)).status,
+        MissionStatus.inProgress,
+      );
+      final inProgress = await repository.fetchMissions(
+        type: MissionType.activity,
+        status: MissionStatus.inProgress,
+      );
+      expect(inProgress.map((m) => m.id), containsAll([1, 2]));
+    });
+
+    test('수락 전이 아닌 미션은 시작할 수 없다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await expectLater(repository.startMission(1), throwsStateError);
+      await expectLater(repository.startMission(3), throwsStateError);
+    });
+
+    test('없는 미션은 상세·시작 모두 예외를 던진다', () async {
+      final repository = FakeMissionRepository(delay: Duration.zero);
+
+      await expectLater(repository.fetchMissionDetail(999), throwsStateError);
+      await expectLater(repository.startMission(999), throwsStateError);
+    });
+
+    test('shouldFail이면 상세·시작 모두 예외를 던진다', () async {
+      final repository = FakeMissionRepository(
+        shouldFail: true,
+        delay: Duration.zero,
+      );
+
+      await expectLater(repository.fetchMissionDetail(12), throwsException);
+      await expectLater(repository.startMission(12), throwsException);
+    });
   });
 }

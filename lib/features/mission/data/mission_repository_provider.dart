@@ -8,7 +8,7 @@ import 'package:toonipet_client_fe/features/mission/domain/region_repository.dar
 
 // TODO(#27): 미션 목록 API 명세 확정(전체 회의) 후 MissionRepositoryImpl로 교체
 final missionRepositoryProvider = Provider<MissionRepository>(
-  (ref) => const FakeMissionRepository(),
+  (ref) => FakeMissionRepository(),
 );
 
 // TODO(#27): 지역 목록 API 명세 확정(전체 회의) 후 RegionRepositoryImpl로 교체

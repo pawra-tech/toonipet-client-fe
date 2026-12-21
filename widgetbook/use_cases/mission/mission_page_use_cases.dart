@@ -35,13 +35,13 @@ Widget _playground(BuildContext context) {
   );
 
   final MissionRepository missions = switch (state) {
-    _MissionPageState.data => const FakeMissionRepository(delay: Duration.zero),
-    _MissionPageState.empty => const _EmptyMissionRepository(),
+    _MissionPageState.data => FakeMissionRepository(delay: Duration.zero),
+    _MissionPageState.empty => _EmptyMissionRepository(),
     // 로딩 상태는 응답이 오지 않도록 지연을 충분히 길게 둔다.
-    _MissionPageState.loading => const FakeMissionRepository(
-      delay: Duration(days: 1),
+    _MissionPageState.loading => FakeMissionRepository(
+      delay: const Duration(days: 1),
     ),
-    _MissionPageState.error => const FakeMissionRepository(
+    _MissionPageState.error => FakeMissionRepository(
       shouldFail: true,
       delay: Duration.zero,
     ),
@@ -77,8 +77,8 @@ Widget _playground(BuildContext context) {
 }
 
 /// 항상 빈 목록을 돌려주는 레포지토리 (빈 상태 확인용)
-class _EmptyMissionRepository implements MissionRepository {
-  const _EmptyMissionRepository();
+class _EmptyMissionRepository extends FakeMissionRepository {
+  _EmptyMissionRepository() : super(delay: Duration.zero);
 
   @override
   Future<List<Mission>> fetchMissions({

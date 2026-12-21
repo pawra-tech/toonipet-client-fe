@@ -18,7 +18,9 @@ import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/main.dart';
 
 /// 호출 횟수를 세는 성장 레포지토리. 탭을 오가도 홈을 다시 불러오지 않는지 확인한다.
@@ -55,7 +57,7 @@ Future<void> _pumpApp(
           const FakePointRepository(delay: Duration.zero),
         ),
         missionRepositoryProvider.overrideWithValue(
-          const FakeMissionRepository(delay: Duration.zero),
+          FakeMissionRepository(delay: Duration.zero),
         ),
         regionRepositoryProvider.overrideWithValue(
           const FakeRegionRepository(delay: Duration.zero),
@@ -331,6 +333,65 @@ void main() {
         AppShellScaffold.overlayNavigatorOf(context),
         same(Navigator.of(context, rootNavigator: true)),
       );
+    });
+  });
+
+  group('미션 상세', () {
+    testWidgets('카드를 누르면 바텀내비를 가린 상세가 오른쪽에서 들어오고, 뒤로가면 목록으로 돌아온다', (
+      tester,
+    ) async {
+      await _pumpApp(tester);
+      await tester.tap(_navLabel('미션'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(MissionCard).first);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      // Figma push-in: 300ms 동안 오른쪽에서 들어온다.
+      final enteringLeft = tester.getTopLeft(find.byType(MissionDetailPage)).dx;
+      expect(enteringLeft, greaterThan(0));
+      expect(enteringLeft, lessThan(390));
+
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byType(MissionDetailPage)).dx, 0);
+      expect(find.text('산책하러 나가기'), findsWidgets);
+      // 상세는 Shell 바깥에 떠서 바텀내비가 보이지 않는다.
+      expect(
+        tester.getRect(find.byType(MissionDetailPage)).bottom,
+        844,
+      );
+      expect(find.byType(AppBottomNav).hitTestable(), findsNothing);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MissionDetailPage), findsNothing);
+      expect(find.byType(MissionPage), findsOneWidget);
+      expect(_bottomNav(tester).currentIndex, 1);
+    });
+
+    testWidgets('상세에서 미션을 시작하고 목록으로 돌아오면 그 미션이 대기중이다', (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(_navLabel('미션'));
+      await tester.pumpAndSettle();
+
+      // 수락 전인 "기본 훈련하기"
+      await tester.tap(find.text('기본 훈련하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('미션 시작하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('사진 업로드 화면 준비 중'), findsOneWidget);
+
+      // 업로드 자리 → 상세 → 목록
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      final card = tester.widget<MissionCard>(
+        find.widgetWithText(MissionCard, '기본 훈련하기'),
+      );
+      expect(card.status, MissionCardStatus.waiting);
     });
   });
 }
