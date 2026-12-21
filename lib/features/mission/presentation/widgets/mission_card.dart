@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
-import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/widgets/reward_badge.dart';
 
 /// 미션 카드에 표시하는 진행 상태. Figma `미션 컴포넌트 › Mission Card`의 State.
 enum MissionCardStatus {
@@ -53,7 +53,6 @@ class MissionCard extends StatelessWidget {
       MissionCardStatus.waiting => '대기중',
       MissionCardStatus.completed => '완료',
     };
-    final rewardLabel = isCompleted ? '+$rewardPoint 획득' : '+$rewardPoint';
 
     return Semantics(
       container: true,
@@ -110,11 +109,9 @@ class MissionCard extends StatelessWidget {
                       runSpacing: AppSpacing.s2,
                       children: [
                         if (statusLabel != null) AppBadge(label: statusLabel),
-                        _RewardBadge(
-                          label: rewardLabel,
-                          color: isCompleted
-                              ? AppBadgeColor.gray
-                              : AppBadgeColor.brand,
+                        RewardBadge(
+                          point: rewardPoint,
+                          isEarned: isCompleted,
                         ),
                       ],
                     ),
@@ -185,45 +182,6 @@ class _CompletedMark extends StatelessWidget {
           AppColors.iconInversed,
           BlendMode.srcIn,
         ),
-      ),
-    );
-  }
-}
-
-/// 뼈다귀 아이콘이 붙은 보상 뱃지. 공통 `AppBadge`(s)와 같은 모양에 아이콘만 더한다.
-class _RewardBadge extends StatelessWidget {
-  const _RewardBadge({required this.label, required this.color});
-
-  final String label;
-  final AppBadgeColor color;
-
-  @override
-  Widget build(BuildContext context) {
-    const size = AppBadgeSize.s;
-    return Container(
-      height: size.height,
-      padding: EdgeInsets.symmetric(horizontal: size.horizontalPadding),
-      decoration: BoxDecoration(
-        color: color.background,
-        borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // TODO(#26): Figma는 14×14. AppIconSize에 없어 s(16)로 대체, 디자이너 확인 후 xs 추가 검토
-          AppIcon(
-            AppIcons.bone,
-            size: AppIconSize.s,
-            isFilled: true,
-            color: color.foreground,
-          ),
-          const SizedBox(width: AppSpacing.s1),
-          Text(
-            label,
-            maxLines: 1,
-            style: size.textStyle.copyWith(color: color.foreground),
-          ),
-        ],
       ),
     );
   }
