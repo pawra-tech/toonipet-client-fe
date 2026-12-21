@@ -20,6 +20,11 @@ abstract final class AppTheme {
     systemNavigationBarContrastEnforced: false,
   );
 
+  /// 앱 시작 시 시스템 바 표시 방식. Android 14 이하도 15+처럼 시스템 바 아래까지 그린다
+  /// (하단 여백은 SafeArea·바텀내비가 시스템 여백만큼 띄운다).
+  static Future<void> applySystemUiMode() =>
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+
   static final light = ThemeData(
     brightness: Brightness.light,
     fontFamily: AppTypography.fontFamily,

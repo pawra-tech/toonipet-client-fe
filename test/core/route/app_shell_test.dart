@@ -6,6 +6,7 @@ import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dar
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
+import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -170,9 +171,65 @@ void main() {
     }
 
     expectDarkStatusBar('홈');
-    await tester.tap(find.text('마이'));
+    await tester.tap(_navLabel('미션'));
+    await tester.pumpAndSettle();
+    expectDarkStatusBar('미션');
+    await tester.tap(_navLabel('마이'));
     await tester.pumpAndSettle();
     expectDarkStatusBar('마이');
+  });
+
+  // 회귀: Android 15+ 3버튼 내비에 기본 반투명 회색 막이 깔려 바텀내비가 시스템 바에 붙어 보였다.
+  testWidgets('시스템 내비게이션 바는 투명·회색 막 없음·어두운 아이콘으로 전달된다', (tester) async {
+    await _pumpApp(tester);
+
+    for (final label in ['홈', '미션']) {
+      await tester.tap(_navLabel(label));
+      await tester.pumpAndSettle();
+      final style = SystemChrome.latestStyle;
+      expect(
+        style?.systemNavigationBarColor,
+        Colors.transparent,
+        reason: label,
+      );
+      expect(
+        style?.systemNavigationBarContrastEnforced,
+        isFalse,
+        reason: label,
+      );
+      expect(
+        style?.systemNavigationBarIconBrightness,
+        Brightness.dark,
+        reason: label,
+      );
+    }
+  });
+
+  testWidgets('앱 시작 시 시스템 바 아래까지 그리도록(edge-to-edge) 요청한다', (tester) async {
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        calls.add(call);
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+
+    await AppTheme.applySystemUiMode();
+
+    expect(
+      calls.map((call) => (call.method, call.arguments)),
+      contains((
+        'SystemChrome.setEnabledSystemUIMode',
+        'SystemUiMode.edgeToEdge',
+      )),
+    );
   });
 
   group('Android 뒤로가기', () {
