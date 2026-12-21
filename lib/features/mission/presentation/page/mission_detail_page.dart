@@ -5,6 +5,7 @@ import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart'
 import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
+import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/components/modal/app_modal.dart';
 import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
@@ -14,6 +15,7 @@ import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
+import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/reward_badge.dart';
 
@@ -79,15 +81,16 @@ class _BackButton extends StatelessWidget {
   /// 사진 위에서는 흰 아이콘, 흰 화면(로딩·에러)에서는 기본 아이콘
   final bool isOnPhoto;
 
-  // 아이콘(24)보다 넓게 48로 누르게 하고, 넓힌 만큼 위치를 당겨 보이는 자리는 Figma와 같게 둔다.
-  static const _hitSize = 48.0;
+  // 누르는 영역은 헤더 높이(48) 정사각형. 아이콘(24)은 그 가운데라 왼쪽으로 넓힌 만큼만 당긴다.
+  static const _hitSize = AppHeader.height;
   static const _hitInset = (_hitSize - 24) / 2;
 
   @override
   Widget build(BuildContext context) {
     return Positioned(
-      // Figma 실측: 아이콘이 상태바 아래 4, 왼쪽 16
-      top: MediaQuery.paddingOf(context).top + AppSpacing.s2 - _hitInset,
+      // Figma: 사진 업로드 화면(AppHeader)의 뒤로가기와 같은 자리(상태바 아래 헤더 48 가운데, 왼쪽 16)에 둬서
+      // 화면을 오갈 때 아이콘이 튀지 않고, 누르는 영역이 상태바를 침범하지 않는다.
+      top: MediaQuery.paddingOf(context).top,
       left: AppLayout.screenHorizontal - _hitInset,
       child: Semantics(
         button: true,
@@ -254,7 +257,13 @@ class _DetailContentState extends ConsumerState<_DetailContent>
                   children: [
                     // 본문 스크롤 영역은 손잡이가 보이는 띠(20) 아래에서 시작해, 스크롤해도 글자가 손잡이에 겹치지 않는다.
                     const SizedBox(height: _SheetHandle.visibleAreaHeight),
-                    Expanded(child: _SheetBody(detail: widget.detail)),
+                    Expanded(
+                      child: _SheetBody(
+                        detail: widget.detail,
+                        // 아래 버튼이 없으면 본문이 홈 인디케이터·화면 끝에 붙지 않게 안전 영역을 띄운다.
+                        hasBottomButton: state.canStart || state.isStarting,
+                      ),
+                    ),
                     // TODO(#28): 대기중·완료 미션의 상세 하단 버튼(사진 올리기·완료 표시 등) 디자인 없음. 그 전까지 버튼 없이 둔다
                     if (state.canStart || state.isStarting)
                       _StartButton(
@@ -346,19 +355,23 @@ class _SheetHandle extends StatelessWidget {
 
 /// 보상 · 제목 · 설명 · 미션 내용 · 달성 조건. 시트 높이보다 길면 시트 안에서 스크롤한다.
 class _SheetBody extends StatelessWidget {
-  const _SheetBody({required this.detail});
+  const _SheetBody({required this.detail, required this.hasBottomButton});
 
   final MissionDetail detail;
+
+  /// 아래 "미션 시작하기" 버튼이 있으면 버튼이 안전 영역을 띄우므로 본문은 띄우지 않는다.
+  final bool hasBottomButton;
 
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
       // 위: 손잡이가 보이는 띠(20) 아래로 16
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         AppLayout.screenHorizontal,
         AppPadding.p8,
         AppLayout.screenHorizontal,
-        AppPadding.p8,
+        AppPadding.p8 +
+            (hasBottomButton ? 0 : MediaQuery.paddingOf(context).bottom),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -366,7 +379,11 @@ class _SheetBody extends StatelessWidget {
           Align(
             alignment: Alignment.centerLeft,
             // TODO(#28): 보상 이름(rewardXp vs 뼈다귀 포인트) 확정 후 문구 확인
-            child: RewardBadge(point: detail.rewardXp),
+            // 완료한 미션은 목록 카드와 같이 받은 보상(회색 "+N 획득")으로 보여 준다.
+            child: RewardBadge(
+              point: detail.rewardXp,
+              isEarned: detail.status == MissionStatus.completed,
+            ),
           ),
           const SizedBox(height: AppSpacing.s4),
           Semantics(

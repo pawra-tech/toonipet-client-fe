@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
@@ -322,6 +323,44 @@ void main() {
       );
       semantics.dispose();
     });
+  });
+
+  // 회귀: 아이콘이 AppHeader보다 8 위에 있어 사진 업로드로 넘어갈 때 튀고, 누르는 영역이 상태바를 침범했다.
+  testWidgets('뒤로가기는 AppHeader와 같은 자리(상태바 아래 12, 왼쪽 16)이고 상태바를 침범하지 않는다', (
+    tester,
+  ) async {
+    await _pumpDetail(tester);
+    final back = find.bySemanticsLabel('뒤로가기');
+    final icon = find.descendant(of: back, matching: find.byType(AppIcon));
+
+    expect(tester.getTopLeft(icon), const Offset(16, 47 + 12));
+    expect(tester.getTopLeft(back).dy, 47);
+  });
+
+  testWidgets('완료한 미션은 받은 보상("+N 획득")으로 보여 준다', (tester) async {
+    await _pumpDetail(tester, missionId: 3);
+
+    expect(find.text('+200 획득'), findsOneWidget);
+  });
+
+  testWidgets('시작 버튼이 없으면 본문 아래에 안전 영역만큼 더 띄운다', (tester) async {
+    await _pumpDetail(tester, missionId: 1);
+    final padding = tester
+        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .padding!
+        .resolve(TextDirection.ltr);
+
+    expect(padding.bottom, 16 + 34);
+  });
+
+  testWidgets('시작 버튼이 있으면 버튼이 안전 영역을 띄우므로 본문은 16만 띄운다', (tester) async {
+    await _pumpDetail(tester);
+    final padding = tester
+        .widget<SingleChildScrollView>(find.byType(SingleChildScrollView))
+        .padding!
+        .resolve(TextDirection.ltr);
+
+    expect(padding.bottom, 16);
   });
 
   testWidgets('뒤로가기를 누르면 목록으로 돌아간다', (tester) async {
