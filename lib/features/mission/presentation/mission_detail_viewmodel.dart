@@ -64,7 +64,8 @@ class MissionDetailViewModel extends Notifier<MissionDetailUiState> {
     } on Object {
       return false;
     } finally {
-      _setStarting(false);
+      // 대기 중에 컨테이너가 통째로 버려지면(앱 종료 등) 상태를 바꿀 수 없으므로 살아 있을 때만 되돌린다.
+      if (ref.mounted) _setStarting(false);
       keepAlive.close();
     }
   }

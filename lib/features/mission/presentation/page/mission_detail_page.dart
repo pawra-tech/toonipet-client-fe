@@ -252,6 +252,8 @@ class _DetailContentState extends ConsumerState<_DetailContent>
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    // 본문 스크롤 영역은 손잡이가 보이는 띠(20) 아래에서 시작해, 스크롤해도 글자가 손잡이에 겹치지 않는다.
+                    const SizedBox(height: _SheetHandle.visibleAreaHeight),
                     Expanded(child: _SheetBody(detail: widget.detail)),
                     // TODO(#28): 대기중·완료 미션의 상세 하단 버튼(사진 올리기·완료 표시 등) 디자인 없음. 그 전까지 버튼 없이 둔다
                     if (state.canStart || state.isStarting)
@@ -351,10 +353,10 @@ class _SheetBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      // 위: 손잡이가 보이는 영역(20) 아래로 16
+      // 위: 손잡이가 보이는 띠(20) 아래로 16
       padding: const EdgeInsets.fromLTRB(
         AppLayout.screenHorizontal,
-        _SheetHandle.visibleAreaHeight + AppPadding.p8,
+        AppPadding.p8,
         AppLayout.screenHorizontal,
         AppPadding.p8,
       ),

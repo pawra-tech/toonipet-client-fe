@@ -220,6 +220,24 @@ void main() {
       expect(_photoDim(tester), AppColors.overlayScrimHeavy);
     });
 
+    testWidgets('본문은 손잡이 띠(시트 위 20) 아래에서 스크롤해 손잡이에 겹치지 않는다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pumpDetail(tester);
+      final scroll = find.byType(SingleChildScrollView);
+
+      expect(
+        tester.getTopLeft(scroll).dy,
+        MissionDetailPage.collapsedSheetTop + 20,
+      );
+      await tester.drag(scroll, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(scroll).dy,
+        MissionDetailPage.collapsedSheetTop + 20,
+      );
+    });
+
     testWidgets('펼치는 데 350ms가 걸린다', (tester) async {
       await _pumpDetail(tester);
 
