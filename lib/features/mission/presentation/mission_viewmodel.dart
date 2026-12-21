@@ -26,6 +26,8 @@ abstract class RegionSelection with _$RegionSelection {
 /// 사용자가 고른 탭·상태 필터·지역. 화면을 떠나도 유지되어 다시 들어오면 마지막 선택을 보여 준다.
 @freezed
 abstract class MissionFilter with _$MissionFilter {
+  const MissionFilter._();
+
   const factory MissionFilter({
     @Default(MissionType.activity) MissionType tab,
 
@@ -36,6 +38,14 @@ abstract class MissionFilter with _$MissionFilter {
     // TODO(#27): 처음 진입 시 기본 지역(회원 저장 지역·현재 위치 등)은 전체 회의 후 결정
     RegionSelection? region,
   }) = _MissionFilter;
+
+  /// 이 선택으로 조회할 조건. 지역은 장소 미션에만 적용한다.
+  /// 활동 탭 조건에 지역을 넣지 않아야 지역을 바꿔도 활동 목록 캐시를 그대로 쓰고 목록 전환도 일어나지 않는다.
+  MissionQuery get query => (
+    type: tab,
+    status: status,
+    regionCode: tab == MissionType.place ? region?.code : null,
+  );
 }
 
 /// 목록이 비었을 때 보여 줄 안내 종류 (Figma 빈 상태 4종)
@@ -99,7 +109,7 @@ class MissionViewModel extends Notifier<MissionUiState> {
     final filter = ref.watch(_missionFilterProvider);
     return MissionUiState(
       filter: filter,
-      missions: ref.watch(missionsProvider(_queryOf(filter))),
+      missions: ref.watch(missionsProvider(filter.query)),
       regions: ref.watch(regionsProvider),
     );
   }
@@ -122,7 +132,7 @@ class MissionViewModel extends Notifier<MissionUiState> {
     bool needsRetry(AsyncValue<Object?> value) =>
         value.hasError && !value.isLoading;
 
-    final missions = missionsProvider(_queryOf(state.filter));
+    final missions = missionsProvider(state.filter.query);
     if (needsRetry(ref.read(missions))) ref.invalidate(missions);
     if (needsRetry(ref.read(regionsProvider))) ref.invalidate(regionsProvider);
   }
@@ -131,7 +141,7 @@ class MissionViewModel extends Notifier<MissionUiState> {
   Future<void> refresh() async {
     ref.invalidate(missionsProvider);
     try {
-      await ref.read(missionsProvider(_queryOf(state.filter)).future);
+      await ref.read(missionsProvider(state.filter.query).future);
     } on Object {
       // 실패는 missions의 AsyncError로 화면에 그려지므로 새로고침 표시만 끝낸다.
     }
@@ -139,11 +149,4 @@ class MissionViewModel extends Notifier<MissionUiState> {
 
   void _updateFilter(MissionFilter Function(MissionFilter) change) =>
       ref.read(_missionFilterProvider.notifier).update(change);
-
-  // 지역은 장소 미션에만 적용한다. 활동 탭 조건에 넣지 않아야 지역을 바꿔도 활동 목록 캐시를 그대로 쓴다.
-  static MissionQuery _queryOf(MissionFilter filter) => (
-    type: filter.tab,
-    status: filter.status,
-    regionCode: filter.tab == MissionType.place ? filter.region?.code : null,
-  );
 }

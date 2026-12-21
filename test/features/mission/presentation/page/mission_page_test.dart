@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
 import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
@@ -149,6 +150,57 @@ void main() {
       ),
       findsNWidgets(2),
     );
+  });
+
+  group('목록 전환 모션 (Figma Content Switch)', () {
+    testWidgets('칩을 바꾸면 이전 목록이 120ms 동안 사라지며 새 목록과 겹친다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpPage(tester);
+      expect(
+        tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher)).duration,
+        AppMotion.contentSwitch,
+      );
+
+      await tester.tap(_chip('완료'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      // 전환 중에는 사라지는 이전 목록(대기중 미션)이 아직 남아 있다.
+      expect(find.text('산책하러 나가기'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('산책하러 나가기'), findsNothing);
+      expect(_cardTitles(tester), ['온라인 매장 구매하기', '간식 만들어주기']);
+    });
+
+    testWidgets('같은 조건을 새로고침할 때는 전환하지 않는다', (tester) async {
+      await _pumpPage(tester);
+      final before = tester.element(find.byType(RefreshIndicator));
+
+      await tester.fling(
+        find.byType(MissionCard).first,
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.element(find.byType(RefreshIndicator)), same(before));
+    });
+
+    testWidgets('동작 줄이기가 켜져 있으면 바로 바꾼다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await _pumpPage(tester);
+
+      expect(
+        tester.widget<AnimatedSwitcher>(find.byType(AnimatedSwitcher)).duration,
+        Duration.zero,
+      );
+    });
   });
 
   group('빈 목록', () {

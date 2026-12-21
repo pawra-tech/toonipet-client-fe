@@ -6,6 +6,7 @@ import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
+import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
@@ -163,42 +164,80 @@ class _MissionList extends ConsumerWidget {
     final missions = ref.watch(
       missionViewModelProvider.select((state) => state.missions),
     );
+    final query = ref.watch(
+      missionViewModelProvider.select((state) => state.filter.query),
+    );
+    final (kind, content) = _content(context, ref, missions);
+
+    // Figma Motion `콘텐츠 전환`: 탭·칩으로 목록만 바뀔 때 120ms Dissolve(크로스페이드, 위치 이동 없음).
+    // 조회 조건이나 로딩·데이터·에러 상태가 바뀔 때만 전환하고, 같은 조건의 새로고침은 그대로 둔다.
+    return AnimatedSwitcher(
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : AppMotion.contentSwitch,
+      switchInCurve: AppMotion.curve,
+      switchOutCurve: AppMotion.curve,
+      // 기본값(가운데 정렬)이면 짧은 목록이 화면 가운데로 몰리므로 영역을 가득 채운 채 겹친다.
+      layoutBuilder: (current, previous) => Stack(
+        fit: StackFit.expand,
+        children: [...previous, ?current],
+      ),
+      child: KeyedSubtree(key: ValueKey((query, kind)), child: content),
+    );
+  }
+
+  (_ListKind, Widget) _content(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<List<Mission>> missions,
+  ) {
     final viewModel = ref.read(missionViewModelProvider.notifier);
 
     // 새로고침 중이거나 새로고침이 실패해도 이전 목록이 있으면 그대로 보여 준다.
     if (missions case AsyncValue(value: final missions?)) {
-      return RefreshIndicator(
-        color: AppColors.iconBrand,
-        onRefresh: viewModel.refresh,
-        child: missions.isEmpty
-            ? _EmptyList(onOpenRegionPanel: onOpenRegionPanel)
-            : _MissionCards(missions: missions),
+      return (
+        _ListKind.data,
+        RefreshIndicator(
+          color: AppColors.iconBrand,
+          onRefresh: viewModel.refresh,
+          child: missions.isEmpty
+              ? _EmptyList(onOpenRegionPanel: onOpenRegionPanel)
+              : _MissionCards(missions: missions),
+        ),
       );
     }
     // 다시 시도 중에는 이전 에러를 함께 가진 로딩이 오므로, 로딩을 에러보다 먼저 본다.
     if (missions.isLoading) {
       // TODO(#27): 미션 목록 로딩 화면 디자인 없음. 그 전까지 기본 인디케이터로 임시 처리
-      return const Center(
-        child: CircularProgressIndicator(color: AppColors.iconBrand),
+      return (
+        _ListKind.loading,
+        const Center(
+          child: CircularProgressIndicator(color: AppColors.iconBrand),
+        ),
       );
     }
     // TODO(#27): 미션 목록 에러 화면 디자인 없음. 공통 빈 상태 컴포넌트로 임시 처리
     // 작은 화면·큰 글씨에서 다시 시도 버튼이 바텀내비에 가리지 않도록 스크롤 안에 두고 그 높이만큼 띄운다.
-    return ListView(
-      padding: EdgeInsets.only(
-        bottom: AppLayout.groupGap + MediaQuery.paddingOf(context).bottom,
-      ),
-      children: [
-        AppEmptyState(
-          title: '미션을 불러오지 못했어요',
-          description: '잠시 후 다시 시도해 주세요.',
-          actionLabel: '다시 시도',
-          onAction: viewModel.retry,
+    return (
+      _ListKind.error,
+      ListView(
+        padding: EdgeInsets.only(
+          bottom: AppLayout.groupGap + MediaQuery.paddingOf(context).bottom,
         ),
-      ],
+        children: [
+          AppEmptyState(
+            title: '미션을 불러오지 못했어요',
+            description: '잠시 후 다시 시도해 주세요.',
+            actionLabel: '다시 시도',
+            onAction: viewModel.retry,
+          ),
+        ],
+      ),
     );
   }
 }
+
+enum _ListKind { data, loading, error }
 
 class _MissionCards extends StatelessWidget {
   const _MissionCards({required this.missions});
