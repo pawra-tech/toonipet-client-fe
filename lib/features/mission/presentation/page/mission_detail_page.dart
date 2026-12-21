@@ -203,12 +203,29 @@ class _DetailContentState extends ConsumerState<_DetailContent>
               MissionDetailPage.collapsedSheetTop +
               MissionDetailPage._sheetRadius,
           child: ExcludeSemantics(
-            child: Image(
-              image: imageProviderFromUrl(widget.detail.imageUrl),
-              fit: BoxFit.cover,
-              // TODO(#28): 이미지 로드 실패 시 대체 화면 디자이너 확인. 그 전까지는 빈 회색 칸
-              errorBuilder: (context, error, stackTrace) =>
-                  const ColoredBox(color: AppColors.surfaceTertiary),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Image(
+                  image: imageProviderFromUrl(widget.detail.imageUrl),
+                  fit: BoxFit.cover,
+                  // TODO(#28): 이미지 로드 실패 시 대체 화면 디자이너 확인. 그 전까지는 빈 회색 칸
+                  errorBuilder: (context, error, stackTrace) =>
+                      const ColoredBox(color: AppColors.surfaceTertiary),
+                ),
+                // Figma: 사진 위 딤은 접힘 overlay-dim-subtle → 펼침 overlay-scrim-heavy.
+                // 끄는 동안에는 시트 위치만큼 두 값 사이를 오간다.
+                AnimatedBuilder(
+                  animation: _sheet,
+                  builder: (context, _) => ColoredBox(
+                    color: Color.lerp(
+                      AppColors.overlayDimSubtle,
+                      AppColors.overlayScrimHeavy,
+                      _sheet.value,
+                    )!,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

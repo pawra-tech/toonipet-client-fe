@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
+import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
@@ -88,6 +89,23 @@ Future<void> _pumpDetail(
 }
 
 Finder _handle(String label) => find.bySemanticsLabel(label);
+
+/// 사진 위에 덮인 딤 색 (사진과 같은 Stack 안의 ColoredBox)
+Color _photoDim(WidgetTester tester) => tester
+    .widget<ColoredBox>(
+      find
+          .descendant(
+            of: find
+                .ancestor(
+                  of: find.byType(Image),
+                  matching: find.byType(Stack),
+                )
+                .first,
+            matching: find.byType(ColoredBox),
+          )
+          .last,
+    )
+    .color;
 
 /// 시트 위 끝 = 손잡이 영역 위 끝
 double _sheetTop(WidgetTester tester) => tester
@@ -182,6 +200,24 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(_sheetTop(tester), MissionDetailPage.expandedSheetTop);
+    });
+
+    testWidgets('사진 위 딤은 접힘 overlay-dim-subtle, 펼침 overlay-scrim-heavy다', (
+      tester,
+    ) async {
+      await _pumpDetail(tester);
+      expect(_photoDim(tester), AppColors.overlayDimSubtle);
+
+      await tester.tap(_handle('미션 설명 펼치기'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 175));
+      // 펼치는 도중에는 두 값 사이
+      final midway = _photoDim(tester);
+      expect(midway, isNot(AppColors.overlayDimSubtle));
+      expect(midway, isNot(AppColors.overlayScrimHeavy));
+
+      await tester.pumpAndSettle();
+      expect(_photoDim(tester), AppColors.overlayScrimHeavy);
     });
 
     testWidgets('펼치는 데 350ms가 걸린다', (tester) async {
