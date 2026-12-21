@@ -103,7 +103,7 @@ void main() {
 
     viewModel.selectTab(MissionType.place);
     await _settle();
-    expect(_missionIds(container), [11, 12, 13, 14, 15]);
+    expect(_missionIds(container), [11, 12, 13, 14, 15, 16, 17, 18]);
 
     viewModel.selectStatus(MissionStatus.completed);
     await _settle();
@@ -111,7 +111,7 @@ void main() {
 
     viewModel.selectStatus(null);
     await _settle();
-    expect(_missionIds(container), [11, 12, 13, 14, 15]);
+    expect(_missionIds(container), [11, 12, 13, 14, 15, 16, 17, 18]);
   });
 
   test('장소 탭에서는 고른 지역으로 거른다 (시·군·구 / 시·도 전체)', () async {
@@ -122,11 +122,11 @@ void main() {
         const RegionSelection(province: _incheon, district: _yeonsu),
       );
     await _settle();
-    expect(_missionIds(container), [11, 12, 14]);
+    expect(_missionIds(container), [11, 12, 14, 16]);
 
     viewModel.selectRegion(const RegionSelection(province: _incheon));
     await _settle();
-    expect(_missionIds(container), [11, 12, 13, 14]);
+    expect(_missionIds(container), [11, 12, 13, 14, 16, 17]);
   });
 
   test('활동 탭에서는 지역을 바꿔도 조회 조건에 넣지 않아 다시 부르지 않는다', () async {

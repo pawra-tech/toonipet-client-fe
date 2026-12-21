@@ -53,15 +53,15 @@ void main() {
   test('장소 미션은 시·군·구 코드면 그 구만, 시·도 코드면 시·도 전체를 거른다', () async {
     expect(
       await fetchIds(type: MissionType.place, regionCode: '28185'),
-      [11, 12, 14],
+      [11, 12, 14, 16],
     );
     expect(
       await fetchIds(type: MissionType.place, regionCode: '28'),
-      [11, 12, 13, 14],
+      [11, 12, 13, 14, 16, 17],
     );
     expect(
       await fetchIds(type: MissionType.place),
-      [11, 12, 13, 14, 15],
+      [11, 12, 13, 14, 15, 16, 17, 18],
     );
   });
 

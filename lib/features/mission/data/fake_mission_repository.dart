@@ -124,6 +124,42 @@ class FakeMissionRepository implements MissionRepository {
       ),
       '11440',
     ),
+    (
+      Mission(
+        id: 16,
+        type: MissionType.place,
+        title: '펫 동반 식당 방문하기',
+        summary: '반려동물과 함께 식사할 수 있는 곳을 찾아가 보세요',
+        imageUrl: _imageUrl,
+        status: MissionStatus.available,
+        rewardXp: 150,
+      ),
+      '28185',
+    ),
+    (
+      Mission(
+        id: 17,
+        type: MissionType.place,
+        title: '애견 수영장 가기',
+        summary: '전용 수영장에서 신나게 물놀이해요',
+        imageUrl: _imageUrl,
+        status: MissionStatus.inProgress,
+        rewardXp: 180,
+      ),
+      '28237',
+    ),
+    (
+      Mission(
+        id: 18,
+        type: MissionType.place,
+        title: '펫 사진 스튜디오 촬영하기',
+        summary: '전문 스튜디오에서 기념 사진을 남겨 보세요',
+        imageUrl: _imageUrl,
+        status: MissionStatus.available,
+        rewardXp: 200,
+      ),
+      '11680',
+    ),
   ];
 
   @override

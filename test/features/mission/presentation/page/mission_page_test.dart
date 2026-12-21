@@ -133,7 +133,7 @@ void main() {
 
     await tester.tap(find.text('장소 미션'));
     await tester.pumpAndSettle();
-    expect(_cardTitles(tester), hasLength(5));
+    expect(_cardTitles(tester), hasLength(8));
 
     await tester.tap(_chip('완료'));
     await tester.pumpAndSettle();
