@@ -29,7 +29,7 @@ class AppBottomNav extends StatefulWidget {
   static const height = 62.0;
   static const _padding = AppPadding.p2;
 
-  /// 화면 아래 시스템 여백이 없을 때(Android 3버튼 내비 등) 바와 화면 끝 사이 최소 간격.
+  /// 화면 아래 시스템 여백이 없을 때(제스처 바를 숨긴 기기 등) 바와 화면 끝 사이 최소 간격.
   /// iPhone 홈 인디케이터(34)처럼 시스템 여백이 더 크면 그 값을 쓴다.
   // TODO(#20): Figma는 iPhone 기준(홈 인디케이터 위)만 있음. 시스템 여백 없는 기기의 간격 디자이너 확인
   static const minBottomGap = AppSpacing.s6;

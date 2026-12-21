@@ -80,7 +80,7 @@ void main() {
       return 844 - bar.bottom;
     }
 
-    testWidgets('시스템 여백이 없으면(Android 3버튼 등) 최소 간격만큼 띄운다', (tester) async {
+    testWidgets('시스템 여백이 없으면 최소 간격만큼 띄운다', (tester) async {
       expect(await gapBelowBar(tester, 0), AppBottomNav.minBottomGap);
     });
 

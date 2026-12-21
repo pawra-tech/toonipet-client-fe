@@ -12,6 +12,12 @@ abstract final class AppTheme {
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark, // Android 아이콘 색
     statusBarBrightness: Brightness.light, // iOS는 "배경이 밝다"로 지정해야 아이콘이 어두워진다
+    // Android 하단 시스템 내비게이션 바도 투명하게 해 앱 배경이 그 아래까지 이어지게 한다 (edge-to-edge).
+    // 기본값이면 Android 15+ 3버튼 내비에 반투명 회색 막이 깔려, 그 바로 위에 놓인 바텀내비가 시스템 바에 붙어 보인다.
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
   );
 
   static final light = ThemeData(
