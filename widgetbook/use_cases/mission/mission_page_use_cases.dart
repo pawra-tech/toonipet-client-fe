@@ -66,7 +66,13 @@ Widget _playground(BuildContext context) {
       regionsProvider.overrideWith((ref) => regions.fetchRegions()),
       missionViewModelProvider.overrideWith(MissionViewModel.new),
     ],
-    child: const _ShellPreview(),
+    // 앱에서는 Shell을 라우터의 Navigator가 감싼다. Widgetbook에서도 Navigator로 감싸야 지역 패널·딤이
+    // Widgetbook 화면 전체가 아니라 기기 프레임 안에만 뜬다.
+    child: Navigator(
+      onGenerateRoute: (_) => PageRouteBuilder<void>(
+        pageBuilder: (_, _, _) => const _ShellPreview(),
+      ),
+    ),
   );
 }
 

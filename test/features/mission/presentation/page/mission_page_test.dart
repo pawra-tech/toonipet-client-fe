@@ -13,6 +13,8 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_repository.da
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
 
 /// 호출 수를 세고, [failFirst]면 첫 호출만 실패하고, [isEmpty]면 빈 목록을 돌려주는 레포지토리
 class _CountingMissionRepository implements MissionRepository {
@@ -253,6 +255,100 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(repository.calls, 2);
+  });
+
+  group('지역 선택 패널', () {
+    RegionSelectButton regionButton(WidgetTester tester) =>
+        tester.widget<RegionSelectButton>(find.byType(RegionSelectButton));
+
+    Future<void> openPanel(WidgetTester tester) async {
+      await tester.tap(find.byType(RegionSelectButton));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('지역 버튼을 누르면 패널이 열리고 버튼이 열림 모양이 된다', (tester) async {
+      await _pumpPage(tester);
+      expect(regionButton(tester).isOpen, isFalse);
+
+      await openPanel(tester);
+
+      expect(find.byType(RegionSelectPanel), findsOneWidget);
+      expect(regionButton(tester).isOpen, isTrue);
+    });
+
+    testWidgets('지역을 골라 적용하면 닫히고 헤더 문구와 장소 목록이 바뀐다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await _pumpPage(tester);
+      await tester.tap(find.text('장소 미션'));
+      await tester.pumpAndSettle();
+
+      await openPanel(tester);
+      await tester.tap(find.text('인천'));
+      await tester.pump();
+      await tester.tap(find.text('연수구'));
+      await tester.pump();
+      await tester.tap(find.text('적용하기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(regionButton(tester).isOpen, isFalse);
+      expect(regionButton(tester).label, '인천 연수구');
+      expect(_cardTitles(tester), [
+        '업장 이용하기',
+        '애견카페 방문하기',
+        '펫 미용실 방문하기',
+        '펫 동반 식당 방문하기',
+      ]);
+    });
+
+    testWidgets('딤을 누르면 적용하지 않고 닫는다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+      await tester.tap(find.text('종로구'));
+      await tester.pump();
+
+      // 딤 중앙은 패널에 가려지므로 패널 아래 빈 곳(화면 맨 아래)을 누른다.
+      final screen = tester.getSize(find.byType(MaterialApp));
+      await tester.tapAt(Offset(screen.width / 2, screen.height - 4));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(regionButton(tester).label, '지역 선택');
+    });
+
+    testWidgets('헤더 지역 버튼을 다시 누르면 닫는다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+
+      await tester.tapAt(tester.getCenter(find.byType(RegionSelectButton)));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(regionButton(tester).isOpen, isFalse);
+    });
+
+    testWidgets('뒤로가기로 닫는다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+    });
+
+    testWidgets('장소 미션 빈 상태의 다른 지역 보기로도 연다', (tester) async {
+      await _pumpPage(tester, missions: const _EmptyMissionRepository());
+      await tester.tap(find.text('장소 미션'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('다른 지역 보기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsOneWidget);
+    });
   });
 
   testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {

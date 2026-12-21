@@ -10,6 +10,7 @@ import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/region_select_panel_route.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_tab_bar.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
@@ -17,23 +18,46 @@ import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_
 /// 미션 탭 목록 화면. Scaffold와 바텀내비는 Shell(`AppShellScaffold`)이 붙인다.
 ///
 /// 헤더·탭은 흰 배경으로 고정하고, 상태 칩 아래 목록만 스크롤한다.
-class MissionPage extends StatelessWidget {
+class MissionPage extends ConsumerStatefulWidget {
   const MissionPage({super.key});
 
   @override
+  ConsumerState<MissionPage> createState() => _MissionPageState();
+}
+
+class _MissionPageState extends ConsumerState<MissionPage> {
+  /// 지역 패널이 떠 있는 동안 헤더의 지역 버튼을 열림 모양으로 보여 준다.
+  bool _isRegionPanelOpen = false;
+
+  /// 헤더 지역 버튼과 장소 미션 빈 상태의 "다른 지역 보기"가 함께 쓴다.
+  Future<void> _openRegionPanel() async {
+    if (_isRegionPanelOpen) return;
+    setState(() => _isRegionPanelOpen = true);
+    final result = await showRegionSelectPanel(context);
+    if (!mounted) return;
+    setState(() => _isRegionPanelOpen = false);
+    if (result != null) {
+      ref.read(missionViewModelProvider.notifier).selectRegion(result.region);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
+    return ColoredBox(
       color: AppColors.surfaceSubtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // 탭 화면에는 Scaffold가 없어(Shell이 하나만 둠) appBar 자리 대신 맨 위에 헤더를 놓는다.
           // 헤더(AppBar)가 상태바 여백을 직접 채우므로 SafeArea로 감싸지 않는다.
-          _Header(),
-          ColoredBox(color: AppColors.surfacePrimary, child: _Tabs()),
-          SizedBox(height: AppLayout.groupGap),
-          _StatusChips(),
-          Expanded(child: _MissionList()),
+          _Header(
+            isRegionPanelOpen: _isRegionPanelOpen,
+            onRegionTap: _openRegionPanel,
+          ),
+          const ColoredBox(color: AppColors.surfacePrimary, child: _Tabs()),
+          const SizedBox(height: AppLayout.groupGap),
+          const _StatusChips(),
+          Expanded(child: _MissionList(onOpenRegionPanel: _openRegionPanel)),
         ],
       ),
     );
@@ -42,7 +66,10 @@ class MissionPage extends StatelessWidget {
 
 /// "미션" 제목과 지역 선택 버튼
 class _Header extends ConsumerWidget {
-  const _Header();
+  const _Header({required this.isRegionPanelOpen, required this.onRegionTap});
+
+  final bool isRegionPanelOpen;
+  final VoidCallback onRegionTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,8 +85,8 @@ class _Header extends ConsumerWidget {
           child: RegionSelectButton(
             // TODO(#27): 지역을 고르기 전 문구와 처음 기본 지역은 전체 회의 후 결정
             label: region?.label ?? '지역 선택',
-            // TODO(#27): 지역 선택 시트 연결
-            onTap: () {},
+            isOpen: isRegionPanelOpen,
+            onTap: onRegionTap,
           ),
         ),
       ],
@@ -127,7 +154,9 @@ class _StatusChips extends ConsumerWidget {
 }
 
 class _MissionList extends ConsumerWidget {
-  const _MissionList();
+  const _MissionList({required this.onOpenRegionPanel});
+
+  final VoidCallback onOpenRegionPanel;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -142,7 +171,7 @@ class _MissionList extends ConsumerWidget {
         color: AppColors.iconBrand,
         onRefresh: viewModel.refresh,
         child: missions.isEmpty
-            ? const _EmptyList()
+            ? _EmptyList(onOpenRegionPanel: onOpenRegionPanel)
             : _MissionCards(missions: missions),
       );
     }
@@ -245,7 +274,9 @@ MissionCardStatus cardStatusOf(MissionStatus status) => switch (status) {
 
 /// 빈 목록 안내 4종. 당겨서 새로고침이 되도록 스크롤 안에 둔다.
 class _EmptyList extends ConsumerWidget {
-  const _EmptyList();
+  const _EmptyList({required this.onOpenRegionPanel});
+
+  final VoidCallback onOpenRegionPanel;
 
   /// Figma 실측: 상태 칩 아래 60 뒤에 빈 상태 컴포넌트(자체 위 패딩 52)가 온다.
   static const _topGap = AppSpacing.s21;
@@ -262,8 +293,7 @@ class _EmptyList extends ConsumerWidget {
         title: '이 지역에는 아직 장소 미션이 없어요',
         description: '해당 지역에 제휴 업장이 생기면\n장소 미션을 알려드릴게요.',
         actionLabel: '다른 지역 보기',
-        // TODO(#27): 지역 선택 시트 연결
-        onAction: () {},
+        onAction: onOpenRegionPanel,
       ),
       MissionEmptyReason.noActivityMission => const AppEmptyState(
         title: '아직 활동 미션이 없어요',
