@@ -1,29 +1,17 @@
+export 'package:toonipet_client_fe/core/route/app_routes.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/route/app_page_transitions.dart';
+import 'package:toonipet_client_fe/core/route/app_routes.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_placeholder_page.dart';
-
-/// 앱 라우트 경로. 화면 이동은 문자열을 직접 쓰지 않고 이 상수로 한다.
-abstract final class AppRoutes {
-  static const home = '/home';
-  static const mission = '/mission';
-  static const shop = '/shop';
-  static const my = '/my';
-
-  /// 미션 상세 (바텀내비를 가리는 전체 화면)
-  static String missionDetail(int missionId) => '$mission/$missionId';
-
-  /// 미션 시작 뒤 사진 업로드
-  static String missionUpload(int missionId) =>
-      '${missionDetail(missionId)}/upload';
-}
 
 /// 바텀내비 탭 목록. 순서는 아래 [appRouterProvider]의 브랜치 순서와 같아야 하며,
 /// 0번(홈)은 Android 뒤로가기가 도착하는 탭이다.
@@ -96,11 +84,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       // Shell 바깥(최상위 Navigator)에 두어 바텀내비를 가린 채 탭 화면 위로 push한다.
       GoRoute(
         path: '${AppRoutes.mission}/:id',
+        // 숫자가 아닌 ID(잘못된 딥링크 등)로 들어오면 오류 대신 미션 목록으로 보낸다.
+        redirect: (context, state) =>
+            _missionIdOf(state) == null ? AppRoutes.mission : null,
         pageBuilder: (context, state) => pushTransitionPage(
           key: state.pageKey,
-          child: MissionDetailPage(
-            missionId: int.parse(state.pathParameters['id']!),
-          ),
+          child: MissionDetailPage(missionId: _missionIdOf(state)!),
         ),
         routes: [
           GoRoute(
@@ -117,3 +106,6 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(router.dispose);
   return router;
 });
+
+int? _missionIdOf(GoRouterState state) =>
+    int.tryParse(state.pathParameters['id'] ?? '');

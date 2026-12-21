@@ -5,7 +5,7 @@ import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
 import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
-import 'package:toonipet_client_fe/core/route/app_router.dart';
+import 'package:toonipet_client_fe/core/route/app_routes.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';

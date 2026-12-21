@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
@@ -393,5 +394,16 @@ void main() {
       );
       expect(card.status, MissionCardStatus.waiting);
     });
+  });
+
+  testWidgets('숫자가 아닌 미션 ID 주소로 들어오면 오류 없이 미션 목록으로 보낸다', (tester) async {
+    await _pumpApp(tester);
+
+    GoRouter.of(tester.element(find.byType(AppBottomNav))).go('/mission/abc');
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(MissionDetailPage), findsNothing);
+    expect(find.byType(MissionPage), findsOneWidget);
   });
 }
