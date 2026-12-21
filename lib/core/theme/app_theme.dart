@@ -12,7 +12,18 @@ abstract final class AppTheme {
     statusBarColor: Colors.transparent,
     statusBarIconBrightness: Brightness.dark, // Android 아이콘 색
     statusBarBrightness: Brightness.light, // iOS는 "배경이 밝다"로 지정해야 아이콘이 어두워진다
+    // Android 하단 시스템 내비게이션 바도 투명하게 해 앱 배경이 그 아래까지 이어지게 한다 (edge-to-edge).
+    // 기본값이면 Android 15+ 3버튼 내비에 반투명 회색 막이 깔려, 그 바로 위에 놓인 바텀내비가 시스템 바에 붙어 보인다.
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarDividerColor: Colors.transparent,
+    systemNavigationBarIconBrightness: Brightness.dark,
+    systemNavigationBarContrastEnforced: false,
   );
+
+  /// 앱 시작 시 시스템 바 표시 방식. Android 14 이하도 15+처럼 시스템 바 아래까지 그린다
+  /// (하단 여백은 SafeArea·바텀내비가 시스템 여백만큼 띄운다).
+  static Future<void> applySystemUiMode() =>
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   static final light = ThemeData(
     brightness: Brightness.light,

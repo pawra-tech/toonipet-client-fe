@@ -8,6 +8,7 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 
 /// Figma `공통 컴포넌트 › Header`. 화면마다 `Scaffold.appBar`에 넣어 쓴다.
+/// 바텀내비 탭 화면처럼 Scaffold가 없는 곳에서는 appBar 대신 화면 맨 위에 그대로 놓는다(상태바 여백을 직접 채움).
 ///
 /// AppBar는 상태바 여백·상태바 아이콘 색 처리용 껍데기로만 쓰고, 내용 배치는 직접 그린다.
 /// - 기본: 뒤로가기(선택) + 제목 + 오른쪽 액션 (Figma Type=Icon / Button)
@@ -34,7 +35,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   // TODO(#6): 로고 파일을 받으면 경로 확정
   final String? logo;
 
-  /// 아이콘 액션은 최대 3개, 텍스트 액션은 1개만 쓴다 (Figma 기준).
+  /// 아이콘 액션은 최대 3개, 텍스트·커스텀 액션은 1개만 단독으로 쓴다 (Figma 기준 + 커스텀 확장).
   final List<AppHeaderAction> actions;
 
   // 아이콘(24)을 그대로 누르기엔 작아서 좌우로 터치 영역을 넓힌다.
@@ -51,7 +52,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(_isValidActions, '아이콘 액션은 최대 3개, 텍스트 액션은 1개만 단독으로 쓸 수 있습니다.');
+    assert(
+      _isValidActions,
+      '아이콘 액션은 최대 3개, 텍스트·커스텀 액션은 1개만 단독으로 쓸 수 있습니다.',
+    );
 
     return AppBar(
       // 헤더 배경을 토큰으로 고정한다. 상태바 스타일은 AppTheme.appBarTheme이 정한다.
@@ -68,12 +72,14 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       titleSpacing: 0,
       title: SizedBox(
         height: height,
-        child: Row(
-          children: [
-            ..._buildLeading(),
-            Expanded(child: title == null ? _buildLogo() : _buildTitle()),
-            ..._buildActions(),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) => Row(
+            children: [
+              ..._buildLeading(),
+              Expanded(child: title == null ? _buildLogo() : _buildTitle()),
+              ..._buildActions(headerWidth: constraints.maxWidth),
+            ],
+          ),
         ),
       ),
     );
@@ -81,9 +87,9 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   bool get _isValidActions {
     final iconCount = actions.whereType<AppHeaderIconAction>().length;
-    final textCount = actions.whereType<AppHeaderTextAction>().length;
-    return (textCount == 0 && iconCount <= 3) ||
-        (textCount == 1 && iconCount == 0);
+    final singleCount = actions.length - iconCount;
+    return (singleCount == 0 && iconCount <= 3) ||
+        (singleCount == 1 && iconCount == 0);
   }
 
   List<Widget> _buildLeading() {
@@ -139,9 +145,31 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   static const _logoHeight = 24.0;
   static const _logoPlaceholderWidth = 74.0;
 
-  List<Widget> _buildActions() {
+  // 커스텀 액션은 내용 크기만큼만 차지하고(짧은 제목 옆 빈 공간을 쓰도록) 헤더 폭의 70%까지 늘어난다.
+  // 제목은 남은 폭(30%에서 좌우 여백 16씩과 간격 8을 뺀 만큼, 390 기준 약 77)을 쓰고, 둘 사이는 최소 8을 띄운다.
+  static const _customActionMaxWidthFactor = 0.7;
+  static const _customActionGap = AppSpacing.s4;
+
+  List<Widget> _buildActions({required double headerWidth}) {
     if (actions.isEmpty) {
       return const [SizedBox(width: AppLayout.screenHorizontal)];
+    }
+
+    if (actions case [final AppHeaderCustomAction action]) {
+      return [
+        const SizedBox(width: _customActionGap),
+        // 상한 안에서 넘치면 자식이 말줄임 등으로 줄인다.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: headerWidth * _customActionMaxWidthFactor,
+          ),
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: _maxTitleTextScale,
+            child: action.child,
+          ),
+        ),
+        const SizedBox(width: AppLayout.screenHorizontal),
+      ];
     }
 
     if (actions case [final AppHeaderTextAction action]) {
@@ -258,6 +286,12 @@ sealed class AppHeaderAction {
     required String label,
     required VoidCallback onTap,
   }) = AppHeaderTextAction;
+
+  /// 아이콘·텍스트 버튼으로 표현할 수 없는 요소(예: 미션 화면의 지역 선택 버튼). 오른쪽 여백 16 안쪽에 놓고,
+  /// 내용 크기만큼(헤더 폭의 70%까지) 차지하며 제목과는 최소 8을 띄운다. 더 좁아지면 [child]가 말줄임 등으로 줄인다.
+  /// 탭 처리·스크린 리더 문구는 [child]가 직접 갖는다. Figma Header 컴포넌트에 없는 확장이라 꼭 필요할 때만 쓴다.
+  const factory AppHeaderAction.custom({required Widget child}) =
+      AppHeaderCustomAction;
 }
 
 final class AppHeaderIconAction extends AppHeaderAction {
@@ -277,4 +311,10 @@ final class AppHeaderTextAction extends AppHeaderAction {
 
   final String label;
   final VoidCallback onTap;
+}
+
+final class AppHeaderCustomAction extends AppHeaderAction {
+  const AppHeaderCustomAction({required this.child});
+
+  final Widget child;
 }

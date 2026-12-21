@@ -91,6 +91,129 @@ void main() {
     expect(count, 1);
   });
 
+  testWidgets('커스텀 액션은 오른쪽 여백 16 안쪽에 그대로 놓고 누르면 자식이 처리한다', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    var count = 0;
+    const key = Key('custom');
+    await tester.pumpWidget(
+      _scaffold(
+        AppHeader(
+          title: '미션',
+          actions: [
+            AppHeaderAction.custom(
+              child: GestureDetector(
+                key: key,
+                behavior: HitTestBehavior.opaque,
+                onTap: () => count++,
+                child: const SizedBox(width: 120, height: 32),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final rect = tester.getRect(find.byKey(key));
+    expect(390 - rect.right, AppLayout.screenHorizontal);
+    expect(rect.size, const Size(120, 32));
+    await tester.tap(find.byKey(key));
+    expect(count, 1);
+  });
+
+  testWidgets('커스텀 액션이 넓으면 제목과 폭을 나눠 넘치지 않는다', (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _scaffold(
+        const AppHeader(
+          title: '미션',
+          actions: [
+            AppHeaderAction.custom(
+              child: Text(
+                '아주 긴 지역 이름이 들어간 버튼 문구입니다 아주 길어요',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('미션'), findsOneWidget);
+  });
+
+  testWidgets('짧은 제목 옆에서는 커스텀 액션이 절반보다 넓게 내용 크기만큼 차지한다', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const key = Key('custom');
+    await tester.pumpWidget(
+      _scaffold(
+        const AppHeader(
+          title: '미션',
+          actions: [
+            AppHeaderAction.custom(child: SizedBox(key: key, width: 250)),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.getSize(find.byKey(key)).width, 250);
+    expect(390 - tester.getRect(find.byKey(key)).right, 16);
+  });
+
+  testWidgets('제목과 커스텀 액션이 모두 길면 액션은 헤더 폭의 70%까지, 둘 사이는 8 이상 띄운다', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const key = Key('custom');
+    await tester.pumpWidget(
+      _scaffold(
+        const AppHeader(
+          title: '아주 긴 화면 제목이 들어가는 경우입니다 아주 길어요',
+          actions: [
+            AppHeaderAction.custom(child: SizedBox(key: key, width: 1000)),
+          ],
+        ),
+      ),
+    );
+
+    final action = tester.getRect(find.byKey(key));
+    final title = tester.getRect(
+      find.text('아주 긴 화면 제목이 들어가는 경우입니다 아주 길어요'),
+    );
+    expect(action.width, closeTo(390 * 0.7, 0.01));
+    expect(action.left - title.right, greaterThanOrEqualTo(8));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('커스텀 액션은 다른 액션과 함께 쓸 수 없다', (tester) async {
+    await tester.pumpWidget(
+      _scaffold(
+        AppHeader(
+          title: '미션',
+          actions: [
+            const AppHeaderAction.custom(child: SizedBox()),
+            AppHeaderAction.icon(
+              icon: AppIcons.menu,
+              onTap: () {},
+              semanticLabel: '메뉴',
+            ),
+          ],
+        ),
+      ),
+    );
+
+    expect(tester.takeException(), isAssertionError);
+  });
+
   testWidgets('로고형은 제목과 뒤로가기 없이 그린다', (tester) async {
     await tester.pumpWidget(_scaffold(const AppHeader.logo()));
 

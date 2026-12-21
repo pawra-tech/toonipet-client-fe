@@ -61,6 +61,34 @@ void main() {
     expect(tester.getSize(_item('홈')).width, tester.getSize(_item('마이')).width);
   });
 
+  group('화면 아래 간격', () {
+    Future<double> gapBelowBar(WidgetTester tester, double systemInset) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = FakeViewPadding(bottom: systemInset);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(_app());
+
+      final bar = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AppBottomNav),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      return 844 - bar.bottom;
+    }
+
+    testWidgets('시스템 여백이 없으면 최소 간격만큼 띄운다', (tester) async {
+      expect(await gapBelowBar(tester, 0), AppBottomNav.minBottomGap);
+    });
+
+    testWidgets('시스템 여백이 더 크면(iPhone 홈 인디케이터) 그 위에 놓인다', (tester) async {
+      expect(await gapBelowBar(tester, 34), 34);
+    });
+  });
+
   testWidgets('선택된 탭만 Fill 아이콘이고 아이콘·라벨이 Figma 위치에 놓인다', (tester) async {
     await tester.pumpWidget(_app(currentIndex: 1));
 

@@ -9,6 +9,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // 모든 화면을 세로 기준으로 설계하므로 세로로 고정한다.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+  await AppTheme.applySystemUiMode();
   runApp(const ProviderScope(retry: appProviderRetry, child: MyApp()));
 }
 

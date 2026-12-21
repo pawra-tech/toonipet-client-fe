@@ -56,18 +56,45 @@ class AppShellScaffold extends StatelessWidget {
   final ValueChanged<int> onTap;
   final Widget body;
 
+  /// 탭 화면에서 바텀내비까지 덮는 패널·딤을 띄울 Navigator (Shell을 감싸는 Navigator).
+  ///
+  /// 탭 화면의 `Navigator.of`는 탭(브랜치) 안의 Navigator라 바텀내비를 덮지 못하고,
+  /// 최상위 Navigator는 Widgetbook처럼 Shell이 더 큰 앱 안에 있을 때 그 앱 전체를 덮는다.
+  /// Shell 밖(단독 위젯 테스트 등)에서는 최상위 Navigator를 쓴다.
+  static NavigatorState overlayNavigatorOf(BuildContext context) {
+    final scope = context
+        .getInheritedWidgetOfExactType<_ShellOverlayNavigatorScope>();
+    return scope?.navigator ?? Navigator.of(context, rootNavigator: true);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      // 플로팅 바텀내비 뒤로 탭 화면 배경이 이어지도록 body를 바 아래까지 늘린다.
-      // 이때 탭 화면의 MediaQuery 하단 padding에 바텀내비 높이가 더해진다.
-      extendBody: true,
-      body: body,
-      bottomNavigationBar: AppBottomNav(
-        destinations: destinations,
-        currentIndex: currentIndex,
-        onTap: onTap,
+    return _ShellOverlayNavigatorScope(
+      navigator: Navigator.of(context),
+      child: Scaffold(
+        // 플로팅 바텀내비 뒤로 탭 화면 배경이 이어지도록 body를 바 아래까지 늘린다.
+        // 이때 탭 화면의 MediaQuery 하단 padding에 바텀내비 높이가 더해진다.
+        extendBody: true,
+        body: body,
+        bottomNavigationBar: AppBottomNav(
+          destinations: destinations,
+          currentIndex: currentIndex,
+          onTap: onTap,
+        ),
       ),
     );
   }
+}
+
+class _ShellOverlayNavigatorScope extends InheritedWidget {
+  const _ShellOverlayNavigatorScope({
+    required this.navigator,
+    required super.child,
+  });
+
+  final NavigatorState navigator;
+
+  @override
+  bool updateShouldNotify(_ShellOverlayNavigatorScope oldWidget) =>
+      navigator != oldWidget.navigator;
 }

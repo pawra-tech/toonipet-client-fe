@@ -21,7 +21,7 @@ Widget _wrap({
         alignment: Alignment.topCenter,
         child: MissionCard(
           title: title,
-          description: '간단하게 산책하러 가볼까요?',
+          summary: '간단하게 산책하러 가볼까요?',
           rewardPoint: 160,
           thumbnail: thumbnail ?? testImage,
           status: status,

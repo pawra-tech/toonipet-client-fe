@@ -22,8 +22,8 @@ Widget _playground(BuildContext context) {
     ),
     child: MissionCard(
       title: context.knobs.string(label: 'title', initialValue: '산책하러 나가기'),
-      description: context.knobs.string(
-        label: 'description',
+      summary: context.knobs.string(
+        label: 'summary',
         initialValue: '간단하게 산책하러 가볼까요?',
       ),
       rewardPoint: context.knobs.int.input(
@@ -53,7 +53,7 @@ Widget _states(BuildContext context) {
         for (final status in MissionCardStatus.values)
           MissionCard(
             title: '산책하러 나가기',
-            description: '간단하게 산책하러 가볼까요?',
+            summary: '간단하게 산책하러 가볼까요?',
             rewardPoint: 160,
             status: status,
             thumbnail: missionSampleImage,
