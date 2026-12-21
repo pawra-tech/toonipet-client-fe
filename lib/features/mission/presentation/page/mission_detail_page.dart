@@ -42,7 +42,10 @@ class MissionDetailPage extends ConsumerWidget {
       backgroundColor: AppColors.surfacePrimary,
       body: Stack(
         children: [
-          if (detail case AsyncValue(value: final detail?))
+          if (detail case AsyncValue(
+            hasValue: true,
+            requireValue: final detail,
+          ))
             _DetailContent(detail: detail, missionId: missionId)
           // 다시 시도 중에는 이전 에러를 함께 가진 로딩이 오므로, 로딩을 에러보다 먼저 본다.
           else if (detail.isLoading)

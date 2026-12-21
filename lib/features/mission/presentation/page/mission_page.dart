@@ -225,7 +225,10 @@ class _MissionListState extends ConsumerState<_MissionList> {
     final viewModel = ref.read(missionViewModelProvider.notifier);
 
     // 새로고침 중이거나 새로고침이 실패해도 이전 목록이 있으면 그대로 보여 준다.
-    if (missions case AsyncValue(value: final missions?)) {
+    if (missions case AsyncValue(
+      hasValue: true,
+      requireValue: final missions,
+    )) {
       return (
         _ListKind.data,
         RefreshIndicator(
