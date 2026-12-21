@@ -34,7 +34,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   // TODO(#6): 로고 파일을 받으면 경로 확정
   final String? logo;
 
-  /// 아이콘 액션은 최대 3개, 텍스트 액션은 1개만 쓴다 (Figma 기준).
+  /// 아이콘 액션은 최대 3개, 텍스트·커스텀 액션은 1개만 단독으로 쓴다 (Figma 기준 + 커스텀 확장).
   final List<AppHeaderAction> actions;
 
   // 아이콘(24)을 그대로 누르기엔 작아서 좌우로 터치 영역을 넓힌다.
@@ -51,7 +51,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(_isValidActions, '아이콘 액션은 최대 3개, 텍스트 액션은 1개만 단독으로 쓸 수 있습니다.');
+    assert(
+      _isValidActions,
+      '아이콘 액션은 최대 3개, 텍스트·커스텀 액션은 1개만 단독으로 쓸 수 있습니다.',
+    );
 
     return AppBar(
       // 헤더 배경을 토큰으로 고정한다. 상태바 스타일은 AppTheme.appBarTheme이 정한다.
@@ -81,9 +84,9 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
 
   bool get _isValidActions {
     final iconCount = actions.whereType<AppHeaderIconAction>().length;
-    final textCount = actions.whereType<AppHeaderTextAction>().length;
-    return (textCount == 0 && iconCount <= 3) ||
-        (textCount == 1 && iconCount == 0);
+    final singleCount = actions.length - iconCount;
+    return (singleCount == 0 && iconCount <= 3) ||
+        (singleCount == 1 && iconCount == 0);
   }
 
   List<Widget> _buildLeading() {
@@ -142,6 +145,22 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   List<Widget> _buildActions() {
     if (actions.isEmpty) {
       return const [SizedBox(width: AppLayout.screenHorizontal)];
+    }
+
+    if (actions case [final AppHeaderCustomAction action]) {
+      return [
+        // 제목과 폭을 반씩 나눠 쓰고(넘치면 자식이 말줄임 등으로 줄임), 그 안에서 오른쪽에 붙인다.
+        Flexible(
+          child: Align(
+            alignment: Alignment.centerRight,
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: _maxTitleTextScale,
+              child: action.child,
+            ),
+          ),
+        ),
+        const SizedBox(width: AppLayout.screenHorizontal),
+      ];
     }
 
     if (actions case [final AppHeaderTextAction action]) {
@@ -258,6 +277,11 @@ sealed class AppHeaderAction {
     required String label,
     required VoidCallback onTap,
   }) = AppHeaderTextAction;
+
+  /// 아이콘·텍스트 버튼으로 표현할 수 없는 요소(예: 미션 화면의 지역 선택 버튼). 오른쪽 여백 16 안쪽에 그대로 놓고,
+  /// 탭 처리·스크린 리더 문구는 [child]가 직접 갖는다. Figma Header 컴포넌트에 없는 확장이라 꼭 필요할 때만 쓴다.
+  const factory AppHeaderAction.custom({required Widget child}) =
+      AppHeaderCustomAction;
 }
 
 final class AppHeaderIconAction extends AppHeaderAction {
@@ -277,4 +301,10 @@ final class AppHeaderTextAction extends AppHeaderAction {
 
   final String label;
   final VoidCallback onTap;
+}
+
+final class AppHeaderCustomAction extends AppHeaderAction {
+  const AppHeaderCustomAction({required this.child});
+
+  final Widget child;
 }
