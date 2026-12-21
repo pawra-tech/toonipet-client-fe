@@ -3,7 +3,7 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 
 part 'mission_detail.freezed.dart';
 
-/// 미션 상세 바텀시트의 정보. 종류(type)는 화면에 쓰지 않아 두지 않고, 필요하면 목록의 `Mission.type`을 넘긴다.
+/// 미션 상세(펼침 시트)의 정보. 종류(type)는 화면에 쓰지 않아 두지 않고, 필요하면 목록의 `Mission.type`을 넘긴다.
 @freezed
 abstract class MissionDetail with _$MissionDetail {
   const MissionDetail._();

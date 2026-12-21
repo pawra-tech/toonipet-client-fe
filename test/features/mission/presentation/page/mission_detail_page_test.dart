@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,15 +18,20 @@ class _StartableMissionRepository extends FakeMissionRepository {
   _StartableMissionRepository({
     this.failStart = false,
     this.failFirstDetail = false,
+    this.holdDetail = false,
   }) : super(delay: Duration.zero);
 
   final bool failStart;
   final bool failFirstDetail;
+
+  /// 상세 응답을 끝내 주지 않는다 (로딩 상태 확인용. 타이머를 남기지 않는다)
+  final bool holdDetail;
   int detailCalls = 0;
 
   @override
   Future<MissionDetail> fetchMissionDetail(int missionId) {
     detailCalls++;
+    if (holdDetail) return Completer<MissionDetail>().future;
     if (failFirstDetail && detailCalls == 1) {
       return Future.error(Exception('first detail fails'));
     }
@@ -43,10 +50,13 @@ Future<void> _pumpDetail(
   WidgetTester tester, {
   int missionId = 2,
   _StartableMissionRepository? repository,
+  bool settle = true,
+  Size size = const Size(390, 844),
+  double topInset = 47,
 }) async {
-  tester.view.physicalSize = const Size(390, 844);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
-  tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+  tester.view.padding = FakeViewPadding(top: topInset, bottom: 34);
   addTearDown(tester.view.reset);
 
   final router = GoRouter(
@@ -86,8 +96,18 @@ Future<void> _pumpDetail(
       child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
 }
+
+/// 뒤로가기 아이콘에 지정한 색 (null이면 기본 아이콘 색)
+Color? _backIconColor(WidgetTester tester) => tester
+    .widget<AppIcon>(
+      find.descendant(
+        of: find.bySemanticsLabel('뒤로가기'),
+        matching: find.byType(AppIcon),
+      ),
+    )
+    .color;
 
 Finder _handle(String label) => find.bySemanticsLabel(label);
 
@@ -361,6 +381,42 @@ void main() {
         .resolve(TextDirection.ltr);
 
     expect(padding.bottom, 16);
+  });
+
+  testWidgets('상세를 불러오는 중에는 로딩과 어두운 뒤로가기를 보여 준다', (tester) async {
+    await _pumpDetail(
+      tester,
+      repository: _StartableMissionRepository(holdDetail: true),
+      settle: false,
+    );
+    await tester.pump();
+
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(_backIconColor(tester), isNull);
+  });
+
+  testWidgets('사진 위에서는 흰 뒤로가기, 에러 화면에서는 어두운 뒤로가기다', (tester) async {
+    await _pumpDetail(tester);
+    expect(_backIconColor(tester), AppColors.iconInversed);
+
+    await tester.pumpWidget(const SizedBox());
+    await _pumpDetail(
+      tester,
+      repository: _StartableMissionRepository(failFirstDetail: true),
+    );
+    expect(find.text('미션을 불러오지 못했어요'), findsOneWidget);
+    expect(_backIconColor(tester), isNull);
+  });
+
+  testWidgets('작은 화면(375×667)·글자 2배에서 펼쳐도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await _pumpDetail(tester, size: const Size(375, 667), topInset: 20);
+
+    expect(tester.takeException(), isNull);
+    await tester.tap(_handle('미션 설명 펼치기'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('뒤로가기를 누르면 목록으로 돌아간다', (tester) async {

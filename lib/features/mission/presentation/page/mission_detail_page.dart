@@ -1,14 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_button_size.dart';
 import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
-import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/components/header/app_header.dart';
+import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/components/modal/app_modal.dart';
 import 'package:toonipet_client_fe/core/image/image_provider_from_url.dart';
-import 'package:toonipet_client_fe/core/route/app_router.dart';
+import 'package:toonipet_client_fe/core/route/app_routes.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';
@@ -83,7 +85,7 @@ class _BackButton extends StatelessWidget {
 
   // 누르는 영역은 헤더 높이(48) 정사각형. 아이콘(24)은 그 가운데라 왼쪽으로 넓힌 만큼만 당긴다.
   static const _hitSize = AppHeader.height;
-  static const _hitInset = (_hitSize - 24) / 2;
+  static final _hitInset = (_hitSize - AppIconSize.l.pixels) / 2;
 
   @override
   Widget build(BuildContext context) {
@@ -143,15 +145,17 @@ class _DetailContentState extends ConsumerState<_DetailContent>
     super.dispose();
   }
 
-  Future<void> _animateTo({required bool isExpanded}) {
+  void _animateTo({required bool isExpanded}) {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : AppMotion.expandSheet;
     // 지금 위치(끌다 놓은 자리 포함)에서 목표까지 펼칠 때·접을 때 모두 ease-out으로 움직인다.
-    return _sheet.animateTo(
-      isExpanded ? 1 : 0,
-      duration: duration,
-      curve: AppMotion.curve,
+    unawaited(
+      _sheet.animateTo(
+        isExpanded ? 1 : 0,
+        duration: duration,
+        curve: AppMotion.curve,
+      ),
     );
   }
 

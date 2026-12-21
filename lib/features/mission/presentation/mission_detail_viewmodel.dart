@@ -56,6 +56,8 @@ class MissionDetailViewModel extends Notifier<MissionDetailUiState> {
     final keepAlive = ref.keepAlive();
     try {
       await ref.read(missionRepositoryProvider).startMission(missionId);
+      // 응답 전에 컨테이너가 통째로 버려졌으면(앱 종료 등) 갱신할 화면이 없다.
+      if (!ref.mounted) return false;
       // 목록은 탭·칩별로 캐시돼 있어 전체를 버린다.
       ref
         ..invalidate(missionsProvider)
