@@ -183,25 +183,30 @@ class _MissionList extends ConsumerWidget {
       );
     }
     // TODO(#27): 미션 목록 에러 화면 디자인 없음. 공통 빈 상태 컴포넌트로 임시 처리
-    return Align(
-      alignment: Alignment.topCenter,
-      child: AppEmptyState(
-        title: '미션을 불러오지 못했어요',
-        description: '잠시 후 다시 시도해 주세요.',
-        actionLabel: '다시 시도',
-        onAction: viewModel.retry,
+    // 작은 화면·큰 글씨에서 다시 시도 버튼이 바텀내비에 가리지 않도록 스크롤 안에 두고 그 높이만큼 띄운다.
+    return ListView(
+      padding: EdgeInsets.only(
+        bottom: AppLayout.groupGap + MediaQuery.paddingOf(context).bottom,
       ),
+      children: [
+        AppEmptyState(
+          title: '미션을 불러오지 못했어요',
+          description: '잠시 후 다시 시도해 주세요.',
+          actionLabel: '다시 시도',
+          onAction: viewModel.retry,
+        ),
+      ],
     );
   }
 }
 
-class _MissionCards extends ConsumerWidget {
+class _MissionCards extends StatelessWidget {
   const _MissionCards({required this.missions});
 
   final List<Mission> missions;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     // Shell이 바텀내비를 붙이면 extendBody 때문에 이 값에 바텀내비 높이까지 포함된다.
     final bottomInset = MediaQuery.paddingOf(context).bottom;
 
@@ -230,8 +235,7 @@ class _MissionCards extends ConsumerWidget {
             rewardPoint: mission.rewardXp,
             thumbnail: imageProviderFromUrl(mission.imageUrl),
             status: cardStatusOf(mission.status),
-            // TODO(#28): 미션 상세 바텀시트 연결
-            onTap: () {},
+            // TODO(#28): 미션 상세 바텀시트 연결 (그 전까지는 누를 수 없는 카드로 둔다)
           );
         },
       ),
@@ -315,11 +319,12 @@ class _EmptyList extends ConsumerWidget {
 
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(
+      // Shell이 바텀내비를 붙이면 이 값에 바텀내비 높이까지 포함된다. 작은 화면·큰 글씨에서 버튼이 바에 가리지 않게 띄운다.
+      padding: EdgeInsets.fromLTRB(
         AppLayout.screenHorizontal,
         _topGap,
         AppLayout.screenHorizontal,
-        0,
+        AppLayout.groupGap + MediaQuery.paddingOf(context).bottom,
       ),
       children: [emptyState],
     );

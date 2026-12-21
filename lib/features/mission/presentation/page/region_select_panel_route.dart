@@ -147,8 +147,7 @@ class _PanelSurface extends ConsumerWidget {
             initialSelection: initialSelection,
             onApply: (region) =>
                 Navigator.of(context).pop<RegionPanelResult>((region: region)),
-            // TODO(#27): "현재 위치로 설정"은 위치 권한·좌표→지역 변환 방식이 전체 회의 안건. 정해지면 연결
-            onCurrentLocation: () {},
+            // TODO(#27): "현재 위치로 설정"은 위치 권한·좌표→지역 변환 방식이 전체 회의 안건. 정해지면 onCurrentLocation 연결
             onDragClose: onClose,
           ),
           // TODO(#27): 지역 목록 로딩·에러 화면 디자인 없음. 목록 영역 높이에 기본 표시로 임시 처리

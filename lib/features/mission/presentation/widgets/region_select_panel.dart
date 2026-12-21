@@ -19,7 +19,7 @@ class RegionSelectPanel extends StatefulWidget {
     required this.regions,
     required this.initialSelection,
     required this.onApply,
-    required this.onCurrentLocation,
+    this.onCurrentLocation,
     this.onDragClose,
   });
 
@@ -32,7 +32,8 @@ class RegionSelectPanel extends StatefulWidget {
   /// "적용하기". 초기화한 뒤 적용하면 null을 넘긴다.
   final ValueChanged<RegionSelection?> onApply;
 
-  final VoidCallback onCurrentLocation;
+  /// "현재 위치로 설정". null이면 줄은 보이되 누를 수 없고 스크린 리더에 버튼으로 알리지 않는다.
+  final VoidCallback? onCurrentLocation;
 
   /// 아래 손잡이를 위로 끌어 올리면 불린다. null이면 끌어서 닫지 않는다.
   final VoidCallback? onDragClose;
@@ -74,8 +75,8 @@ class _RegionSelectPanelState extends State<RegionSelectPanel> {
       children: [
         _CurrentLocationButton(onTap: widget.onCurrentLocation),
         const Divider(
-          height: 1,
-          thickness: 1,
+          height: AppBorderWidth.base,
+          thickness: AppBorderWidth.base,
           color: AppColors.borderTertiary,
         ),
         SizedBox(
@@ -156,12 +157,12 @@ class _RegionSelectPanelState extends State<RegionSelectPanel> {
 class _CurrentLocationButton extends StatelessWidget {
   const _CurrentLocationButton({required this.onTap});
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      button: true,
+      button: onTap != null,
       label: '현재 위치로 설정',
       onTap: onTap,
       excludeSemantics: true,

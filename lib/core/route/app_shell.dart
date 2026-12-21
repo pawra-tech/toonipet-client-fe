@@ -63,7 +63,7 @@ class AppShellScaffold extends StatelessWidget {
   /// Shell 밖(단독 위젯 테스트 등)에서는 최상위 Navigator를 쓴다.
   static NavigatorState overlayNavigatorOf(BuildContext context) {
     final scope = context
-        .dependOnInheritedWidgetOfExactType<_ShellOverlayNavigatorScope>();
+        .getInheritedWidgetOfExactType<_ShellOverlayNavigatorScope>();
     return scope?.navigator ?? Navigator.of(context, rootNavigator: true);
   }
 

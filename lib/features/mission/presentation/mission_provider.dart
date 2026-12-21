@@ -23,7 +23,7 @@ final missionsProvider = FutureProvider.family<List<Mission>, MissionQuery>(
       ),
 );
 
-/// 지역 선택 시트의 시·도·시·군·구 목록
+/// 지역 선택 패널의 시·도·시·군·구 목록
 final regionsProvider = FutureProvider<List<Region>>(
   (ref) => ref.watch(regionRepositoryProvider).fetchRegions(),
 );

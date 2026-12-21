@@ -5,7 +5,7 @@ import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 /// 미션 화면 상단의 지역 선택 버튼 (위치 아이콘 · 지역명 · 화살표).
-/// [isOpen]이면 지역 선택 시트가 열린 상태로 주황 강조와 위쪽 화살표를 보여 준다.
+/// [isOpen]이면 지역 선택 패널가 열린 상태로 주황 강조와 위쪽 화살표를 보여 준다.
 class RegionSelectButton extends StatelessWidget {
   const RegionSelectButton({
     super.key,

@@ -191,6 +191,28 @@ void main() {
     expect(harness.currentLocationTaps, 1);
   });
 
+  testWidgets('현재 위치 동작이 없으면 스크린 리더에 버튼으로 알리지 않는다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: RegionSelectPanel(
+            regions: _regions,
+            initialSelection: null,
+            onApply: (_) {},
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      tester.getSemantics(_row('현재 위치로 설정')),
+      matchesSemantics(label: '현재 위치로 설정'),
+    );
+    handle.dispose();
+  });
+
   testWidgets('손잡이를 위로 끌어 올리면 닫기를 부르고, 아래로 끌면 부르지 않는다', (tester) async {
     final harness = await _pump(tester);
     final handle = find.byWidgetPredicate(

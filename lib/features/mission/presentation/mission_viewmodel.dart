@@ -62,7 +62,7 @@ abstract class MissionUiState with _$MissionUiState {
     required MissionFilter filter,
     required AsyncValue<List<Mission>> missions,
 
-    /// 지역 선택 시트에 쓰는 지역 목록
+    /// 지역 선택 패널에 쓰는 지역 목록
     required AsyncValue<List<Region>> regions,
   }) = _MissionUiState;
 
@@ -111,7 +111,7 @@ class MissionViewModel extends Notifier<MissionUiState> {
   void selectStatus(MissionStatus? status) =>
       _updateFilter((filter) => filter.copyWith(status: status));
 
-  /// 지역 시트에서 "적용"한 결과. 지역은 장소 탭 조회에만 쓰지만 활동 탭에서도 고를 수 있다.
+  /// 지역 패널에서 "적용"한 결과. 지역은 장소 탭 조회에만 쓰지만 활동 탭에서도 고를 수 있다.
   // TODO(#27): 활동 탭에서 지역 버튼 노출 방식(숨김/비활성/유지)은 팀 합의 필요. 지금은 유지
   void selectRegion(RegionSelection? region) =>
       _updateFilter((filter) => filter.copyWith(region: region));

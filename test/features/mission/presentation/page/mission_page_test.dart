@@ -112,6 +112,8 @@ void main() {
         .widgetList<MissionCard>(find.byType(MissionCard))
         .toList();
     expect(cards.first.summary, '간단하게 산책하러 가볼까요?');
+    // 상세(#28)가 생기기 전까지는 누를 수 없는 카드로 둔다 (스크린 리더가 동작 없는 버튼으로 읽지 않게).
+    expect(cards.every((card) => card.onTap == null), isTrue);
     expect(cards.first.rewardPoint, 160);
     expect(cards.map((card) => card.status), [
       MissionCardStatus.waiting,
@@ -329,6 +331,30 @@ void main() {
       expect(regionButton(tester).isOpen, isFalse);
     });
 
+    testWidgets('손잡이를 위로 길게 끌어도 패널만 닫히고 화면은 남는다', (tester) async {
+      await _pumpPage(tester);
+      await openPanel(tester);
+      final handle = find.byWidgetPredicate(
+        (widget) =>
+            widget is Container &&
+            widget.constraints ==
+                const BoxConstraints.tightFor(width: 40, height: 4),
+      );
+
+      // 닫히는 거리(40)를 여러 번 넘도록 한 제스처로 160 끌어 올린다.
+      final gesture = await tester.startGesture(tester.getCenter(handle));
+      for (var i = 0; i < 8; i++) {
+        await gesture.moveBy(const Offset(0, -20));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(RegionSelectPanel), findsNothing);
+      expect(find.byType(MissionPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('뒤로가기로 닫는다', (tester) async {
       await _pumpPage(tester);
       await openPanel(tester);
@@ -349,6 +375,25 @@ void main() {
 
       expect(find.byType(RegionSelectPanel), findsOneWidget);
     });
+  });
+
+  testWidgets('빈 상태·에러 화면은 바텀내비 높이만큼 아래를 띄워 버튼이 가리지 않는다', (tester) async {
+    // Shell이 바텀내비를 붙이면 탭 화면의 하단 padding에 바 높이가 더해진다.
+    tester.view.physicalSize = const Size(375, 667);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(bottom: 120);
+    addTearDown(tester.view.reset);
+
+    Future<void> expectBottomPadding(MissionRepository missions) async {
+      await _pumpPage(tester, missions: missions);
+      final list = tester.widget<ListView>(find.byType(ListView).last);
+      expect(list.padding?.resolve(TextDirection.ltr).bottom, 16 + 120);
+    }
+
+    await expectBottomPadding(const _EmptyMissionRepository());
+    await expectBottomPadding(
+      const FakeMissionRepository(shouldFail: true, delay: Duration.zero),
+    );
   });
 
   testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {

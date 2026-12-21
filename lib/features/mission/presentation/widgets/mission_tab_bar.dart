@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 
@@ -14,9 +15,8 @@ class MissionTabBar extends StatelessWidget {
   final MissionType selected;
   final ValueChanged<MissionType> onSelect;
 
-  /// Figma 실측: 탭 46 + 아래 선 1
+  /// Figma 실측: 탭 46 + 아래 선 1(`AppBorderWidth.base`)
   static const height = 47.0;
-  static const _lineWidth = 1.0;
 
   static String labelOf(MissionType type) => switch (type) {
     MissionType.activity => '활동 미션',
@@ -69,7 +69,7 @@ class _Tab extends StatelessWidget {
                 color: isSelected
                     ? AppColors.borderStrong
                     : AppColors.borderDisabled,
-                width: MissionTabBar._lineWidth,
+                width: AppBorderWidth.base,
               ),
             ),
           ),
