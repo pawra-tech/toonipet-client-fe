@@ -55,7 +55,10 @@ class _RegionPanelRoute extends PopupRoute<RegionPanelResult> {
     Animation<double> secondaryAnimation,
   ) {
     final curved = CurvedAnimation(parent: animation, curve: AppMotion.curve);
-    void close() => Navigator.of(context).pop();
+    // 닫히는 중(이미 pop된 뒤)에 들어온 입력이 아래 화면까지 닫지 않도록 이 패널이 맨 위일 때만 닫는다.
+    void close() {
+      if (isCurrent) navigator?.pop();
+    }
 
     return UncontrolledProviderScope(
       container: container,
@@ -148,7 +151,7 @@ class _PanelSurface extends ConsumerWidget {
             onApply: (region) =>
                 Navigator.of(context).pop<RegionPanelResult>((region: region)),
             // TODO(#27): "현재 위치로 설정"은 위치 권한·좌표→지역 변환 방식이 전체 회의 안건. 정해지면 onCurrentLocation 연결
-            onDragClose: onClose,
+            onClose: onClose,
           ),
           // TODO(#27): 지역 목록 로딩·에러 화면 디자인 없음. 목록 영역 높이에 기본 표시로 임시 처리
           _ => SizedBox(
