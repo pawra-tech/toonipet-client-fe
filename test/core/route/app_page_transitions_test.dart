@@ -73,9 +73,11 @@ void main() {
     final router = await _pumpRouter(tester);
 
     router.go('/next');
+    // 라우터가 새 화면을 올리는 프레임까지만 진행한다 (전환 시간은 흐르지 않음).
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 16));
+    await tester.pump();
 
+    // 첫 프레임부터 제자리에 있다 (미끄러지기 시작하는 바깥 위치에 한 번도 그려지지 않는다).
     expect(_left(tester, '새 화면'), 0);
   });
 }

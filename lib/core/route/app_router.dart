@@ -1,5 +1,3 @@
-export 'package:toonipet_client_fe/core/route/app_routes.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
@@ -12,6 +10,8 @@ import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dar
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_placeholder_page.dart';
+
+export 'package:toonipet_client_fe/core/route/app_routes.dart';
 
 /// 바텀내비 탭 목록. 순서는 아래 [appRouterProvider]의 브랜치 순서와 같아야 하며,
 /// 0번(홈)은 Android 뒤로가기가 도착하는 탭이다.
