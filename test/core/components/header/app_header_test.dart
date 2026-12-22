@@ -4,6 +4,7 @@ import 'package:toonipet_client_fe/core/components/header/app_header.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 Widget _scaffold(PreferredSizeWidget header) => MaterialApp(
   theme: AppTheme.light,
@@ -219,5 +220,40 @@ void main() {
 
     expect(find.byType(Text), findsNothing);
     expect(find.byType(AppIcon), findsNothing);
+  });
+
+  // 높이가 고정된 헤더라 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 상한까지만 키워야 한다.
+  testWidgets('글자 2배여도 제목·텍스트 액션·커스텀 액션은 상한(1.3배)까지만 키우고 넘치지 않는다', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    double scaleOf(String text) => MediaQuery.textScalerOf(
+      tester.element(find.text(text)),
+    ).scale(1);
+
+    await tester.pumpWidget(
+      _scaffold(
+        AppHeader(
+          title: '꾸미기',
+          onBack: () {},
+          actions: [AppHeaderAction.text(label: '저장', onTap: () {})],
+        ),
+      ),
+    );
+    expect(scaleOf('꾸미기'), AppTypography.maxTextScaleFactor);
+    expect(scaleOf('저장'), AppTypography.maxTextScaleFactor);
+    expect(tester.takeException(), isNull);
+
+    await tester.pumpWidget(
+      _scaffold(
+        const AppHeader(
+          title: '미션',
+          actions: [AppHeaderAction.custom(child: Text('지역'))],
+        ),
+      ),
+    );
+    expect(scaleOf('지역'), AppTypography.maxTextScaleFactor);
+    expect(tester.takeException(), isNull);
   });
 }
