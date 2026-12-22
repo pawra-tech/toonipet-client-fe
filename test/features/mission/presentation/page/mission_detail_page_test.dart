@@ -8,6 +8,7 @@ import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
@@ -152,6 +153,16 @@ void main() {
     expect(find.text(content), findsOneWidget);
     expect(find.text('달성 조건'), findsOneWidget);
     expect(find.text(condition), findsOneWidget);
+  });
+
+  testWidgets('미션 내용·달성 조건 라벨은 Caption-1 Medium이다', (tester) async {
+    await _pumpDetail(tester);
+
+    for (final label in ['미션 내용', '달성 조건']) {
+      final style = tester.widget<Text>(find.text(label)).style!;
+      expect(style.fontSize, AppTypography.caption1Medium.fontSize);
+      expect(style.fontWeight, AppTypography.caption1Medium.fontWeight);
+    }
   });
 
   testWidgets('처음에는 시트가 접혀 위 326에 있다', (tester) async {

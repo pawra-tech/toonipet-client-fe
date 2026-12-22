@@ -436,7 +436,7 @@ class _InfoBox extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTypography.caption1Regular.copyWith(
+            style: AppTypography.caption1Medium.copyWith(
               color: AppColors.textQuaternary,
             ),
           ),
