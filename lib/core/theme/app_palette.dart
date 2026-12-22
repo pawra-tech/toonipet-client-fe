@@ -57,6 +57,7 @@ abstract final class AppPalette {
 
   // Black Alpha
   static const blackAlpha5 = Color(0x0D000000);
+  static const blackAlpha6 = Color(0x0F000000);
   static const blackAlpha8 = Color(0x14000000);
   static const blackAlpha10 = Color(0x1A000000);
   static const blackAlpha20 = Color(0x33000000);

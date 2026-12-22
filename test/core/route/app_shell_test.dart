@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav.dart';
+import 'package:toonipet_client_fe/core/media/photo_picker.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
@@ -21,6 +22,7 @@ import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/main.dart';
 
@@ -35,9 +37,18 @@ class _CountingGrowthRepository implements GrowthRepository {
   }
 }
 
+/// 항상 샘플 사진 경로를 돌려주는 피커 (업로드 전체 흐름 확인용)
+class _StubPhotoPicker implements PhotoPicker {
+  const _StubPhotoPicker();
+
+  @override
+  Future<String?> pick(PhotoSource source) async => '/photos/walk.jpg';
+}
+
 Future<void> _pumpApp(
   WidgetTester tester, {
   GrowthRepository? growth,
+  PhotoPicker? photoPicker,
 }) async {
   tester.view.physicalSize = const Size(390, 844);
   tester.view.devicePixelRatio = 1;
@@ -63,6 +74,8 @@ Future<void> _pumpApp(
         regionRepositoryProvider.overrideWithValue(
           const FakeRegionRepository(delay: Duration.zero),
         ),
+        if (photoPicker != null)
+          photoPickerProvider.overrideWithValue(photoPicker),
       ],
       child: const MyApp(),
     ),
@@ -393,6 +406,79 @@ void main() {
         find.widgetWithText(MissionCard, '기본 훈련하기'),
       );
       expect(card.status, MissionCardStatus.waiting);
+    });
+  });
+
+  group('미션 제출·포기 흐름', () {
+    /// 미션 탭 → 수락 전("기본 훈련하기") 상세 → 시작하기 → 업로드 화면까지 진입한다.
+    Future<void> openUploadForBasicTraining(WidgetTester tester) async {
+      await _pumpApp(tester, photoPicker: const _StubPhotoPicker());
+      await tester.tap(_navLabel('미션'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('기본 훈련하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('미션 시작하기'));
+      await tester.pumpAndSettle();
+      expect(find.text('사진을 업로드해주세요'), findsOneWidget);
+    }
+
+    Future<void> pickAndSubmitPhoto(WidgetTester tester) async {
+      await tester.tap(find.bySemanticsLabel('인증 사진 추가'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('앨범에서 선택하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('제출하기'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('사진을 제출하면 완료 화면으로 가고, 뒤로가면 목록에서 대기중을 유지한다', (tester) async {
+      await openUploadForBasicTraining(tester);
+      await pickAndSubmitPhoto(tester);
+
+      expect(find.byType(MissionSubmittedPage), findsOneWidget);
+      expect(find.text('미션을 제출했어요!'), findsOneWidget);
+      expect(find.text('300'), findsOneWidget);
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MissionPage), findsOneWidget);
+      expect(_bottomNav(tester).currentIndex, 1);
+      final card = tester.widget<MissionCard>(
+        find.widgetWithText(MissionCard, '기본 훈련하기'),
+      );
+      // 검토 완료 전이므로 제출 후에도 목록에서는 계속 "대기중"이다.
+      expect(card.status, MissionCardStatus.waiting);
+    });
+
+    testWidgets('제출 완료에서 홈으로 돌아가기를 누르면 홈 탭으로 이동한다', (tester) async {
+      await openUploadForBasicTraining(tester);
+      await pickAndSubmitPhoto(tester);
+
+      await tester.tap(find.text('홈으로 돌아가기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomePage), findsOneWidget);
+      expect(_bottomNav(tester).currentIndex, 0);
+    });
+
+    testWidgets('업로드 화면에서 미션을 포기하면 목록으로 돌아가고 수락 전 상태가 된다', (tester) async {
+      await openUploadForBasicTraining(tester);
+
+      await tester.tap(find.bySemanticsLabel('더보기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('미션 포기하기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('포기하기'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(MissionPage), findsOneWidget);
+      expect(_bottomNav(tester).currentIndex, 1);
+      final card = tester.widget<MissionCard>(
+        find.widgetWithText(MissionCard, '기본 훈련하기'),
+      );
+      expect(card.status, MissionCardStatus.available);
     });
   });
 

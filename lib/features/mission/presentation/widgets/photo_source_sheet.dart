@@ -14,8 +14,8 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 Future<PhotoSource?> showPhotoSourceSheet(BuildContext context) {
   return showModalBottomSheet<PhotoSource>(
     context: context,
-    // 바텀내비까지 덮도록 가장 바깥 Navigator에 띄운다.
-    useRootNavigator: true,
+    // 업로드 화면은 바텀내비가 없는 최상위 화면이라 가장 가까운 Navigator에 띄운다.
+    // 최상위 Navigator를 지정하면 Widgetbook에서는 기기 프레임 밖 캔버스 전체를 덮는다.
     // 큰 글씨에서 내용이 기본 높이(화면의 9/16)를 넘으면 시트 안에서 스크롤한다.
     isScrollControlled: true,
     backgroundColor: AppColors.surfacePrimary,
@@ -76,7 +76,7 @@ class PhotoSourceSheet extends StatelessWidget {
                 header: true,
                 child: Text(
                   '인증 사진 올리기',
-                  style: AppTypography.body1Bold.copyWith(
+                  style: AppTypography.heading2Bold.copyWith(
                     color: AppColors.textPrimary,
                   ),
                 ),
@@ -84,11 +84,11 @@ class PhotoSourceSheet extends StatelessWidget {
               const SizedBox(height: AppSpacing.s2),
               Text(
                 '미션을 한 모습이 잘 보이는 사진을 골라주세요.',
-                style: AppTypography.body4Regular.copyWith(
+                style: AppTypography.body3Regular.copyWith(
                   color: AppColors.textTertiary,
                 ),
               ),
-              const SizedBox(height: AppSpacing.s10),
+              const SizedBox(height: AppSpacing.s8),
               _SourceOption(
                 icon: AppIcons.camera,
                 title: '카메라로 촬영하기',
@@ -171,7 +171,7 @@ class _SourceOption extends StatelessWidget {
   final String description;
   final VoidCallback onTap;
 
-  static const _iconCircleSize = 40.0;
+  static const _iconCircleSize = 44.0;
 
   @override
   Widget build(BuildContext context) {
@@ -184,15 +184,17 @@ class _SourceOption extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Container(
-          // Figma 실측: 항목 높이 68 = 위아래 14 + 원 40
-          padding: const EdgeInsets.all(AppPadding.p7),
+          // Figma 실측: 항목 높이 68 = 위아래 12 + 원 44
+          padding: const EdgeInsets.symmetric(
+            vertical: AppPadding.p6,
+            horizontal: AppPadding.p8,
+          ),
           decoration: BoxDecoration(
             color: AppColors.surfaceSubtle,
             borderRadius: BorderRadius.circular(AppRadius.r6),
           ),
           child: Row(
             children: [
-              // Figma 실측: 흰 원(40) 안의 아이콘
               Container(
                 width: _iconCircleSize,
                 height: _iconCircleSize,
@@ -203,7 +205,7 @@ class _SourceOption extends StatelessWidget {
                 alignment: Alignment.center,
                 child: AppIcon(
                   icon,
-                  size: AppIconSize.m,
+                  size: AppIconSize.l,
                   color: AppColors.iconSecondary,
                 ),
               ),
@@ -214,13 +216,13 @@ class _SourceOption extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTypography.body3Bold.copyWith(
+                      style: AppTypography.body1Bold.copyWith(
                         color: AppColors.textPrimary,
                       ),
                     ),
                     Text(
                       description,
-                      style: AppTypography.caption1Regular.copyWith(
+                      style: AppTypography.body4Regular.copyWith(
                         color: AppColors.textTertiary,
                       ),
                     ),
@@ -229,7 +231,7 @@ class _SourceOption extends StatelessWidget {
               ),
               const AppIcon(
                 AppIcons.chevronRight,
-                size: AppIconSize.s,
+                size: AppIconSize.m,
                 color: AppColors.iconQuaternary,
               ),
             ],

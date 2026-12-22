@@ -23,7 +23,7 @@ class FakeMissionRepository implements MissionRepository {
 
   static const _imageUrl = 'asset:///assets/images/mission_sample.jpg';
 
-  /// 시작해서 바뀐 미션 상태 (미션 ID → 상태)
+  /// 시작·포기로 바뀐 미션 상태 (미션 ID → 상태)
   final _changedStatuses = <int, MissionStatus>{};
 
   /// 활동 미션. 지역과 무관하다.
@@ -232,7 +232,7 @@ class FakeMissionRepository implements MissionRepository {
     ),
   };
 
-  /// 시작으로 바뀐 상태를 반영한 미션
+  /// 시작·포기로 바뀐 상태를 반영한 미션
   Mission _current(Mission mission) {
     final changed = _changedStatuses[mission.id];
     return changed == null ? mission : mission.copyWith(status: changed);

@@ -14,6 +14,7 @@ abstract class MissionUploadUiState with _$MissionUploadUiState {
 
   const factory MissionUploadUiState({
     /// 고른 인증 사진의 기기 안 파일 경로. null이면 아직 고르지 않았다.
+    /// Widgetbook(웹) 미리보기에서는 `asset:` 샘플 주소가 들어온다.
     String? photoPath,
     @Default(false) bool isSubmitting,
     @Default(false) bool isGivingUp,
@@ -45,7 +46,8 @@ class MissionUploadViewModel extends Notifier<MissionUploadUiState> {
     if (state.isBusy) return true;
     try {
       final path = await ref.read(photoPickerProvider).pick(source);
-      if (path != null && ref.mounted) {
+      // 고르는 동안 제출·포기가 시작됐으면 보내는 사진과 화면이 달라지지 않도록 바꾸지 않는다.
+      if (path != null && ref.mounted && !state.isBusy) {
         state = state.copyWith(photoPath: path);
       }
       return true;

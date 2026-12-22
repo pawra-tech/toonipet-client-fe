@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/media/photo_picker.dart';
@@ -11,11 +13,14 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_submission.da
 import 'package:toonipet_client_fe/features/mission/presentation/mission_upload_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
 
-/// 고를 때 [path]를 돌려주고, [fails]면 예외(권한 거부 등)를 던진다.
+/// 고를 때 [path]를 돌려주고(null이면 취소), [fails]면 예외(권한 거부 등)를 던진다.
+/// [path]는 테스트 도중 바꿔 "한 번 고른 뒤 취소"를 만들 수 있다.
+/// [pending]이 있으면 그 Future가 끝날 때까지 고르는 중(카메라·앨범 화면이 떠 있음)으로 남는다.
 class _StubPhotoPicker implements PhotoPicker {
-  _StubPhotoPicker({this.path = '/photos/walk.jpg', this.fails = false});
+  _StubPhotoPicker({this.fails = false});
 
-  final String? path;
+  String? path = '/photos/walk.jpg';
+  Completer<String?>? pending;
   final bool fails;
   final sources = <PhotoSource>[];
 
@@ -23,6 +28,8 @@ class _StubPhotoPicker implements PhotoPicker {
   Future<String?> pick(PhotoSource source) async {
     sources.add(source);
     if (fails) throw Exception('permission denied');
+    final pending = this.pending;
+    if (pending != null) return pending.future;
     return path;
   }
 }
@@ -133,25 +140,50 @@ void main() {
   });
 
   test('고르다 취소하면 이전 사진을 그대로 둔다', () async {
-    final (:container, upload: _) = _setUp();
+    final picker = _StubPhotoPicker();
+    final (:container, upload: _) = _setUp(picker: picker);
     final viewModel = container.read(
       missionUploadViewModelProvider(1).notifier,
     );
     await viewModel.pickPhoto(PhotoSource.gallery);
 
-    final container2 = _setUp(picker: _StubPhotoPicker(path: null)).container;
-    final viewModel2 = container2.read(
-      missionUploadViewModelProvider(1).notifier,
-    );
-    expect(await viewModel2.pickPhoto(PhotoSource.gallery), isTrue);
-    expect(
-      container2.read(missionUploadViewModelProvider(1)).photoPath,
-      isNull,
-    );
+    // 같은 화면에서 다시 열었다가 취소한다.
+    picker.path = null;
+    expect(await viewModel.pickPhoto(PhotoSource.gallery), isTrue);
+
     expect(
       container.read(missionUploadViewModelProvider(1)).photoPath,
       '/photos/walk.jpg',
     );
+  });
+
+  // 회귀 방지: 보내는 사진과 화면의 사진이 달라지면 안 된다.
+  test('고르는 동안 제출이 시작되면 고른 사진으로 바꾸지 않는다', () async {
+    final picker = _StubPhotoPicker();
+    final repository = _CountingMissionRepository(
+      requestDelay: const Duration(milliseconds: 50),
+    );
+    final (:container, upload: _) = _setUp(
+      repository: repository,
+      picker: picker,
+    );
+    final viewModel = container.read(
+      missionUploadViewModelProvider(1).notifier,
+    );
+    await viewModel.pickPhoto(PhotoSource.gallery);
+
+    picker.pending = Completer<String?>();
+    final picking = viewModel.pickPhoto(PhotoSource.gallery);
+    final submitting = viewModel.submit();
+    picker.pending!.complete('/photos/new.jpg');
+    await picking;
+
+    expect(
+      container.read(missionUploadViewModelProvider(1)).photoPath,
+      '/photos/walk.jpg',
+    );
+    expect(await submitting, isTrue);
+    expect(repository.submittedPaths, ['/photos/walk.jpg']);
   });
 
   test('사진을 가져오지 못하면(권한 거부 등) false', () async {

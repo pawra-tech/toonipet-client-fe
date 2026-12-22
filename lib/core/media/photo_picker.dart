@@ -22,6 +22,8 @@ class ImagePickerPhotoPicker implements PhotoPicker {
   static const _maxDimension = 2048.0;
   static const _imageQuality = 85;
 
+  // TODO(#29): Android는 카메라를 여는 동안 메모리 부족으로 앱이 종료되면 찍은 사진을 앱 재시작 때
+  // `retrieveLostData()`로 되찾아야 한다. 실기기에서 재현되는지 확인 후 처리
   @override
   Future<String?> pick(PhotoSource source) async {
     final file = await _picker.pickImage(
