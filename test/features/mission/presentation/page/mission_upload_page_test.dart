@@ -11,6 +11,7 @@ import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_submission.dart';
@@ -442,8 +443,9 @@ void main() {
     });
   });
 
-  testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('글자 최대(1.3배)에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await _pumpUpload(tester);

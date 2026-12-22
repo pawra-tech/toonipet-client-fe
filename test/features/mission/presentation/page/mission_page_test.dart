@@ -9,6 +9,7 @@ import 'package:toonipet_client_fe/core/components/chip/app_chip.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
@@ -569,12 +570,13 @@ void main() {
       expect(find.byType(RegionSelectPanel), findsOneWidget);
     });
 
-    testWidgets('작은 화면(375×667)·글자 2배에서 패널을 열어도 넘치지 않는다', (tester) async {
+    testWidgets('작은 화면(375×667)·글자 최대(1.3배)에서 패널을 열어도 넘치지 않는다', (tester) async {
       tester.view.physicalSize = const Size(375, 667);
       tester.view.devicePixelRatio = 1;
       tester.view.padding = const FakeViewPadding(top: 20);
       addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      tester.platformDispatcher.textScaleFactorTestValue =
+          AppTypography.maxTextScaleFactor;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pumpPage(tester);
 
@@ -625,11 +627,12 @@ void main() {
     );
   });
 
-  testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {
+  testWidgets('글자 최대(1.3배)에서도 넘치지 않는다', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await _pumpPage(tester);

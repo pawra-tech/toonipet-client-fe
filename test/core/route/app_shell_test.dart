@@ -9,6 +9,7 @@ import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -158,8 +159,11 @@ void main() {
     expect(navTop - cardBottom, moreOrLessEquals(14));
   });
 
-  testWidgets('바텀내비가 붙은 상태로 작은 화면(375×667)·글자 2배에서도 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('바텀내비가 붙은 상태로 작은 화면(375×667)·글자 최대(1.3배)에서도 넘치지 않는다', (
+    tester,
+  ) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _pumpApp(tester);
     tester.view.physicalSize = const Size(375, 667);

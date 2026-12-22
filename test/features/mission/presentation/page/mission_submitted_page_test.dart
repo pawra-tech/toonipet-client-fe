@@ -11,6 +11,7 @@ import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_routes.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/home_repository_provider.dart';
@@ -221,6 +222,7 @@ void main() {
   });
 
   testWidgets('스크롤이 생겨도 제목은 헤더에서, 카드는 하단 버튼에서 16 이상 떨어진다', (tester) async {
+    // 글자 배율 지원 범위가 아니라 내용을 화면보다 길게 만들어 스크롤을 일으키려는 값이다.
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _pumpSubmitted(
@@ -254,8 +256,9 @@ void main() {
     expect(buttonAreaTop - cardBottom, greaterThanOrEqualTo(16));
   });
 
-  testWidgets('작은 화면(375×667)·글자 2배에서도 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('작은 화면(375×667)·글자 최대(1.3배)에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await _pumpSubmitted(
