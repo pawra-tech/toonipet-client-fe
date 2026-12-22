@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/route/app_router.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,10 +23,14 @@ class MyApp extends ConsumerWidget {
       title: '투니펫',
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
+      // 글자 배율 상한은 Navigator 바깥에 두어 최상위 모달·시트에도 걸린다.
       // AppBar가 없는 화면(Shell 탭 등)에도 상태바 스타일을 적용한다.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: AppTheme.systemUiOverlay,
-        child: child!,
+      builder: (context, child) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: AppTypography.maxTextScaleFactor,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.systemUiOverlay,
+          child: child!,
+        ),
       ),
     );
   }

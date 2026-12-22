@@ -5,6 +5,10 @@ import 'package:flutter/painting.dart';
 abstract final class AppTypography {
   static const fontFamily = 'NotoSansKR';
 
+  /// 앱 전체 글자 배율 상한. 글자 확대(접근성)는 지원하되, 시안 기반 레이아웃이
+  /// 무너지지 않도록 기기 설정이 더 커도 이 배율까지만 키운다 (#31, 2026-12-19 결정).
+  static const maxTextScaleFactor = 1.3;
+
   // Title
   static const title1Bold = TextStyle(
     fontFamily: fontFamily,
