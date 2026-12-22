@@ -24,7 +24,9 @@ import 'use_cases/home/quick_menu_button_use_cases.dart';
 import 'use_cases/mission/mission_card_use_cases.dart';
 import 'use_cases/mission/mission_detail_page_use_cases.dart';
 import 'use_cases/mission/mission_page_use_cases.dart';
+import 'use_cases/mission/mission_submitted_page_use_cases.dart';
 import 'use_cases/mission/mission_tab_bar_use_cases.dart';
+import 'use_cases/mission/mission_upload_page_use_cases.dart';
 import 'use_cases/mission/region_select_button_use_cases.dart';
 import 'use_cases/mission/region_select_panel_use_cases.dart';
 import 'use_cases/mission/upload_box_use_cases.dart';
@@ -78,6 +80,8 @@ class ToonipetWidgetbook extends StatelessWidget {
             regionSelectPanelComponent,
             missionPageComponent,
             missionDetailPageComponent,
+            missionUploadPageComponent,
+            missionSubmittedPageComponent,
           ],
         ),
       ],
