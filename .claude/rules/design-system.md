@@ -38,7 +38,7 @@ paths:
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
 | `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant.primary/danger/brand`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
 | `AppChip` | `lib/core/components/chip/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
-| `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
+| `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가). 라벨 앞 아이콘은 `leadingIcon`(null이면 없음, Fill이 있는 아이콘은 Fill)으로 켠다(Figma에 없는 확장, 미션 보상 뱃지용) |
 | `AppHeader` | `lib/core/components/header/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개). 아이콘·텍스트로 안 되는 요소만 `AppHeaderAction.custom(child:)` 1개로 넣는다(Figma에 없는 확장). 바텀내비 탭 화면처럼 Scaffold가 없는 곳에서는 appBar 대신 화면 맨 위에 그대로 놓는다(상태바 여백을 직접 채움) |
 | `AppBottomNav` | `lib/core/components/bottom_nav/app_bottom_nav.dart` | 하단 플로팅 탭바 (`destinations`·`currentIndex`·`onTap`, 선택 상태는 바깥에서 관리). 앱에서는 `lib/core/route/app_shell.dart`의 `AppShellScaffold`가 `Scaffold(extendBody: true, bottomNavigationBar:)`로 조립하며(탭 목록 `navDestinations`는 `app_router.dart`) 탭 아이콘은 `hasFill`만 가능. 인디케이터는 `AppMotion.tabIndicatorSpring`으로 이동 |
 | `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
