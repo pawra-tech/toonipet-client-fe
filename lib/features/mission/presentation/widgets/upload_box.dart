@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
+import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
@@ -26,9 +27,6 @@ class UploadBox extends StatelessWidget {
   /// Figma 기준 기기(390)에서 358×372. 기기 폭이 달라도 사진 영역 모양이 유지되도록 높이를 고정하지 않고 비율로 늘린다.
   static const aspectRatio = 358 / 372;
 
-  // 사진 위 버튼들이 박스 모서리에서 떨어진 거리
-  static const _overlayInset = AppPadding.p6;
-
   @override
   Widget build(BuildContext context) {
     final image = this.image;
@@ -36,37 +34,89 @@ class UploadBox extends StatelessWidget {
       aspectRatio: aspectRatio,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.r8),
-        child: image == null
-            ? _EmptyContent(onAdd: onAdd)
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image(
-                    image: image,
-                    fit: BoxFit.cover,
-                    semanticLabel: '선택한 인증 사진',
-                    errorBuilder: (context, error, stackTrace) =>
-                        const ColoredBox(color: AppColors.surfaceTertiary),
-                  ),
-                  Positioned(
-                    top: _overlayInset,
-                    right: _overlayInset,
-                    child: _RemoveButton(onTap: onRemove),
-                  ),
-                  Positioned(
-                    right: _overlayInset,
-                    bottom: _overlayInset,
-                    child: _ReselectButton(onTap: onAdd),
-                  ),
-                ],
-              ),
+        // Figma `motion/content-switch`: 사진 지우기(X)는 빈 상태로 120ms 크로스페이드한다.
+        // 고를 때도 같은 전환을 쓰지만 사진 선택 시트가 닫히는 동안이라 따로 눈에 띄지 않는다.
+        child: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : AppMotion.contentSwitch,
+          switchInCurve: AppMotion.curve,
+          switchOutCurve: AppMotion.curve,
+          // 기본 배치(가운데 정렬)는 자식을 내용 크기로 줄이므로 박스를 꽉 채우도록 바꾼다.
+          // 사라지는 이전 상태의 버튼은 전환 중에도 터치·스크린 리더에서 빼 새 상태만 반응하게 한다.
+          layoutBuilder: (currentChild, previousChildren) => Stack(
+            fit: StackFit.expand,
+            children: [
+              for (final child in previousChildren)
+                _inert(child, isInert: true),
+              if (currentChild != null) _inert(currentChild, isInert: false),
+            ],
+          ),
+          child: image == null
+              ? _EmptyContent(key: const ValueKey('empty'), onAdd: onAdd)
+              : _PhotoContent(
+                  key: const ValueKey('photo'),
+                  image: image,
+                  onRemove: onRemove,
+                  onReselect: onAdd,
+                ),
+        ),
       ),
+    );
+  }
+
+  // 현재 자식도 같은 모양으로 감싸 두어야 이전 자식이 될 때 새로 만들어지지 않는다 (`MissionPage` 목록 전환과 같은 방식).
+  static Widget _inert(Widget child, {required bool isInert}) => IgnorePointer(
+    key: child.key,
+    ignoring: isInert,
+    child: ExcludeSemantics(excluding: isInert, child: child),
+  );
+}
+
+class _PhotoContent extends StatelessWidget {
+  const _PhotoContent({
+    super.key,
+    required this.image,
+    required this.onRemove,
+    required this.onReselect,
+  });
+
+  final ImageProvider image;
+  final VoidCallback onRemove;
+  final VoidCallback onReselect;
+
+  // 사진 위 버튼들이 박스 모서리에서 떨어진 거리
+  static const _overlayInset = AppPadding.p6;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image(
+          image: image,
+          fit: BoxFit.cover,
+          semanticLabel: '선택한 인증 사진',
+          errorBuilder: (context, error, stackTrace) =>
+              const ColoredBox(color: AppColors.surfaceTertiary),
+        ),
+        Positioned(
+          top: _overlayInset,
+          right: _overlayInset,
+          child: _RemoveButton(onTap: onRemove),
+        ),
+        Positioned(
+          right: _overlayInset,
+          bottom: _overlayInset,
+          child: _ReselectButton(onTap: onReselect),
+        ),
+      ],
     );
   }
 }
 
 class _EmptyContent extends StatelessWidget {
-  const _EmptyContent({required this.onAdd});
+  const _EmptyContent({super.key, required this.onAdd});
 
   final VoidCallback onAdd;
 

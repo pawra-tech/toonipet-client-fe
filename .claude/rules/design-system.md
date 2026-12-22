@@ -22,7 +22,7 @@ paths:
 - **Primitive 금지:** `AppPalette`는 `lib/core/theme/` 내부에서만 쓰고 위젯에서 직접 참조하지 않는다 (`tool/toonipet_lints`의 `avoid_app_palette_outside_theme`가 IDE·`dart analyze`·CI에서 차단).
 - **텍스트:** `AppTypography.*`는 색상이 없으므로 `.copyWith(color: AppColors.text*)`로 지정한다. 폰트는 Noto Sans KR 400/500/700만 번들되어 있다.
 - **다크 모드 미지원:** `AppTheme.light` 하나만 사용한다.
-- **Layout Rules (Figma 기준):** 화면 단위 여백(좌우·헤더 아래·섹션 사이·묶음 사이·하단 CTA)은 `AppLayout`(`lib/core/theme/app_layout.dart`) 상수를 쓰고, 좌우 끝까지 닿아야 하는 화면은 직접 생략한다. 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
+- **Layout Rules (Figma 기준):** 화면 단위 여백(좌우·헤더 아래·섹션 사이·묶음 사이·하단 CTA)은 `AppLayout`(`lib/core/theme/app_layout.dart`) 상수를 쓰고, 좌우 끝까지 닿아야 하는 화면은 직접 생략한다. 하단 CTA는 `AppLayout.bottomCtaPaddingOf(MediaQuery.paddingOf(context).bottom)`으로 감싸 하단 안전 영역이 0인 기기에서도 최소 16을 띄운다. 화면 좌우 여백·카드 패딩 `p8`(16), 섹션 사이 `s12`(24), 관련 요소 묶음 `s8`(16), 카드 사이·썸네일→내용 `s6`(12), 제목→설명·정보 행 사이 `s4`(8), 라벨→값·카드 제목→설명 `s2`(4), 카드 radius `r6`(12) / 큰 카드 `r8`(16).
 - **Motion:** 모든 전환은 `AppMotion.curve`(easeOut) + 용도별 시간(push 300, contentSwitch 120, sheet/panel 350, modal·menu·buttonState 200ms). 모달 딤은 `overlayScrim`(40%), 메뉴 딤은 `overlayHover`(10%).
 
 ## 3. 공통 컴포넌트 우선 사용 (`lib/core/components/`)
@@ -38,10 +38,10 @@ paths:
 | `AppSolidButton` | `lib/core/components/buttons/app_solid_button.dart` | 채움 버튼 (`AppButtonVariant`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성, `isExpanded`) |
 | `AppTextButton` | `lib/core/components/buttons/app_text_button.dart` | 텍스트 버튼 (`TextButtonVariant.primary/danger/brand`, `AppButtonSize.l/m/s`, `onPressed: null` 비활성) |
 | `AppChip` | `lib/core/components/chip/app_chip.dart` | 선택형 칩 (`AppChipType.fill/outline`, `AppChipSize`, `isSelected`, `onTap: null` 비활성) |
-| `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가) |
+| `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가). 라벨 앞 아이콘은 `leadingIcon`(null이면 없음, Fill이 있는 아이콘은 Fill)으로 켠다(Figma에 없는 확장, 미션 보상 뱃지용) |
 | `AppHeader` | `lib/core/components/header/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개). 아이콘·텍스트로 안 되는 요소만 `AppHeaderAction.custom(child:)` 1개로 넣는다(Figma에 없는 확장). 바텀내비 탭 화면처럼 Scaffold가 없는 곳에서는 appBar 대신 화면 맨 위에 그대로 놓는다(상태바 여백을 직접 채움) |
 | `AppBottomNav` | `lib/core/components/bottom_nav/app_bottom_nav.dart` | 하단 플로팅 탭바 (`destinations`·`currentIndex`·`onTap`, 선택 상태는 바깥에서 관리). 앱에서는 `lib/core/route/app_shell.dart`의 `AppShellScaffold`가 `Scaffold(extendBody: true, bottomNavigationBar:)`로 조립하며(탭 목록 `navDestinations`는 `app_router.dart`) 탭 아이콘은 `hasFill`만 가능. 인디케이터는 `AppMotion.tabIndicatorSpring`으로 이동 |
-| `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
+| `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음. 기본은 최상위 Navigator(바텀내비까지 덮음)이고, 바텀내비 없는 최상위 화면은 `useRootNavigator: false`로 가장 가까운 Navigator에 띄운다(Widgetbook 기기 프레임 안에 뜸) |
 | `AppMenuItem` | `lib/core/components/menu_item/app_menu_item.dart` | 더보기(⋯) 메뉴 항목 한 줄 (`AppMenuItemVariant.normal/danger`, 최소 높이 52, 메뉴 폭만큼 채움) |
 | `AppEmptyState` | `lib/core/components/empty_state/app_empty_state.dart` | 빈 목록 안내 (제목·설명·선택 버튼 Secondary M, 가운데 정렬). 화면 내 위치는 부모가 정함 |
 

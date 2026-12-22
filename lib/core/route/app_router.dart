@@ -9,7 +9,8 @@ import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_placeholder_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_page.dart';
 
 export 'package:toonipet_client_fe/core/route/app_routes.dart';
 
@@ -96,8 +97,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: 'upload',
             pageBuilder: (context, state) => pushTransitionPage(
               key: state.pageKey,
-              child: const MissionUploadPlaceholderPage(),
+              child: MissionUploadPage(missionId: _missionIdOf(state)!),
             ),
+            routes: [
+              GoRoute(
+                path: 'done',
+                pageBuilder: (context, state) => pushTransitionPage(
+                  key: state.pageKey,
+                  child: const MissionSubmittedPage(),
+                ),
+              ),
+            ],
           ),
         ],
       ),

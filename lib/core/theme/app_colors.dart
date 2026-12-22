@@ -84,6 +84,10 @@ abstract final class AppColors {
 
   /// Figma: `overlay-login-Pressed`
   static const overlayLoginPressed = AppPalette.blackAlpha8;
+
+  // Shadow
+  /// Figma Motion `메뉴`: 더보기 메뉴 그림자 6% (blur 8). Color 보드에 그림자 토큰이 없어 Motion 규칙 값으로 둔다.
+  static const shadowMenu = AppPalette.blackAlpha6;
 }
 
 /// Figma `Opacity` 토큰 (Figma 값 40/60/80 → 0~1 비율).

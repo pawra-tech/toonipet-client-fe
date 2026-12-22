@@ -179,4 +179,58 @@ void main() {
     );
     expect([for (final text in texts) text.data], ['제목', '확인']);
   });
+
+  group('띄울 Navigator', () {
+    /// 바깥 앱(최상위 Navigator) 안에 400×400 영역과 그 안의 Navigator를 두고, 안쪽 화면에서 모달을 띄운다.
+    Future<void> pumpNested(
+      WidgetTester tester, {
+      required bool useRootNavigator,
+    }) async {
+      tester.view.physicalSize = const Size(1200, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Align(
+              alignment: Alignment.topLeft,
+              child: SizedBox.square(
+                dimension: 400,
+                child: Navigator(
+                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                    builder: (context) => Center(
+                      child: TextButton(
+                        onPressed: () => showAppModal(
+                          context,
+                          const AppModal.alert(title: '안내'),
+                          useRootNavigator: useRootNavigator,
+                        ),
+                        child: const Text('열기'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await _open(tester);
+    }
+
+    testWidgets('기본은 최상위 Navigator라 바깥 화면 전체 가운데에 뜬다', (tester) async {
+      await pumpNested(tester, useRootNavigator: true);
+
+      expect(tester.getCenter(_card).dx, closeTo(600, 1));
+    });
+
+    testWidgets('useRootNavigator가 false면 가장 가까운 Navigator 영역 안에 뜬다', (
+      tester,
+    ) async {
+      await pumpNested(tester, useRootNavigator: false);
+
+      expect(tester.getCenter(_card).dx, closeTo(200, 1));
+    });
+  });
 }

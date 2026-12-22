@@ -14,4 +14,8 @@ abstract final class AppRoutes {
   /// 미션 시작 뒤 사진 업로드
   static String missionUpload(int missionId) =>
       '${missionDetail(missionId)}/upload';
+
+  /// 사진 제출 완료
+  static String missionSubmitted(int missionId) =>
+      '${missionUpload(missionId)}/done';
 }

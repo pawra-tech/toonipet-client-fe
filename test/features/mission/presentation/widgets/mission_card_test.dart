@@ -4,6 +4,7 @@ import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/widgets/reward_badge.dart';
 
 import 'test_image.dart';
 
@@ -62,8 +63,9 @@ void main() {
   testWidgets('시작 전에는 보상 뱃지만 보인다', (tester) async {
     await tester.pumpWidget(_wrap());
 
-    expect(find.byType(AppBadge), findsNothing);
-    expect(find.text('+160'), findsOneWidget);
+    // 보상 뱃지도 AppBadge로 그리므로, 보상 뱃지 하나만 있어 상태 뱃지가 없음을 확인한다.
+    expect(find.byType(AppBadge), findsOneWidget);
+    expect(find.widgetWithText(RewardBadge, '+160'), findsOneWidget);
     expect(_completedMark, findsNothing);
   });
 

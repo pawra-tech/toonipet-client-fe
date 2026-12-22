@@ -436,7 +436,7 @@ class _InfoBox extends StatelessWidget {
         children: [
           Text(
             label,
-            style: AppTypography.caption1Regular.copyWith(
+            style: AppTypography.caption1Medium.copyWith(
               color: AppColors.textQuaternary,
             ),
           ),
@@ -461,8 +461,8 @@ class _StartButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: AppLayout.bottomCtaPadding.add(
-        EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
+      padding: AppLayout.bottomCtaPaddingOf(
+        MediaQuery.paddingOf(context).bottom,
       ),
       // TODO(#28): Figma 버튼 높이 55, 공통 버튼 L은 52. 디자이너 확인
       child: AppSolidButton(

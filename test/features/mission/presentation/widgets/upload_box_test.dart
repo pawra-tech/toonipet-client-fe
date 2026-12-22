@@ -183,4 +183,88 @@ void main() {
     expect(find.text('다시 선택'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  group('사진 지우기 전환 (Figma motion/content-switch)', () {
+    testWidgets('사진을 지우면 120ms 동안 빈 상태와 크로스페이드한 뒤 빈 상태만 남는다', (tester) async {
+      await tester.pumpWidget(_wrap(image: testImage));
+      await tester.pumpWidget(_wrap());
+
+      await tester.pump(const Duration(milliseconds: 60));
+      // 전환 중에는 사라지는 사진과 나타나는 빈 상태가 함께 그려진다.
+      expect(_icon(AppIcons.x), findsOneWidget);
+      expect(_icon(AppIcons.add), findsOneWidget);
+      final emptyFade = tester.widget<FadeTransition>(
+        find
+            .ancestor(
+              of: _icon(AppIcons.add),
+              matching: find.byType(FadeTransition),
+            )
+            .first,
+      );
+      expect(emptyFade.opacity.value, inExclusiveRange(0, 1));
+
+      // 120ms가 지나고 다음 프레임이면 사라진 사진을 트리에서 뺀다.
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(_icon(AppIcons.x), findsNothing);
+      expect(_icon(AppIcons.add), findsOneWidget);
+    });
+
+    testWidgets('전환 중에도 박스를 꽉 채운다', (tester) async {
+      _useFigmaScreen(tester);
+      await tester.pumpWidget(_wrap(image: testImage));
+      await tester.pumpWidget(_wrap());
+      await tester.pump(const Duration(milliseconds: 60));
+
+      expect(
+        tester.getSize(
+          find
+              .ancestor(
+                of: _icon(AppIcons.add),
+                matching: find.byType(FadeTransition),
+              )
+              .first,
+        ),
+        const Size(358, 372),
+      );
+    });
+
+    testWidgets('전환 중 사라지는 사진의 버튼은 누를 수 없고 스크린 리더에도 없다', (tester) async {
+      final semantics = tester.ensureSemantics();
+      _useFigmaScreen(tester);
+      var removeCount = 0;
+      var addCount = 0;
+      await tester.pumpWidget(
+        _wrap(image: testImage, onRemove: () => removeCount++),
+      );
+      final removeCenter = tester.getCenter(_icon(AppIcons.x));
+      await tester.pumpWidget(
+        _wrap(onAdd: () => addCount++, onRemove: () => removeCount++),
+      );
+      await tester.pump(const Duration(milliseconds: 60));
+
+      // 아직 그려지는 지우기(X) 자리를 눌러도 새 빈 상태가 받는다.
+      await tester.tapAt(removeCenter);
+      expect(removeCount, 0);
+      expect(addCount, 1);
+      expect(find.semantics.byLabel('사진 지우기'), findsNothing);
+      expect(find.semantics.byLabel('인증 사진 추가'), findsOne);
+      semantics.dispose();
+    });
+
+    testWidgets('동작 줄이기 설정이면 바로 바뀐다', (tester) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+
+      await tester.pumpWidget(_wrap(image: testImage));
+      await tester.pumpWidget(_wrap());
+      await tester.pump();
+
+      expect(_icon(AppIcons.x), findsNothing);
+      expect(_icon(AppIcons.add), findsOneWidget);
+    });
+  });
 }
