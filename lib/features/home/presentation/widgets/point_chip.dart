@@ -23,7 +23,6 @@ class PointChip extends StatelessWidget {
   // 뼈다귀 SVG(42×45)는 흰 외곽선을 포함해 38 칸보다 크므로, 같은 중심에 맞춰 바깥으로 넘친다.
   static const _boneAssetSize = Size(42, 45);
   static const _boneAsset = 'assets/images/point_bone.svg';
-  static const _maxTextScale = 1.3;
 
   @override
   Widget build(BuildContext context) {
@@ -54,10 +53,11 @@ class PointChip extends StatelessWidget {
                 borderRadius: BorderRadius.circular(AppRadius.r5),
               ),
               // alignment를 쓰면 Container가 가로로 최대한 늘어나므로 widthFactor: 1인 Center로 숫자 폭에 맞춘다.
+              // 칩 높이(36)가 고정이라 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 직접 제한한다.
               child: Center(
                 widthFactor: 1,
                 child: MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: _maxTextScale,
+                  maxScaleFactor: AppTypography.maxTextScaleFactor,
                   child: Text(
                     label,
                     maxLines: 1,

@@ -44,9 +44,6 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
   static const _iconGap = AppSpacing.s8; // 아이콘 사이 16 (Figma Header 컴포넌트 실측)
   static const _backToTitleGap = AppSpacing.s4; // 뒤로가기 → 제목 8
 
-  // 제목은 높이가 고정된 헤더 안에 있어 큰 글씨 설정에서도 잘리지 않게 배율 상한을 둔다.
-  static const _maxTitleTextScale = 1.3;
-
   @override
   Size get preferredSize => const Size.fromHeight(height);
 
@@ -107,9 +104,10 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     ];
   }
 
+  // 높이가 고정된 헤더라, 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 잘리지 않게 직접 제한한다.
   Widget _buildTitle() {
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _maxTitleTextScale,
+      maxScaleFactor: AppTypography.maxTextScaleFactor,
       child: Semantics(
         header: true,
         child: Text(
@@ -164,7 +162,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
             maxWidth: headerWidth * _customActionMaxWidthFactor,
           ),
           child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: _maxTitleTextScale,
+            maxScaleFactor: AppTypography.maxTextScaleFactor,
             child: action.child,
           ),
         ),
@@ -255,7 +253,7 @@ class _HeaderTextButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: AppPadding.p6),
             child: Center(
               child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: AppHeader._maxTitleTextScale,
+                maxScaleFactor: AppTypography.maxTextScaleFactor,
                 child: Text(
                   label,
                   maxLines: 1,
