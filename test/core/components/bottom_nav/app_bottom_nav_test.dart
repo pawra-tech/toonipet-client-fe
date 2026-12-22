@@ -6,6 +6,7 @@ import 'package:toonipet_client_fe/core/components/bottom_nav/app_bottom_nav_ite
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 
 const _destinations = <AppBottomNavDestination>[
   (icon: AppIcons.home, label: '홈'),
@@ -151,7 +152,9 @@ void main() {
     expect(tester.getTopLeft(_indicator).dx, tester.getTopLeft(_item('상점')).dx);
   });
 
-  testWidgets('글자 크기를 2배로 키워도 칸을 넘치지 않는다', (tester) async {
+  testWidgets('글자 크기를 2배로 키워도 라벨은 상한(1.3배)까지만 커지고 칸을 넘치지 않는다', (
+    tester,
+  ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
@@ -159,6 +162,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tester.getSize(_item('홈')).height, AppBottomNav.itemHeight);
+    expect(
+      MediaQuery.textScalerOf(tester.element(find.text('홈'))).scale(1),
+      AppTypography.maxTextScaleFactor,
+    );
   });
 
   testWidgets('탭마다 따로 읽히고 선택된 탭만 selected다', (tester) async {
