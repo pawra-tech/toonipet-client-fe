@@ -67,15 +67,20 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
       excludeHeaderSemantics: true,
       centerTitle: false,
       titleSpacing: 0,
-      title: SizedBox(
-        height: height,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Row(
-            children: [
-              ..._buildLeading(),
-              Expanded(child: title == null ? _buildLogo() : _buildTitle()),
-              ..._buildActions(headerWidth: constraints.maxWidth),
-            ],
+      // 높이가 고정된 헤더라, 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 잘리지 않게 직접 제한한다.
+      // 제목·액션을 모두 감싸 새 액션 유형이 생겨도 상한이 빠지지 않게 한다.
+      title: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: AppTypography.maxTextScaleFactor,
+        child: SizedBox(
+          height: height,
+          child: LayoutBuilder(
+            builder: (context, constraints) => Row(
+              children: [
+                ..._buildLeading(),
+                Expanded(child: title == null ? _buildLogo() : _buildTitle()),
+                ..._buildActions(headerWidth: constraints.maxWidth),
+              ],
+            ),
           ),
         ),
       ),
@@ -104,19 +109,15 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
     ];
   }
 
-  // 높이가 고정된 헤더라, 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 잘리지 않게 직접 제한한다.
   Widget _buildTitle() {
-    return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: AppTypography.maxTextScaleFactor,
-      child: Semantics(
-        header: true,
-        child: Text(
-          title!,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppTypography.heading2Bold.copyWith(
-            color: AppColors.textPrimary,
-          ),
+    return Semantics(
+      header: true,
+      child: Text(
+        title!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTypography.heading2Bold.copyWith(
+          color: AppColors.textPrimary,
         ),
       ),
     );
@@ -161,10 +162,7 @@ class AppHeader extends StatelessWidget implements PreferredSizeWidget {
           constraints: BoxConstraints(
             maxWidth: headerWidth * _customActionMaxWidthFactor,
           ),
-          child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: AppTypography.maxTextScaleFactor,
-            child: action.child,
-          ),
+          child: action.child,
         ),
         const SizedBox(width: AppLayout.screenHorizontal),
       ];
@@ -252,14 +250,11 @@ class _HeaderTextButton extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppPadding.p6),
             child: Center(
-              child: MediaQuery.withClampedTextScaling(
-                maxScaleFactor: AppTypography.maxTextScaleFactor,
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  style: AppTypography.labelS.copyWith(
-                    color: AppColors.textSecondary,
-                  ),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: AppTypography.labelS.copyWith(
+                  color: AppColors.textSecondary,
                 ),
               ),
             ),
