@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'use_cases/components/badge_use_cases.dart';
@@ -110,7 +111,8 @@ class ToonipetWidgetbook extends StatelessWidget {
             ),
           ],
         ),
-        TextScaleAddon(min: 1.0, max: 2.0),
+        // 앱은 글자 배율을 상한까지만 키우므로 미리보기도 같은 범위로 둔다.
+        TextScaleAddon(min: 1.0, max: AppTypography.maxTextScaleFactor),
         AlignmentAddon(initialAlignment: Alignment.center),
       ],
     );

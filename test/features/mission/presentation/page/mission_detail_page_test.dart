@@ -253,6 +253,7 @@ void main() {
     });
 
     testWidgets('본문은 손잡이 띠(시트 위 20) 아래에서 스크롤해 손잡이에 겹치지 않는다', (tester) async {
+      // 글자 배율 지원 범위가 아니라 본문을 시트보다 길게 만들어 스크롤을 일으키려는 값이다.
       tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pumpDetail(tester);
@@ -419,8 +420,9 @@ void main() {
     expect(_backIconColor(tester), isNull);
   });
 
-  testWidgets('작은 화면(375×667)·글자 2배에서 펼쳐도 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('작은 화면(375×667)·글자 최대(1.3배)에서 펼쳐도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await _pumpDetail(tester, size: const Size(375, 667), topInset: 20);
 
@@ -451,8 +453,9 @@ void main() {
     expect(find.text('기본 훈련하기'), findsOneWidget);
   });
 
-  testWidgets('글자 2배에서도 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('글자 최대(1.3배)에서도 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     await _pumpDetail(tester);

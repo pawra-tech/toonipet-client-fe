@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/home/presentation/widgets/point_chip.dart';
 
 Widget _wrap(int point) => MaterialApp(
@@ -88,7 +89,9 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('글자를 2배로 키워도 칩 높이 36 안에서 넘치지 않는다', (tester) async {
+  testWidgets('글자를 2배로 키워도 숫자는 상한(1.3배)까지만 커지고 칩 높이 36 안에서 넘치지 않는다', (
+    tester,
+  ) async {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
@@ -96,5 +99,10 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(tester.getSize(_chip).height, 36);
+    // 고정 높이 칸 안의 Center라 상한이 빠져도 넘침 예외 없이 글자만 잘릴 수 있어 배율을 직접 본다.
+    expect(
+      MediaQuery.textScalerOf(tester.element(find.text('300'))).scale(1),
+      AppTypography.maxTextScaleFactor,
+    );
   });
 }

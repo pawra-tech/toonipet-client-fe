@@ -19,8 +19,6 @@ class AppBottomNavItem extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  static const _maxLabelTextScale = 1.3;
-
   // Figma 탭 프레임: 아이콘 영역 29(아이콘 아래 정렬, 위 여백 5) + 라벨 영역 25(가운데 정렬).
   // 둘의 합이 칸 높이 54와 같아야 한다. 라벨 영역은 1.3배 글자(줄높이 약 21)까지 담는다.
   static const _iconAreaHeight = 29.0;
@@ -63,9 +61,10 @@ class AppBottomNavItem extends StatelessWidget {
     );
   }
 
+  // 칸 높이가 고정이라, 앱 전체 상한이 없는 곳(Widgetbook·단독 사용)에서도 넘치지 않게 직접 제한한다.
   Widget _itemLabel() {
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _maxLabelTextScale,
+      maxScaleFactor: AppTypography.maxTextScaleFactor,
       child: Text(
         label,
         style: AppTypography.caption1Regular.copyWith(

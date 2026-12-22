@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/core/components/empty_state/app_empty_state.dart';
+import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_pet_profile_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
@@ -156,8 +157,9 @@ void main() {
     expect(find.byType(PetStatusCard), findsOneWidget);
   });
 
-  testWidgets('글자 2배에서도 작은 화면(375×667)과 기준 화면에서 넘치지 않는다', (tester) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+  testWidgets('글자 최대(1.3배)에서도 작은 화면(375×667)과 기준 화면에서 넘치지 않는다', (tester) async {
+    tester.platformDispatcher.textScaleFactorTestValue =
+        AppTypography.maxTextScaleFactor;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
     for (final size in [const Size(375, 667), const Size(390, 844)]) {
