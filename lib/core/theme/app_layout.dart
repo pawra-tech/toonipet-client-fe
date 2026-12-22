@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/painting.dart';
 
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
@@ -27,11 +29,22 @@ abstract final class AppLayout {
     0,
   );
 
-  /// 하단 CTA 영역 여백: 위 12, 좌우 16 (p6 / p8). 하단 안전 영역은 별도로 더한다.
+  /// 하단 CTA 영역 여백: 위 12, 좌우 16 (p6 / p8). 아래는 [bottomCtaPaddingOf]로 정한다.
   static const bottomCtaPadding = EdgeInsets.fromLTRB(
     screenHorizontal,
     AppPadding.p6,
     screenHorizontal,
     0,
   );
+
+  /// 하단 안전 영역이 없을 때도 CTA 아래에 남길 최소 여백 (p8, 16)
+  static const bottomCtaMinBottom = AppPadding.p8;
+
+  /// [bottomCtaPadding]에 하단 안전 영역([bottomInset])을 더한 여백.
+  /// Figma(홈 인디케이터 34)는 버튼이 안전 영역 바로 위에 붙지만, 홈 버튼 기기(iPhone SE 등)처럼
+  /// 안전 영역이 0이면 버튼이 화면 바닥에 닿으므로 [bottomCtaMinBottom]만큼은 띄운다.
+  static EdgeInsets bottomCtaPaddingOf(double bottomInset) =>
+      bottomCtaPadding.copyWith(
+        bottom: math.max(bottomInset, bottomCtaMinBottom),
+      );
 }
