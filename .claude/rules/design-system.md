@@ -41,7 +41,7 @@ paths:
 | `AppBadge` | `lib/core/components/badge/app_badge.dart` | 표시 전용 뱃지 (`AppBadgeColor`, `AppBadgeSize`, 탭 불가). 라벨 앞 아이콘은 `leadingIcon`(null이면 없음, Fill이 있는 아이콘은 Fill)으로 켠다(Figma에 없는 확장, 미션 보상 뱃지용) |
 | `AppHeader` | `lib/core/components/header/app_header.dart` | 화면 상단 앱바 (`AppHeader`, `AppHeader.logo`, 아이콘 액션 최대 3개 또는 텍스트 액션 1개). 아이콘·텍스트로 안 되는 요소만 `AppHeaderAction.custom(child:)` 1개로 넣는다(Figma에 없는 확장). 바텀내비 탭 화면처럼 Scaffold가 없는 곳에서는 appBar 대신 화면 맨 위에 그대로 놓는다(상태바 여백을 직접 채움) |
 | `AppBottomNav` | `lib/core/components/bottom_nav/app_bottom_nav.dart` | 하단 플로팅 탭바 (`destinations`·`currentIndex`·`onTap`, 선택 상태는 바깥에서 관리). 앱에서는 `lib/core/route/app_shell.dart`의 `AppShellScaffold`가 `Scaffold(extendBody: true, bottomNavigationBar:)`로 조립하며(탭 목록 `navDestinations`는 `app_router.dart`) 탭 아이콘은 `hasFill`만 가능. 인디케이터는 `AppMotion.tabIndicatorSpring`으로 이동 |
-| `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음 |
+| `AppModal` | `lib/core/components/modal/app_modal.dart` | 가운데 다이얼로그. `showAppModal(context, AppModal.alert(...) / AppModal.confirm(...))`로 띄우며 확인 `true`·취소 `false`·뒤로가기 `null`을 돌려준다. Confirm의 확인 버튼은 `confirmVariant`(brand/danger). 딤 탭으로는 닫히지 않음. 기본은 최상위 Navigator(바텀내비까지 덮음)이고, 바텀내비 없는 최상위 화면은 `useRootNavigator: false`로 가장 가까운 Navigator에 띄운다(Widgetbook 기기 프레임 안에 뜸) |
 | `AppMenuItem` | `lib/core/components/menu_item/app_menu_item.dart` | 더보기(⋯) 메뉴 항목 한 줄 (`AppMenuItemVariant.normal/danger`, 최소 높이 52, 메뉴 폭만큼 채움) |
 | `AppEmptyState` | `lib/core/components/empty_state/app_empty_state.dart` | 빈 목록 안내 (제목·설명·선택 버튼 Secondary M, 가운데 정렬). 화면 내 위치는 부모가 정함 |
 

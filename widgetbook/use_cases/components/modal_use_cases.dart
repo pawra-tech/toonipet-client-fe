@@ -42,6 +42,13 @@ Widget _playground(BuildContext context) {
     options: [SolidButtonVariant.brand, SolidButtonVariant.danger],
     labelBuilder: (value) => value.name,
   );
+  final useRootNavigator = context.knobs.boolean(
+    label: 'useRootNavigator',
+    description:
+        'true: 최상위 Navigator(Widgetbook 캔버스 전체를 덮음) / '
+        'false: 가장 가까운 Navigator(기기 프레임 안)',
+    initialValue: true,
+  );
 
   final modal = switch (type) {
     _ModalType.alert => AppModal.alert(
@@ -58,16 +65,36 @@ Widget _playground(BuildContext context) {
     ),
   };
 
-  return Builder(
-    builder: (context) => AppSolidButton(
-      label: '모달 열기',
-      onPressed: () async {
-        final result = await showAppModal(context, modal);
-        if (!context.mounted) return;
-        ScaffoldMessenger.maybeOf(
-          context,
-        )?.showSnackBar(SnackBar(content: Text('결과: $result')));
-      },
+  // 앱 화면처럼 Navigator로 감싸 두어야 useRootNavigator: false일 때 기기 프레임 안에 뜨는 것을 볼 수 있다.
+  return Navigator(
+    // Navigator는 첫 화면을 한 번만 만들어 knob을 바꿔도 처음 값이 남으므로, knob 값이 바뀌면 새로 만든다.
+    key: ValueKey((
+      type,
+      title,
+      hasDescription,
+      description,
+      confirmLabel,
+      cancelLabel,
+      confirmVariant,
+      useRootNavigator,
+    )),
+    onGenerateRoute: (_) => PageRouteBuilder<void>(
+      pageBuilder: (context, _, _) => Center(
+        child: AppSolidButton(
+          label: '모달 열기',
+          onPressed: () async {
+            final result = await showAppModal(
+              context,
+              modal,
+              useRootNavigator: useRootNavigator,
+            );
+            if (!context.mounted) return;
+            ScaffoldMessenger.maybeOf(
+              context,
+            )?.showSnackBar(SnackBar(content: Text('결과: $result')));
+          },
+        ),
+      ),
     ),
   );
 }

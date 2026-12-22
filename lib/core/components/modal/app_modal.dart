@@ -10,9 +10,18 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 ///
 /// 확인 버튼은 `true`, 취소 버튼은 `false`, 시스템 뒤로가기로 닫으면 `null`이다.
 /// Figma Motion 규칙에 따라 딤([AppColors.overlayScrim])과 함께 페이드되며, 딤을 탭해도 닫히지 않는다.
-Future<bool?> showAppModal(BuildContext context, AppModal modal) {
+///
+/// 기본은 바텀내비까지 덮도록 최상위 Navigator에 띄운다. 바텀내비가 없는 최상위 화면(업로드 등)은
+/// [useRootNavigator]를 false로 넘겨 가장 가까운 Navigator에 띄운다. 앱에서는 같은 Navigator라 차이가 없고,
+/// Widgetbook에서는 기기 프레임 안에만 뜬다.
+Future<bool?> showAppModal(
+  BuildContext context,
+  AppModal modal, {
+  bool useRootNavigator = true,
+}) {
   return showGeneralDialog<bool>(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierColor: AppColors.overlayScrim,
     transitionDuration: AppMotion.modal,
     pageBuilder: (context, animation, secondaryAnimation) => modal,
