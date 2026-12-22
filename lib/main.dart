@@ -24,9 +24,9 @@ class MyApp extends ConsumerWidget {
       theme: AppTheme.light,
       routerConfig: ref.watch(appRouterProvider),
       // 글자 배율 상한은 Navigator 바깥에 두어 최상위 모달·시트에도 걸린다.
-      // AppBar가 없는 화면(Shell 탭 등)에도 상태바 스타일을 적용한다.
       builder: (context, child) => MediaQuery.withClampedTextScaling(
         maxScaleFactor: AppTypography.maxTextScaleFactor,
+        // AppBar가 없는 화면(Shell 탭 등)에도 상태바 스타일을 적용한다.
         child: AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.systemUiOverlay,
           child: child!,

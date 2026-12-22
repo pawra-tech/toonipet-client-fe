@@ -448,11 +448,12 @@ void main() {
       expect(regionButton(tester).isOpen, isFalse);
     });
 
-    testWidgets('긴 지역명도 글자 1.3배에서 말줄임 없이 헤더에 들어간다', (tester) async {
+    testWidgets('긴 지역명도 글자 최대(1.3배)에서 말줄임 없이 헤더에 들어간다', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      tester.platformDispatcher.textScaleFactorTestValue = 1.3;
+      tester.platformDispatcher.textScaleFactorTestValue =
+          AppTypography.maxTextScaleFactor;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await _pumpPage(tester);
       await openPanel(tester);
