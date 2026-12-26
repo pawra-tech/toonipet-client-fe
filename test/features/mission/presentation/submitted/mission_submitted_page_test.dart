@@ -19,7 +19,7 @@ import 'package:toonipet_client_fe/features/home/domain/growth.dart';
 import 'package:toonipet_client_fe/features/home/domain/growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/domain/point_repository.dart';
 import 'package:toonipet_client_fe/features/home/presentation/widgets/avatar_image.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/submitted/mission_submitted_page.dart';
 
 /// 응답을 끝내 주지 않는 성장 레포지토리 (로딩 상태 확인용. 타이머를 남기지 않는다)
 class _PendingGrowthRepository implements GrowthRepository {

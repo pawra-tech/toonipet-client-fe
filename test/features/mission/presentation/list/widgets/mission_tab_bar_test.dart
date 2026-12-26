@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_tab_bar.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/mission_tab_bar.dart';
 
 Widget _wrap({
   MissionType selected = MissionType.activity,

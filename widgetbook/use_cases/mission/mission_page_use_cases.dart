@@ -10,8 +10,8 @@ import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_provider.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_page.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final missionPageComponent = WidgetbookComponent(

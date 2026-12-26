@@ -21,10 +21,10 @@ import 'package:toonipet_client_fe/features/home/presentation/widgets/pet_status
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/submitted/mission_submitted_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/main.dart';
 
 /// 호출 횟수를 세는 성장 레포지토리. 탭을 오가도 홈을 다시 불러오지 않는지 확인한다.

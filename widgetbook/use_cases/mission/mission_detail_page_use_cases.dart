@@ -4,9 +4,9 @@ import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/mission_provider.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_page.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final missionDetailPageComponent = WidgetbookComponent(

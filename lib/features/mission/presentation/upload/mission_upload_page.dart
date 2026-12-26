@@ -16,9 +16,9 @@ import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_upload_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/photo_source_sheet.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/upload_box.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/mission_upload_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/photo_source_sheet.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/upload_box.dart';
 
 /// 미션 인증 사진 업로드. 사진을 고르면 제출하기가 켜지고, 더보기(⋯)에서 미션을 포기할 수 있다.
 class MissionUploadPage extends ConsumerStatefulWidget {

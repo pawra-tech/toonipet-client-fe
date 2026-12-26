@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_button.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final regionSelectButtonComponent = WidgetbookComponent(

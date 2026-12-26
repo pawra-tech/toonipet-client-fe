@@ -10,8 +10,8 @@ import 'package:toonipet_client_fe/features/mission/data/mission_repository_prov
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_submission.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_upload_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/mission_upload_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
 
 /// 고를 때 [path]를 돌려주고(null이면 취소), [fails]면 예외(권한 거부 등)를 던진다.
 /// [path]는 테스트 도중 바꿔 "한 번 고른 뒤 취소"를 만들 수 있다.

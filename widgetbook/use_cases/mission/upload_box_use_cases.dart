@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/upload_box.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/upload_box.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'mission_sample_image.dart';

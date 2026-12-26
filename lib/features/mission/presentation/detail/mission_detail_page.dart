@@ -18,7 +18,7 @@ import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_viewmodel.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/reward_badge.dart';
 
 /// 미션 상세. 위쪽 미션 사진 위로 설명 시트가 올라와 있고, 시트 손잡이를 끌거나 눌러 펼치고 접는다

@@ -7,7 +7,7 @@ import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
 
 /// 미션 화면 헤더 아래로 내려오는 지역 선택 패널의 내용 (현재 위치 · 시·도 / 시·군·구 2단 목록 · 초기화·적용).
 ///

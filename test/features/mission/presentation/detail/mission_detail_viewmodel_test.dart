@@ -9,8 +9,8 @@ import 'package:toonipet_client_fe/features/mission/data/mission_repository_prov
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
 
 /// 시작·상세 요청을 세고, [failStart]면 시작이 실패하며, [failFirstDetail]이면 첫 상세 조회만,
 /// [failDetailAfterFirst]면 두 번째 상세 조회부터 실패한다. [startDelay]만큼 시작 응답을 늦춘다.

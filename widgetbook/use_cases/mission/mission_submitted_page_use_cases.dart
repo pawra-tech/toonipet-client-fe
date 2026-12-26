@@ -4,7 +4,7 @@ import 'package:toonipet_client_fe/core/riverpod/app_retry.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_growth_repository.dart';
 import 'package:toonipet_client_fe/features/home/data/fake_point_repository.dart';
 import 'package:toonipet_client_fe/features/home/presentation/home_provider.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/submitted/mission_submitted_page.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final missionSubmittedPageComponent = WidgetbookComponent(

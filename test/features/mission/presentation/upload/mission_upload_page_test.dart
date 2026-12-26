@@ -15,9 +15,9 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_submission.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/photo_source_sheet.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/upload_box.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/mission_upload_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/photo_source_sheet.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/upload_box.dart';
 
 /// 고르면 [path]를 돌려주고, [fails]면 예외를 던진다.
 class _StubPhotoPicker implements PhotoPicker {

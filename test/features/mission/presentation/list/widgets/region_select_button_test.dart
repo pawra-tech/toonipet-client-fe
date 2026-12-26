@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_button.dart';
 
 Widget _wrap({
   bool isOpen = false,

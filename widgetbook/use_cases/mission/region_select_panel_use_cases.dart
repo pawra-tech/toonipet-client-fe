@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_panel.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 final regionSelectPanelComponent = WidgetbookComponent(
