@@ -26,7 +26,7 @@
   - 소셜 인증 결과 전달, 회원가입 임시 토큰 vs 정식 Access/Refresh 토큰 처리, 저장·갱신 로직은 `AuthRepository` 및 하위 데이터/서비스 계층에 캡슐화합니다.
   - 토큰 저장소는 `FlutterSecureStorage`를 도입해 Access Token(단기)과 Refresh Token(장기) 역할을 구분 관리합니다.
 - **상태관리:** `flutter_riverpod`(3.x)과 `riverpod_lint`(분석 플러그인)를 사용하며, 앱 루트와 Widgetbook은 `ProviderScope`로 감쌉니다.
-- **MVVM 구성:** 화면(Widget)은 그리기만 하고, 화면마다 `presentation/<화면>_viewmodel.dart`의 Riverpod `Notifier`/`AsyncNotifier`를 뷰모델로 둡니다. 뷰모델은 출처별 데이터 provider(`<화면>_provider.dart`)를 조합해 화면 상태(`<화면>UiState`)를 만들고 사용자 동작(다시 시도·제출 등)을 메서드로 제공합니다. 위젯에서 provider를 직접 `invalidate`하거나 여러 `AsyncValue`를 조합하지 않습니다.
+- **MVVM 구성:** 화면(Widget)은 그리기만 하고, 화면마다 `<화면>_viewmodel.dart`(위치는 아래 presentation 폴더 구성 참고)의 Riverpod `Notifier`/`AsyncNotifier`를 뷰모델로 둡니다. 뷰모델은 출처별 데이터 provider(`<화면>_provider.dart`)를 조합해 화면 상태(`<화면>UiState`)를 만들고 사용자 동작(다시 시도·제출 등)을 메서드로 제공합니다. 위젯에서 provider를 직접 `invalidate`하거나 여러 `AsyncValue`를 조합하지 않습니다.
 - **presentation 폴더 구성:** 화면이 하나인 feature는 `presentation/` 아래에 뷰모델·provider를 두고 `page/`·`widgets/`로 나눕니다. 화면이 여럿인 feature(예: `mission`)는 `presentation/<화면>/`에 그 화면의 page·뷰모델·`widgets/`를 모으고, 여러 화면이 함께 쓰는 provider·위젯만 `presentation/` 바로 아래(`widgets/` 포함)에 둡니다. 화면 폴더끼리는 서로 import하지 않고, 다른 화면의 데이터를 갱신할 때는 공용 provider를 거칩니다 (예: 업로드 제출 후 `missionsProvider` 무효화).
 - **유스케이스:** 레포지토리 호출을 그대로 전달하기만 하는 유스케이스는 만들지 않습니다. 레포지토리 둘 이상을 엮는 흐름이나 여러 화면이 공유하는 비즈니스 규칙만 `domain/<동작>_usecase.dart`로 둡니다. 단일 모델의 계산 규칙(예: 진행률)은 도메인 모델에 둡니다.
 - **데이터 모델:** API 응답 모델(`data/`, `<대상>Response`)과 도메인 모델(`domain/`)은 `freezed`(+ `json_serializable`)로 작성합니다. freezed 4.x 문법(`@freezed abstract class X with _$X`)을 따르고, 화면의 로딩·에러·데이터 상태는 Riverpod `AsyncValue`로 다루므로 freezed union으로 따로 만들지 않습니다.

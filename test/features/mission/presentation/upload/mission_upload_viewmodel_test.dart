@@ -10,8 +10,8 @@ import 'package:toonipet_client_fe/features/mission/data/mission_repository_prov
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_submission.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/mission_provider.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/upload/mission_upload_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
 
 /// 고를 때 [path]를 돌려주고(null이면 취소), [fails]면 예외(권한 거부 등)를 던진다.
 /// [path]는 테스트 도중 바꿔 "한 번 고른 뒤 취소"를 만들 수 있다.
@@ -87,7 +87,7 @@ _setUp({
     ],
   );
   addTearDown(container.dispose);
-  container.listen(missionViewModelProvider, (_, _) {});
+  container.listen(missionsProvider(_listQuery), (_, _) {});
   final upload = container.listen(
     missionUploadViewModelProvider(1),
     (_, _) {},
@@ -102,11 +102,17 @@ Future<void> _settle() async {
 }
 
 MissionStatus? _listStatus(ProviderContainer container, int id) => container
-    .read(missionViewModelProvider)
-    .missions
+    .read(missionsProvider(_listQuery))
     .value
     ?.firstWhere((Mission m) => m.id == id)
     .status;
+
+/// 목록 화면 첫 진입(활동 탭·전체)이 조회하는 조건. 화면 폴더끼리 import하지 않도록 목록 뷰모델 대신 공용 provider를 본다.
+const MissionQuery _listQuery = (
+  type: MissionType.activity,
+  status: null,
+  regionCode: null,
+);
 
 void main() {
   test('처음에는 사진이 없어 제출할 수 없다', () {
