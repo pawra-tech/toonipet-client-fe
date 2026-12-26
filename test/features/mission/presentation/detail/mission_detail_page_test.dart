@@ -12,7 +12,7 @@ import 'package:toonipet_client_fe/core/theme/app_typography.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/data/mission_repository_provider.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_page.dart';
 
 /// [failStart]면 시작이 실패하고, [failFirstDetail]이면 첫 상세 조회만 실패한다.
 class _StartableMissionRepository extends FakeMissionRepository {

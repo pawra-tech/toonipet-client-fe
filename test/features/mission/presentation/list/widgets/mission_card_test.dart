@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/badge/app_badge.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/mission_card.dart';
 import 'package:toonipet_client_fe/features/mission/presentation/widgets/reward_badge.dart';
 
-import 'test_image.dart';
+import '../../test_image.dart';
 
 Widget _wrap({
   MissionCardStatus status = MissionCardStatus.available,

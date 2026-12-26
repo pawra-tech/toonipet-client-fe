@@ -8,8 +8,8 @@ import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_motion.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_panel.dart';
 
 /// 지역 선택 패널 route의 결과. 닫기만 하면(딤·헤더 탭, 뒤로가기, 손잡이) null이고,
 /// "적용하기"를 누르면 고른 지역을 담는다.

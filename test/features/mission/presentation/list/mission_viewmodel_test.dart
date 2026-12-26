@@ -8,7 +8,7 @@ import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_repository.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
 
 /// 호출을 기록하고, [failFirst]면 첫 호출만 실패하는 미션 레포지토리
 class _RecordingMissionRepository extends FakeMissionRepository {

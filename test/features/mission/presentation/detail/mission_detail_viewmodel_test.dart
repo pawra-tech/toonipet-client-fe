@@ -9,8 +9,8 @@ import 'package:toonipet_client_fe/features/mission/data/mission_repository_prov
 import 'package:toonipet_client_fe/features/mission/domain/mission.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_detail.dart';
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_detail_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/mission_provider.dart';
 
 /// 시작·상세 요청을 세고, [failStart]면 시작이 실패하며, [failFirstDetail]이면 첫 상세 조회만,
 /// [failDetailAfterFirst]면 두 번째 상세 조회부터 실패한다. [startDelay]만큼 시작 응답을 늦춘다.
@@ -67,7 +67,7 @@ ProviderContainer _container(
   // autoDispose 뷰모델·목록이 테스트 중에 버려지지 않도록 화면처럼 구독해 둔다.
   container
     ..listen(missionDetailViewModelProvider(missionId), (_, _) {})
-    ..listen(missionViewModelProvider, (_, _) {});
+    ..listen(missionsProvider(_listQuery), (_, _) {});
   return container;
 }
 
@@ -76,6 +76,13 @@ Future<void> _settle() async {
     await Future<void>.delayed(Duration.zero);
   }
 }
+
+/// 목록 화면 첫 진입(활동 탭·전체)이 조회하는 조건. 화면 폴더끼리 import하지 않도록 목록 뷰모델 대신 공용 provider를 본다.
+const MissionQuery _listQuery = (
+  type: MissionType.activity,
+  status: null,
+  regionCode: null,
+);
 
 void main() {
   test('상세를 불러오고, 수락 전 미션이면 시작할 수 있다', () async {
@@ -114,7 +121,7 @@ void main() {
     expect(state.detail.value?.status, MissionStatus.inProgress);
     expect(state.canStart, isFalse);
     expect(state.isStarting, isFalse);
-    final missions = container.read(missionViewModelProvider).missions.value;
+    final missions = container.read(missionsProvider(_listQuery)).value;
     expect(
       missions?.firstWhere((Mission m) => m.id == 2).status,
       MissionStatus.inProgress,
@@ -190,7 +197,7 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    container.listen(missionViewModelProvider, (_, _) {});
+    container.listen(missionsProvider(_listQuery), (_, _) {});
     final detail = container.listen(
       missionDetailViewModelProvider(2),
       (_, _) {},
@@ -206,7 +213,7 @@ void main() {
 
     expect(await started, isTrue);
     await _settle();
-    final missions = container.read(missionViewModelProvider).missions.value;
+    final missions = container.read(missionsProvider(_listQuery)).value;
     expect(
       missions?.firstWhere((Mission m) => m.id == 2).status,
       MissionStatus.inProgress,

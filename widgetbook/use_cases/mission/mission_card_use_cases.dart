@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:toonipet_client_fe/core/theme/app_layout.dart';
 import 'package:toonipet_client_fe/core/theme/app_spacing.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/mission_card.dart';
 import 'package:widgetbook/widgetbook.dart';
 
 import 'mission_sample_image.dart';

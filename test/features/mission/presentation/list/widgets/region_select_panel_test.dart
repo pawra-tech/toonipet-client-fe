@@ -4,8 +4,8 @@ import 'package:toonipet_client_fe/core/components/buttons/app_solid_button.dart
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
 import 'package:toonipet_client_fe/features/mission/data/fake_region_repository.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/mission_viewmodel.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_viewmodel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_panel.dart';
 
 const _regions = FakeRegionRepository.regions;
 final Region _seoul = _regions[0];

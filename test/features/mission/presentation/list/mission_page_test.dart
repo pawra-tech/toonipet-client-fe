@@ -18,10 +18,10 @@ import 'package:toonipet_client_fe/features/mission/domain/mission_repository.da
 import 'package:toonipet_client_fe/features/mission/domain/mission_status.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region.dart';
 import 'package:toonipet_client_fe/features/mission/domain/region_repository.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/mission_card.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_button.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/region_select_panel.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/mission_card.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_button.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/widgets/region_select_panel.dart';
 
 /// 호출 수를 세고, [failFirst]면 첫 호출만 실패하고, [isEmpty]면 빈 목록을 돌려주는 레포지토리
 class _CountingMissionRepository extends FakeMissionRepository {

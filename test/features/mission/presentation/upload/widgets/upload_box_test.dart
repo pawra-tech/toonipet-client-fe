@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:toonipet_client_fe/core/components/icon/app_icon.dart';
 import 'package:toonipet_client_fe/core/theme/app_colors.dart';
 import 'package:toonipet_client_fe/core/theme/app_theme.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/widgets/upload_box.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/widgets/upload_box.dart';
 
-import 'test_image.dart';
+import '../../test_image.dart';
 
 Widget _wrap({
   ImageProvider? image,

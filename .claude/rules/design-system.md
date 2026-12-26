@@ -30,7 +30,7 @@ paths:
 
 화면에서 Flutter 기본 Material 위젯(`Icon`, `FilledButton`, `TextButton`, `AppBar`, `Chip` 등)을 직접 조립하지 않고 프로젝트 공통 컴포넌트를 우선 사용한다. 새 공통 컴포넌트를 추가하면 아래 목록도 같은 PR에서 갱신한다.
 
-- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/<컴포넌트>/`에 `App` 접두사로 둔다. 파일이 하나여도 컴포넌트마다 폴더를 만들어(`badge/app_badge.dart`, `buttons/app_solid_button.dart` 등) Figma 컴포넌트 1개(버튼처럼 한 묶음으로 정의된 경우는 그 묶음) = 폴더 1개로 맞추고, 테스트(`test/core/components/<컴포넌트>/`)도 같은 구조로 둔다. 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
+- **배치 규칙:** Figma `공통 컴포넌트` 보드에 있는 위젯만 `lib/core/components/<컴포넌트>/`에 `App` 접두사로 둔다. 파일이 하나여도 컴포넌트마다 폴더를 만들어(`badge/app_badge.dart`, `buttons/app_solid_button.dart` 등) Figma 컴포넌트 1개(버튼처럼 한 묶음으로 정의된 경우는 그 묶음) = 폴더 1개로 맞추고, 테스트(`test/core/components/<컴포넌트>/`)도 같은 구조로 둔다. 한 기능에서만 쓰는 위젯(`홈 컴포넌트`, `미션 컴포넌트` 등)은 `lib/features/<기능>/presentation/widgets/`(화면이 여럿인 기능은 그 화면 폴더의 `<화면>/widgets/`, 여러 화면이 함께 쓰면 `presentation/widgets/`)에 두고, 두 번째 기능에서 필요해지면 그때 `core/components/`로 승격한다.
 - **화면 구조와 분리:** 공통 컴포넌트는 UI만 담당한다. 탭 목록·라우트 연결·선택 상태 보관 같은 앱 구조는 `lib/core/route/`(예: 바텀내비를 쓰는 Shell)에서 조립한다.
 
 | 컴포넌트 | 경로 | 용도 및 주의사항 |

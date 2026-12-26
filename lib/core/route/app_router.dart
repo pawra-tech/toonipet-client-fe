@@ -7,10 +7,10 @@ import 'package:toonipet_client_fe/core/route/app_routes.dart';
 import 'package:toonipet_client_fe/core/route/app_shell.dart';
 import 'package:toonipet_client_fe/core/route/placeholder_page.dart';
 import 'package:toonipet_client_fe/features/home/presentation/page/home_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_detail_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_submitted_page.dart';
-import 'package:toonipet_client_fe/features/mission/presentation/page/mission_upload_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/detail/mission_detail_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/list/mission_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/submitted/mission_submitted_page.dart';
+import 'package:toonipet_client_fe/features/mission/presentation/upload/mission_upload_page.dart';
 
 export 'package:toonipet_client_fe/core/route/app_routes.dart';
 
